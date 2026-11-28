@@ -3,5 +3,5 @@ pytest>=8.0.0
 pytest-cov>=5.0.0
 ruff>=0.16.6
 build>=1.6.1
-pre-commit>=4.6.2
+pre-commit>=4.7.0
 matplotlib>=3.8.0
