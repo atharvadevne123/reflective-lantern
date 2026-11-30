@@ -1721,3 +1721,111 @@ class TestCo2IntensityLabel:
         from app.carbon import co2_intensity_label
 
         assert co2_intensity_label(value) == expected
+
+
+# ---------------------------------------------------------------------------
+# Expanded parametrized tests for carbon functions — added 2026-11-30
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "co2_kg,cost_per_tonne,expected",
+    [
+        (0.0, 15.0, 0.0),
+        (1000.0, 15.0, 15.0),
+        (500.0, 20.0, 10.0),
+        (250.0, 0.0, 0.0),
+    ],
+)
+def test_carbon_offset_cost_parametrized(co2_kg: float, cost_per_tonne: float, expected: float) -> None:
+    from app.carbon import carbon_offset_cost
+
+    assert carbon_offset_cost(co2_kg, cost_per_tonne) == expected
+
+
+def test_carbon_offset_cost_negative_kg_raises() -> None:
+    from app.carbon import carbon_offset_cost
+
+    with pytest.raises(ValueError):
+        carbon_offset_cost(-1.0)
+
+
+def test_carbon_offset_cost_negative_price_raises() -> None:
+    from app.carbon import carbon_offset_cost
+
+    with pytest.raises(ValueError):
+        carbon_offset_cost(100.0, cost_per_tonne=-5.0)
+
+
+@pytest.mark.parametrize(
+    "monthly_kg,expected_total",
+    [
+        ([10.0] * 12, 120.0),
+        ([0.0] * 12, 0.0),
+        ([100.0, 200.0], 300.0),
+    ],
+)
+def test_annual_carbon_trajectory_total(monthly_kg: list, expected_total: float) -> None:
+    from app.carbon import annual_carbon_trajectory
+
+    result = annual_carbon_trajectory(monthly_kg)
+    assert abs(result["total_kg"] - expected_total) < 1e-4
+
+
+def test_annual_carbon_trajectory_empty_raises() -> None:
+    from app.carbon import annual_carbon_trajectory
+
+    with pytest.raises(ValueError):
+        annual_carbon_trajectory([])
+
+
+def test_annual_carbon_trajectory_negative_raises() -> None:
+    from app.carbon import annual_carbon_trajectory
+
+    with pytest.raises(ValueError):
+        annual_carbon_trajectory([10.0, -1.0])
+
+
+@pytest.mark.parametrize(
+    "actual,baseline,expected_savings",
+    [
+        (80.0, 100.0, 20.0),
+        (100.0, 100.0, 0.0),
+        (120.0, 100.0, -20.0),
+    ],
+)
+def test_carbon_savings_vs_baseline_parametrized(
+    actual: float, baseline: float, expected_savings: float
+) -> None:
+    from app.carbon import carbon_savings_vs_baseline
+
+    result = carbon_savings_vs_baseline(actual, baseline)
+    assert abs(result["savings_kg"] - expected_savings) < 1e-4
+
+
+def test_carbon_savings_vs_baseline_zero_baseline() -> None:
+    from app.carbon import carbon_savings_vs_baseline
+
+    result = carbon_savings_vs_baseline(0.0, 0.0)
+    assert result["savings_pct"] == 0.0
+
+
+@pytest.mark.parametrize(
+    "total_kg,population,expected",
+    [
+        (1000.0, 10, 100.0),
+        (0.0, 5, 0.0),
+        (500.0, 1, 500.0),
+    ],
+)
+def test_carbon_per_capita_parametrized(total_kg: float, population: int, expected: float) -> None:
+    from app.carbon import carbon_per_capita
+
+    assert carbon_per_capita(total_kg, population) == expected
+
+
+def test_carbon_per_capita_zero_population_raises() -> None:
+    from app.carbon import carbon_per_capita
+
+    with pytest.raises(ValueError):
+        carbon_per_capita(100.0, 0)
