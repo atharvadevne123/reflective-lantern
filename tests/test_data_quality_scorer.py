@@ -11,7 +11,6 @@ from app.data_quality_scorer import (
     score_records,
 )
 
-
 CLEAN_RECORDS = [
     {"ts": "2024-01-01T00:00", "kwh": 1.0, "voltage": 230.0},
     {"ts": "2024-01-01T01:00", "kwh": 1.5, "voltage": 231.0},

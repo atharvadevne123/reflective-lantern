@@ -6,12 +6,10 @@ import pytest
 
 from app.schema_validator import (
     FieldSchema,
-    SchemaValidator,
     ValidationError,
     ValidationResult,
     validate,
 )
-
 
 # ---------------------------------------------------------------------------
 # ValidationError / ValidationResult

@@ -1933,7 +1933,6 @@ class TestWeightedAverageExtended:
 # ---------------------------------------------------------------------------
 
 
-import pytest
 
 
 @pytest.mark.parametrize(
@@ -1960,7 +1959,7 @@ def test_gini_coefficient_range(values: list, expected_range: tuple) -> None:
         [1.0, 2.0],
     ],
 )
-def test_log_return_length(prices: list) -> None:
+def test_log_return_length_extended(prices: list) -> None:
     from app.stats_utils import log_return
 
     result = log_return(prices)

@@ -5,9 +5,6 @@ from __future__ import annotations
 import pytest
 
 from app.notification_formatter import (
-    AlertNotification,
-    DriftNotification,
-    NotificationChannel,
     SummaryNotification,
     format_alert,
     format_daily_summary,

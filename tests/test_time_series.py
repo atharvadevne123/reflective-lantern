@@ -1942,7 +1942,6 @@ class TestCumulativeSum:
 # ---------------------------------------------------------------------------
 
 
-import pytest
 
 
 @pytest.mark.parametrize(

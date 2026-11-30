@@ -7,10 +7,8 @@ import pytest
 from app.energy_budget import (
     BudgetPeriod,
     BudgetTracker,
-    BudgetVarianceReport,
     compute_budget_variance,
 )
-
 
 # ---------------------------------------------------------------------------
 # BudgetPeriod

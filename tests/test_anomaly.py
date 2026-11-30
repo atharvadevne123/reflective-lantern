@@ -1470,8 +1470,6 @@ def test_anomaly_density_parametrized(
 # ---------------------------------------------------------------------------
 
 
-import pytest
-
 
 @pytest.mark.parametrize(
     "flags,expected_len",
@@ -1515,7 +1513,7 @@ def test_anomaly_burst_score_sign(burst_flags: list, expected_positive: bool) ->
         (0.0, 1.5, False),
     ],
 )
-def test_iqr_flag_parametrized(values: float, k: float, should_flag: bool) -> None:
+def test_iqr_flag_with_k_parametrized(values: float, k: float, should_flag: bool) -> None:
     from app.anomaly import iqr_flag
 
     q1, q3 = 1.0, 10.0

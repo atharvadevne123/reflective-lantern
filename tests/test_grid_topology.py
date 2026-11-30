@@ -119,7 +119,7 @@ def test_topology_neighbors(topology) -> None:
 def test_topology_neighbors_no_connections() -> None:
     t = GridTopology()
     t.add_node(BusNode("isolated", 11.0))
-    assert topology.neighbors("isolated") == []
+    assert t.neighbors("isolated") == []
 
 
 def test_topology_to_dict_keys(topology) -> None:

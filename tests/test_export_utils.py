@@ -9,14 +9,12 @@ import json
 import pytest
 
 from app.export_utils import (
-    ExportFormat,
     chunk_iterable,
     export_records,
     flatten_record,
     records_to_csv,
     records_to_jsonl,
 )
-
 
 # ---------------------------------------------------------------------------
 # flatten_record
@@ -146,7 +144,7 @@ def test_csv_flatten_false_keeps_nested() -> None:
 
 def test_jsonl_one_line_per_record() -> None:
     result = records_to_jsonl(SAMPLE_RECORDS)
-    lines = [l for l in result.splitlines() if l.strip()]
+    lines = [ln for ln in result.splitlines() if ln.strip()]
     assert len(lines) == 2
 
 

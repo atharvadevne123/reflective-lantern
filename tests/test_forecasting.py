@@ -1218,7 +1218,6 @@ def test_forecast_bias_sign_parametrized(actual: list, predicted: list, expected
 # ---------------------------------------------------------------------------
 
 
-import pytest
 
 
 @pytest.mark.parametrize(

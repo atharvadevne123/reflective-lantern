@@ -1489,7 +1489,6 @@ class TestIsProfitable:
 # ---------------------------------------------------------------------------
 
 
-import pytest
 
 
 @pytest.mark.parametrize(
