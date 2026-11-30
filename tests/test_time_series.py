@@ -1935,3 +1935,93 @@ class TestCumulativeSum:
         from app.time_series import cumulative_sum
 
         assert cumulative_sum(values) == pytest.approx(expected)
+
+
+# ---------------------------------------------------------------------------
+# Expanded parametrized tests — added 2026-11-30
+# ---------------------------------------------------------------------------
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "values,lag,expected_range",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 1, (-1.0, 1.0)),
+        ([1.0, 1.0, 1.0, 1.0, 1.0], 1, (-1.0, 1.0)),
+    ],
+)
+def test_series_autocorrelation_range(values: list, lag: int, expected_range: tuple) -> None:
+    from app.time_series import series_autocorrelation
+
+    result = series_autocorrelation(values, lag=lag)
+    lo, hi = expected_range
+    assert lo <= result <= hi
+
+
+@pytest.mark.parametrize(
+    "values,expected_non_negative",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], True),
+        ([5.0, 5.0, 5.0], True),
+    ],
+)
+def test_series_entropy_non_negative(values: list, expected_non_negative: bool) -> None:
+    from app.time_series import series_entropy
+
+    result = series_entropy(values)
+    assert result >= 0.0
+
+
+@pytest.mark.parametrize(
+    "values,threshold,expected_min_crossings",
+    [
+        ([1.0, -1.0, 1.0, -1.0], 0.0, 3),
+        ([1.0, 1.0, 1.0], 0.0, 0),
+    ],
+)
+def test_crossings_count_parametrized(values: list, threshold: float, expected_min_crossings: int) -> None:
+    from app.time_series import crossings_count
+
+    result = crossings_count(values, threshold=threshold)
+    assert result >= expected_min_crossings
+
+
+@pytest.mark.parametrize(
+    "values,expected_non_neg",
+    [
+        ([1.0, 3.0, 2.0, 5.0, 1.0], True),
+        ([5.0], True),
+    ],
+)
+def test_range_of_series_non_negative(values: list, expected_non_neg: bool) -> None:
+    from app.time_series import range_of_series
+
+    result = range_of_series(values)
+    assert result >= 0.0
+
+
+def test_zero_crossing_rate_range() -> None:
+    from app.time_series import zero_crossing_rate
+
+    values = [1.0, -1.0, 1.0, -1.0, 1.0]
+    result = zero_crossing_rate(values)
+    assert 0.0 <= result <= 1.0
+
+
+@pytest.mark.parametrize(
+    "values,expected_ratio_positive",
+    [
+        ([1.0, 5.0, 1.0], True),
+        ([5.0, 5.0, 5.0], False),
+    ],
+)
+def test_peak_to_trough_ratio_parametrized(values: list, expected_ratio_positive: bool) -> None:
+    from app.time_series import peak_to_trough_ratio
+
+    result = peak_to_trough_ratio(values)
+    if expected_ratio_positive:
+        assert result > 1.0
+    else:
+        assert result == 1.0 or result == 0.0
