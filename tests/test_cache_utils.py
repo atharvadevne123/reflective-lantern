@@ -344,3 +344,77 @@ class TestTTLCacheEdgeCases:
         cache.set("c", 3)
         assert len(cache) == 2
         assert cache.get("c") == 3
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "keys,expected_len",
+    [
+        (["a", "b", "c"], 3),
+        (["x"], 1),
+        ([], 0),
+    ],
+)
+def test_ttl_cache_len_parametrized(keys: list, expected_len: int) -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    for k in keys:
+        cache.set(k, 1)
+    assert len(cache) == expected_len
+
+
+def test_ttl_cache_get_missing_returns_none() -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    assert cache.get("missing") is None
+
+
+def test_ttl_cache_get_missing_returns_default() -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    assert cache.get("missing", default="fallback") == "fallback"
+
+
+def test_ttl_cache_delete_removes_key() -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    cache.set("x", 42)
+    cache.delete("x")
+    assert cache.get("x") is None
+
+
+def test_invalidate_prefix_removes_matching_keys() -> None:
+    from app.cache_utils import TTLCache, invalidate_prefix
+
+    cache = TTLCache(ttl=60)
+    cache.set("user:1", "alice")
+    cache.set("user:2", "bob")
+    cache.set("session:1", "token")
+    removed = invalidate_prefix(cache, "user:")
+    assert removed == 2
+    assert cache.get("session:1") == "token"
+
+
+def test_get_or_set_calls_factory_on_miss() -> None:
+    from app.cache_utils import TTLCache, get_or_set
+
+    cache = TTLCache(ttl=60)
+    result = get_or_set(cache, "key", lambda: 99)
+    assert result == 99
+
+
+def test_get_or_set_returns_cached_on_hit() -> None:
+    from app.cache_utils import TTLCache, get_or_set
+
+    cache = TTLCache(ttl=60)
+    cache.set("key", 42)
+    result = get_or_set(cache, "key", lambda: 99)
+    assert result == 42
