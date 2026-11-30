@@ -1203,3 +1203,92 @@ class TestExponentialGrowthRate:
         from app.trend_analysis import exponential_growth_rate
 
         assert isinstance(exponential_growth_rate([1.0, 2.0, 3.0]), float)
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "values,lag,expected_len",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 1, 4),
+        ([1.0, 2.0, 3.0], 2, 1),
+        ([10.0] * 10, 1, 9),
+    ],
+)
+def test_rate_of_change_length_parametrized(values: list, lag: int, expected_len: int) -> None:
+    from app.trend_analysis import rate_of_change
+
+    result = rate_of_change(values, lag=lag)
+    assert len(result) == expected_len
+
+
+@pytest.mark.parametrize(
+    "values,expected_sum",
+    [
+        ([1.0, 2.0, 3.0], 6.0),
+        ([0.0, 0.0, 0.0], 0.0),
+        ([5.0], 5.0),
+    ],
+)
+def test_cumulative_sum_total(values: list, expected_sum: float) -> None:
+    from app.trend_analysis import cumulative_sum
+
+    result = cumulative_sum(values)
+    assert result[-1] == pytest.approx(expected_sum)
+
+
+@pytest.mark.parametrize(
+    "values,alpha,expected_len",
+    [
+        ([1.0, 2.0, 3.0, 4.0], 0.3, 4),
+        ([10.0] * 5, 0.5, 5),
+    ],
+)
+def test_exponential_weighted_mean_length(values: list, alpha: float, expected_len: int) -> None:
+    from app.trend_analysis import exponential_weighted_mean
+
+    result = exponential_weighted_mean(values, alpha=alpha)
+    assert len(result) == expected_len
+
+
+@pytest.mark.parametrize(
+    "values,window,expected_len",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 3, 3),
+        ([1.0, 2.0, 3.0], 1, 3),
+        ([1.0, 2.0, 3.0, 4.0], 2, 3),
+    ],
+)
+def test_rolling_mean_length(values: list, window: int, expected_len: int) -> None:
+    from app.trend_analysis import rolling_mean
+
+    result = rolling_mean(values, window=window)
+    assert len(result) == expected_len
+
+
+def test_trend_reversal_count_flat() -> None:
+    from app.trend_analysis import trend_reversal_count
+
+    assert trend_reversal_count([5.0, 5.0, 5.0]) == 0
+
+
+def test_trend_reversal_count_alternating_new() -> None:
+    from app.trend_analysis import trend_reversal_count
+
+    result = trend_reversal_count([1.0, 3.0, 1.0, 3.0, 1.0])
+    assert result >= 2
+
+
+def test_normalised_range_zero_for_flat() -> None:
+    from app.trend_analysis import normalised_range
+
+    assert normalised_range([5.0, 5.0, 5.0]) == pytest.approx(0.0)
+
+
+def test_normalised_range_positive() -> None:
+    from app.trend_analysis import normalised_range
+
+    assert normalised_range([0.0, 50.0, 100.0]) == pytest.approx(1.0)
