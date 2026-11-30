@@ -383,3 +383,78 @@ class TestCompressionEdgeCases:
         data = b"a" * 10000
         ratio = compression_ratio(data)
         assert ratio < 1.0
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"hello world",
+        b"a" * 1000,
+        b"\x00\x01\x02\x03",
+        b"",
+    ],
+)
+def test_zlib_roundtrip_parametrized(data: bytes) -> None:
+    from app.compression import zlib_compress, zlib_decompress
+
+    assert zlib_decompress(zlib_compress(data)) == data
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"hello world",
+        b"a" * 1000,
+        b"",
+    ],
+)
+def test_gzip_roundtrip_parametrized(data: bytes) -> None:
+    from app.compression import gzip_compress, gzip_decompress
+
+    assert gzip_decompress(gzip_compress(data)) == data
+
+
+@pytest.mark.parametrize(
+    "obj",
+    [
+        {"key": "value"},
+        [1, 2, 3],
+        {"nested": {"a": 1}},
+    ],
+)
+def test_compress_json_roundtrip_parametrized(obj: object) -> None:
+    from app.compression import compress_json, decompress_json
+
+    assert decompress_json(compress_json(obj)) == obj
+
+
+def test_encode_decode_base64_roundtrip() -> None:
+    from app.compression import decode_from_base64, encode_to_base64
+
+    data = b"test binary data 123"
+    assert decode_from_base64(encode_to_base64(data)) == data
+
+
+def test_is_gzip_valid_data() -> None:
+    from app.compression import gzip_compress, is_gzip
+
+    assert is_gzip(gzip_compress(b"hello")) is True
+
+
+def test_is_zlib_valid_data() -> None:
+    from app.compression import is_zlib, zlib_compress
+
+    assert is_zlib(zlib_compress(b"hello")) is True
+
+
+def test_best_method_returns_string() -> None:
+    from app.compression import best_method
+
+    result = best_method(b"a" * 1000)
+    assert isinstance(result, str)
+    assert result in ("gzip", "zlib")
