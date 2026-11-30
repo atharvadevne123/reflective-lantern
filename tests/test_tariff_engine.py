@@ -174,3 +174,53 @@ class TestTariffEngineEdgeCases:
         bill = simulate_bill([1.0] * 24)
         assert isinstance(bill.kwh_by_period, dict)
         assert sum(bill.kwh_by_period.values()) == pytest.approx(24.0, rel=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "hourly_kwh,expected_min_saving",
+    [
+        ([0.5] * 24, 0.0),
+        ([10.0] * 8 + [0.0] * 8 + [5.0] * 8, 0.0),
+        ([0.0] * 24, 0.0),
+    ],
+)
+def test_simulate_bill_non_negative_cost(hourly_kwh: list, expected_min_saving: float) -> None:
+    from app.tariff_engine import simulate_bill
+
+    bill = simulate_bill(hourly_kwh)
+    assert bill.total_cost >= expected_min_saving
+
+
+@pytest.mark.parametrize(
+    "hours_to_shift,expected_non_negative",
+    [
+        (2, True),
+        (0, True),
+    ],
+)
+def test_peak_shifting_savings_non_negative(hours_to_shift: int, expected_non_negative: bool) -> None:
+    from app.tariff_engine import peak_shifting_savings
+
+    hourly = [5.0 if 9 <= h < 17 else 1.0 for h in range(24)]
+    savings = peak_shifting_savings(hourly, hours_to_shift=hours_to_shift)
+    assert (savings >= 0) == expected_non_negative
+
+
+def test_simulate_bill_days_multiplier() -> None:
+    from app.tariff_engine import simulate_bill
+
+    bill_1 = simulate_bill([1.0] * 24, days=1)
+    bill_7 = simulate_bill([1.0] * 24, days=7)
+    assert bill_7.total_cost > bill_1.total_cost
+
+
+def test_rate_for_hour_returns_float() -> None:
+    from app.tariff_engine import rate_for_hour
+
+    result = rate_for_hour(12, [])
+    assert isinstance(result, float)
