@@ -1926,3 +1926,100 @@ class TestWeightedAverageExtended:
 
         with pytest.raises(ValueError):
             weighted_average([1.0, 2.0], [0.0, 0.0])
+
+
+# ---------------------------------------------------------------------------
+# Expanded parametrized tests — added 2026-11-30
+# ---------------------------------------------------------------------------
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "values,expected_range",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], (0.0, 1.0)),
+        ([0.0, 0.0, 0.0], (0.0, 0.0)),
+        ([1.0, 1.0, 1.0], (0.0, 0.0)),
+    ],
+)
+def test_gini_coefficient_range(values: list, expected_range: tuple) -> None:
+    from app.stats_utils import gini_coefficient
+
+    result = gini_coefficient(values)
+    lo, hi = expected_range
+    assert lo <= result <= hi + 1e-9
+
+
+@pytest.mark.parametrize(
+    "prices",
+    [
+        [100.0, 110.0, 105.0, 115.0],
+        [50.0, 50.0, 50.0],
+        [1.0, 2.0],
+    ],
+)
+def test_log_return_length(prices: list) -> None:
+    from app.stats_utils import log_return
+
+    result = log_return(prices)
+    assert len(result) == len(prices) - 1
+
+
+@pytest.mark.parametrize(
+    "values,alpha,expected_len",
+    [
+        ([1.0, 2.0, 3.0], 0.3, 3),
+        ([5.0], 0.5, 1),
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 0.1, 5),
+    ],
+)
+def test_ema_length_matches_input(values: list, alpha: float, expected_len: int) -> None:
+    from app.stats_utils import exponential_moving_average
+
+    result = exponential_moving_average(values, alpha=alpha)
+    assert len(result) == expected_len
+
+
+@pytest.mark.parametrize(
+    "values,trim_pct",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 0.1),
+        ([0.0, 100.0, 50.0, 60.0, 70.0], 0.2),
+    ],
+)
+def test_trimmed_mean_in_range(values: list, trim_pct: float) -> None:
+    from app.stats_utils import trimmed_mean
+
+    result = trimmed_mean(values, trim_pct=trim_pct)
+    assert min(values) <= result <= max(values)
+
+
+@pytest.mark.parametrize(
+    "values,expected_non_negative",
+    [
+        ([1.0, 2.0, 3.0], True),
+        ([5.0, 5.0, 5.0], True),
+    ],
+)
+def test_compute_entropy_non_negative(values: list, expected_non_negative: bool) -> None:
+    from app.stats_utils import compute_entropy
+
+    result = compute_entropy(values)
+    assert result >= 0.0
+
+
+@pytest.mark.parametrize(
+    "values,value,expected_min,expected_max",
+    [
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 3.0, 30.0, 70.0),
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 1.0, 0.0, 20.0),
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 5.0, 80.0, 100.0),
+    ],
+)
+def test_percentile_rank_range(values: list, value: float, expected_min: float, expected_max: float) -> None:
+    from app.stats_utils import percentile_rank
+
+    result = percentile_rank(values, value)
+    assert expected_min <= result <= expected_max
