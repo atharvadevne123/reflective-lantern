@@ -1504,3 +1504,104 @@ def test_validate_range_parametrized(
         assert len(errors) > 0
     else:
         assert errors == []
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "value,field,expected_errors",
+    [
+        (5.0, "metric", 0),
+        (-0.1, "metric", 1),
+        (101.0, "metric", 1),
+        (0.0, "metric", 0),
+        (100.0, "metric", 0),
+    ],
+)
+def test_validate_percentage_parametrized(value: float, field: str, expected_errors: int) -> None:
+    from app.validation import validate_percentage
+
+    errors = validate_percentage(value, field)
+    assert len(errors) == expected_errors
+
+
+@pytest.mark.parametrize(
+    "value,field,has_error",
+    [
+        (1.0, "power", False),
+        (0.001, "power", False),
+        (0.0, "power", True),
+        (-5.0, "power", True),
+    ],
+)
+def test_validate_positive_float_parametrized(value: float, field: str, has_error: bool) -> None:
+    from app.validation import validate_positive_float
+
+    errors = validate_positive_float(value, field)
+    assert (len(errors) > 0) == has_error
+
+
+@pytest.mark.parametrize(
+    "value,field,has_error",
+    [
+        (0.0, "count", False),
+        (10.5, "count", False),
+        (-0.01, "count", True),
+    ],
+)
+def test_validate_non_negative_float_parametrized(value: float, field: str, has_error: bool) -> None:
+    from app.validation import validate_non_negative_float
+
+    errors = validate_non_negative_float(value, field)
+    assert (len(errors) > 0) == has_error
+
+
+@pytest.mark.parametrize(
+    "email,has_error",
+    [
+        ("user@example.com", False),
+        ("no_at_sign", True),
+        ("missing_domain@", True),
+        ("@nodomain.com", True),
+        ("a@b.c", False),
+    ],
+)
+def test_validate_email_parametrized(email: str, has_error: bool) -> None:
+    from app.validation import validate_email
+
+    errors = validate_email(email)
+    assert (len(errors) > 0) == has_error
+
+
+@pytest.mark.parametrize(
+    "s,max_length,has_error",
+    [
+        ("hello", 10, False),
+        ("a" * 255, 255, False),
+        ("a" * 256, 255, True),
+        ("", 10, False),
+    ],
+)
+def test_validate_string_length_parametrized(s: str, max_length: int, has_error: bool) -> None:
+    from app.validation import validate_string_length
+
+    errors = validate_string_length(s, max_length=max_length)
+    assert (len(errors) > 0) == has_error
+
+
+@pytest.mark.parametrize(
+    "value,allowed,has_error",
+    [
+        ("A", ["A", "B", "C"], False),
+        ("D", ["A", "B", "C"], True),
+        ("a", ["A", "B"], True),
+    ],
+)
+def test_validate_enum_parametrized(value: str, allowed: list, has_error: bool) -> None:
+    from app.validation import validate_enum
+
+    errors = validate_enum(value, allowed)
+    assert (len(errors) > 0) == has_error
