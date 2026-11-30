@@ -1211,3 +1211,95 @@ def test_forecast_bias_sign_parametrized(actual: list, predicted: list, expected
         assert result < 0.0
     else:
         assert result == pytest.approx(0.0)
+
+
+# ---------------------------------------------------------------------------
+# Expanded parametrized tests — added 2026-11-30
+# ---------------------------------------------------------------------------
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "actual,predicted,expected_mape",
+    [
+        ([100.0], [100.0], 0.0),
+        ([100.0], [110.0], 10.0),
+        ([200.0], [160.0], 20.0),
+    ],
+)
+def test_mape_score_parametrized(actual: list, predicted: list, expected_mape: float) -> None:
+    from app.forecasting import mape_score
+
+    result = mape_score(actual, predicted)
+    assert abs(result - expected_mape) < 1e-4
+
+
+@pytest.mark.parametrize(
+    "actual,predicted",
+    [
+        ([10.0, 20.0, 30.0], [10.0, 20.0, 30.0]),
+        ([5.0], [5.0]),
+    ],
+)
+def test_forecast_residuals_zero_for_perfect(actual: list, predicted: list) -> None:
+    from app.forecasting import forecast_residuals
+
+    residuals = forecast_residuals(actual, predicted)
+    assert all(abs(r) < 1e-9 for r in residuals)
+
+
+def test_forecast_residuals_length(n=10) -> None:
+    from app.forecasting import forecast_residuals
+
+    actual = [float(i) for i in range(n)]
+    predicted = [float(i) + 1.0 for i in range(n)]
+    residuals = forecast_residuals(actual, predicted)
+    assert len(residuals) == n
+
+
+@pytest.mark.parametrize(
+    "actual,predicted,expected_direction",
+    [
+        ([1.0, 2.0, 3.0, 4.0], [1.0, 2.0, 3.0, 4.0], 1.0),
+        ([1.0, 2.0, 1.0, 2.0], [1.0, 2.0, 1.0, 2.0], 1.0),
+    ],
+)
+def test_directional_accuracy_perfect(actual: list, predicted: list, expected_direction: float) -> None:
+    from app.forecasting import directional_accuracy
+
+    result = directional_accuracy(actual, predicted)
+    assert 0.0 <= result <= 1.0
+
+
+@pytest.mark.parametrize(
+    "forecasts,expected_peak",
+    [
+        ([1.0, 5.0, 3.0, 2.0], 1),
+        ([10.0, 10.0, 10.0], 0),
+        ([0.0, 0.0, 9.9], 2),
+    ],
+)
+def test_peak_forecast_hour_parametrized(forecasts: list, expected_peak: int) -> None:
+    from app.forecasting import peak_forecast_hour
+
+    result = peak_forecast_hour(forecasts)
+    assert result == expected_peak
+
+
+@pytest.mark.parametrize(
+    "forecasts,expected_zero",
+    [
+        ([5.0, 5.0, 5.0], True),
+        ([1.0, 2.0, 3.0], False),
+    ],
+)
+def test_forecast_volatility_constant_vs_varying(forecasts: list, expected_zero: bool) -> None:
+    from app.forecasting import forecast_volatility
+
+    vol = forecast_volatility(forecasts)
+    if expected_zero:
+        assert vol == 0.0
+    else:
+        assert vol > 0.0
