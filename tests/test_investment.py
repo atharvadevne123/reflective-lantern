@@ -1482,3 +1482,86 @@ class TestIsProfitable:
         from app.investment import is_profitable
 
         assert is_profitable(cost, revenue) is expected
+
+
+# ---------------------------------------------------------------------------
+# Expanded parametrized tests — added 2026-11-30
+# ---------------------------------------------------------------------------
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "noi,value,expected",
+    [
+        (10000.0, 200000.0, 5.0),
+        (0.0, 100000.0, 0.0),
+        (5000.0, 100000.0, 5.0),
+    ],
+)
+def test_capitalisation_rate_parametrized(noi: float, value: float, expected: float) -> None:
+    from app.investment import capitalisation_rate
+
+    result = capitalisation_rate(noi, value)
+    assert abs(result - expected) < 1e-4
+
+
+@pytest.mark.parametrize(
+    "annual_rent,value,expected",
+    [
+        (12000.0, 200000.0, 6.0),
+        (6000.0, 100000.0, 6.0),
+        (0.0, 100000.0, 0.0),
+    ],
+)
+def test_gross_yield_parametrized(annual_rent: float, value: float, expected: float) -> None:
+    from app.investment import gross_yield
+
+    result = gross_yield(annual_rent, value)
+    assert abs(result - expected) < 1e-4
+
+
+@pytest.mark.parametrize(
+    "total_assets,total_equity,expected",
+    [
+        (200000.0, 100000.0, 2.0),
+        (100000.0, 100000.0, 1.0),
+    ],
+)
+def test_leverage_ratio_parametrized(total_assets: float, total_equity: float, expected: float) -> None:
+    from app.investment import leverage_ratio
+
+    result = leverage_ratio(total_assets, total_equity)
+    assert abs(result - expected) < 1e-4
+
+
+@pytest.mark.parametrize(
+    "total_return,years,expected_min,expected_max",
+    [
+        (0.0, 5.0, 0.0, 0.01),
+        (100.0, 1.0, 95.0, 105.0),
+    ],
+)
+def test_annualized_return_range(total_return: float, years: float, expected_min: float, expected_max: float) -> None:
+    from app.investment import annualized_return
+
+    result = annualized_return(total_return, years)
+    assert expected_min <= result <= expected_max
+
+
+@pytest.mark.parametrize(
+    "cash_flows,rate,expected_sign",
+    [
+        ([100.0, 100.0, 100.0], 0.05, 1),
+        ([-500.0, 10.0], 0.05, -1),
+    ],
+)
+def test_net_present_value_sign(cash_flows: list, rate: float, expected_sign: int) -> None:
+    from app.investment import net_present_value
+
+    npv = net_present_value(cash_flows, rate)
+    if expected_sign > 0:
+        assert npv > 0
+    else:
+        assert npv < 0
