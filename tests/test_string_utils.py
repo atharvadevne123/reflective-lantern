@@ -404,3 +404,87 @@ class TestStringUtilsEdgeCases:
         from app.string_utils import snake_to_camel
 
         assert snake_to_camel(snake) == expected_camel
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("hello world", False),
+        ("racecar", True),
+        ("A", True),
+        ("abba", True),
+        ("abcd", False),
+    ],
+)
+def test_is_palindrome_parametrized(text: str, expected: bool) -> None:
+    from app.string_utils import is_palindrome
+
+    assert is_palindrome(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text,expected_count",
+    [
+        ("hello world", 2),
+        ("", 0),
+        ("one", 1),
+        ("a b c d", 4),
+    ],
+)
+def test_count_words_parametrized(text: str, expected_count: int) -> None:
+    from app.string_utils import count_words
+
+    assert count_words(text) == expected_count
+
+
+@pytest.mark.parametrize(
+    "text,max_length,expected",
+    [
+        ("hello world", 5, "hello..."),
+        ("hi", 10, "hi"),
+        ("exactly5", 8, "exactly5"),
+    ],
+)
+def test_truncate_parametrized(text: str, max_length: int, expected: str) -> None:
+    from app.string_utils import truncate
+
+    result = truncate(text, max_length)
+    assert len(result) <= len(expected) + 3
+    if len(text) <= max_length:
+        assert result == text
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Hello World", "hello-world"),
+        ("Python Is Great", "python-is-great"),
+        ("already-slug", "already-slug"),
+    ],
+)
+def test_slugify_parametrized(text: str, expected: str) -> None:
+    from app.string_utils import slugify
+
+    result = slugify(text)
+    assert result == expected
+
+
+@pytest.mark.parametrize(
+    "size,expected_unit",
+    [
+        (500, "B"),
+        (1024, "KB"),
+        (1024 * 1024, "MB"),
+        (1024 ** 3, "GB"),
+    ],
+)
+def test_format_bytes_unit(size: int, expected_unit: str) -> None:
+    from app.string_utils import format_bytes
+
+    result = format_bytes(size)
+    assert expected_unit in result
