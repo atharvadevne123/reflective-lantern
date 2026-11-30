@@ -281,3 +281,67 @@ class TestRetryEdgeCases:
 
         result = compute_backoff_seconds(1, base=2.5)
         assert result == 2.5
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "attempt,base,multiplier,cap,expected",
+    [
+        (1, 1.0, 2.0, 60.0, 1.0),
+        (2, 1.0, 2.0, 60.0, 2.0),
+        (3, 1.0, 2.0, 60.0, 4.0),
+        (10, 1.0, 2.0, 30.0, 30.0),
+    ],
+)
+def test_compute_backoff_parametrized(
+    attempt: int, base: float, multiplier: float, cap: float, expected: float
+) -> None:
+    from app.retry_utils import compute_backoff_seconds
+
+    result = compute_backoff_seconds(attempt, base=base, multiplier=multiplier, cap=cap)
+    assert result == pytest.approx(expected)
+
+
+def test_retry_succeeds_on_third_attempt() -> None:
+    from app.retry_utils import retry
+
+    call_count = [0]
+
+    def flaky():
+        call_count[0] += 1
+        if call_count[0] < 3:
+            raise ValueError("not yet")
+        return "ok"
+
+    result = retry(flaky, max_attempts=5, exceptions=(ValueError,))
+    assert result == "ok"
+    assert call_count[0] == 3
+
+
+def test_retry_raises_after_max_attempts() -> None:
+    from app.retry_utils import RetryError, retry
+
+    def always_fails():
+        raise RuntimeError("always")
+
+    with pytest.raises((RetryError, RuntimeError)):
+        retry(always_fails, max_attempts=2, exceptions=(RuntimeError,))
+
+
+def test_bounded_retry_respects_max_attempts() -> None:
+    from app.retry_utils import bounded_retry
+
+    attempts = [0]
+
+    def fails_once():
+        attempts[0] += 1
+        if attempts[0] < 2:
+            raise ValueError("first")
+        return "ok"
+
+    result = bounded_retry(fails_once, max_attempts=3, exceptions=(ValueError,))
+    assert result == "ok"
