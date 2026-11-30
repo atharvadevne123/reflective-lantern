@@ -1084,3 +1084,87 @@ class TestClampSimilarity:
 
         result = clamp_similarity(val)
         assert -1.0 <= result <= 1.0
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ([0.0, 0.0], [0.0, 0.0], 0.0),
+        ([1.0, 0.0], [0.0, 1.0], 2.0 ** 0.5),
+        ([3.0, 4.0], [0.0, 0.0], 5.0),
+    ],
+)
+def test_euclidean_distance_extended(a: list, b: list, expected: float) -> None:
+    from app.similarity import euclidean_distance
+
+    assert euclidean_distance(a, b) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], 0.0),
+        ([1.0, 0.0], [0.0, 1.0], 1.0),
+    ],
+)
+def test_manhattan_distance_parametrized(a: list, b: list, expected: float) -> None:
+    from app.similarity import manhattan_distance
+
+    assert manhattan_distance(a, b) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "set_a,set_b,expected",
+    [
+        ({"a", "b", "c"}, {"a", "b", "c"}, 1.0),
+        ({"a", "b"}, {"c", "d"}, 0.0),
+        ({"a", "b", "c"}, {"b", "c", "d"}, 0.5),
+    ],
+)
+def test_jaccard_similarity_parametrized(set_a: set, set_b: set, expected: float) -> None:
+    from app.similarity import jaccard_similarity
+
+    assert jaccard_similarity(set_a, set_b) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "values,expected_min,expected_max",
+    [
+        ([1.0, 2.0, 3.0], 0.0, 1.0),
+        ([5.0, 5.0, 5.0], 0.0, 0.0),
+        ([0.0, 10.0], 0.0, 1.0),
+    ],
+)
+def test_normalize_distances_parametrized(
+    values: list, expected_min: float, expected_max: float
+) -> None:
+    from app.similarity import normalize_distances
+
+    result = normalize_distances(values)
+    assert min(result) == pytest.approx(expected_min)
+    assert max(result) == pytest.approx(expected_max)
+
+
+def test_pearson_similarity_identical_series() -> None:
+    from app.similarity import pearson_similarity
+
+    series = [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert pearson_similarity(series, series) == pytest.approx(1.0)
+
+
+def test_dice_similarity_identical_sets() -> None:
+    from app.similarity import dice_similarity
+
+    s = {"x", "y", "z"}
+    assert dice_similarity(s, s) == pytest.approx(1.0)
+
+
+def test_dice_similarity_disjoint_sets() -> None:
+    from app.similarity import dice_similarity
+
+    assert dice_similarity({"a"}, {"b"}) == pytest.approx(0.0)
