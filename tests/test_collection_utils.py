@@ -368,3 +368,82 @@ class TestCollectionUtilsEdgeCases:
         assert len(windows) == expected_len
         for w in windows:
             assert len(w) == size
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "items,size,expected_chunks",
+    [
+        ([1, 2, 3, 4], 2, [[1, 2], [3, 4]]),
+        ([1, 2, 3], 2, [[1, 2], [3]]),
+        ([], 3, []),
+        ([1], 5, [[1]]),
+    ],
+)
+def test_chunk_parametrized(items: list, size: int, expected_chunks: list) -> None:
+    from app.collection_utils import chunk
+
+    result = chunk(items, size)
+    assert result == expected_chunks
+
+
+@pytest.mark.parametrize(
+    "nested,expected_flat",
+    [
+        ([[1, 2], [3, 4]], [1, 2, 3, 4]),
+        ([[], [1]], [1]),
+        ([[], []], []),
+    ],
+)
+def test_flatten_parametrized(nested: list, expected_flat: list) -> None:
+    from app.collection_utils import flatten
+
+    assert flatten(nested) == expected_flat
+
+
+@pytest.mark.parametrize(
+    "items,expected_freq",
+    [
+        ([1, 1, 2, 3, 3, 3], {1: 2, 2: 1, 3: 3}),
+        ([], {}),
+        (["a", "b", "a"], {"a": 2, "b": 1}),
+    ],
+)
+def test_frequency_map_parametrized(items: list, expected_freq: dict) -> None:
+    from app.collection_utils import frequency_map
+
+    assert frequency_map(items) == expected_freq
+
+
+@pytest.mark.parametrize(
+    "items,expected_unique",
+    [
+        ([3, 1, 2, 1, 3], [1, 2, 3]),
+        ([], []),
+        (["b", "a", "c"], ["a", "b", "c"]),
+    ],
+)
+def test_unique_sorted_parametrized(items: list, expected_unique: list) -> None:
+    from app.collection_utils import unique_sorted
+
+    assert unique_sorted(items) == expected_unique
+
+
+def test_group_by_basic() -> None:
+    from app.collection_utils import group_by
+
+    items = [1, 2, 3, 4, 5, 6]
+    result = group_by(items, key=lambda x: x % 2)
+    assert set(result[0]) == {2, 4, 6}
+    assert set(result[1]) == {1, 3, 5}
+
+
+def test_flatten_list_basic() -> None:
+    from app.collection_utils import flatten_list
+
+    result = flatten_list([[1, 2], [3, 4], [5]])
+    assert result == [1, 2, 3, 4, 5]
