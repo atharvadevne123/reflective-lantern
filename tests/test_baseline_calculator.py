@@ -190,3 +190,56 @@ class TestBaselineCalculatorEdgeCases:
 
         result = mean_baseline(pre_kwh)
         assert min(pre_kwh) <= result <= max(pre_kwh)
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "pre_kwh,expected_mean",
+    [
+        ([100.0, 200.0, 300.0], 200.0),
+        ([50.0, 50.0], 50.0),
+        ([0.0, 0.0, 0.0], 0.0),
+    ],
+)
+def test_mean_baseline_parametrized(pre_kwh: list, expected_mean: float) -> None:
+    from app.baseline_calculator import mean_baseline
+
+    assert mean_baseline(pre_kwh) == pytest.approx(expected_mean)
+
+
+@pytest.mark.parametrize(
+    "baseline,post_kwh,expected_savings",
+    [
+        (200.0, 150.0, 50.0),
+        (100.0, 100.0, 0.0),
+        (100.0, 120.0, -20.0),
+    ],
+)
+def test_energy_savings_parametrized(
+    baseline: float, post_kwh: float, expected_savings: float
+) -> None:
+    from app.baseline_calculator import energy_savings
+
+    result = energy_savings(baseline, post_kwh)
+    assert result == pytest.approx(expected_savings)
+
+
+@pytest.mark.parametrize(
+    "baseline,post_kwh,expected_pct",
+    [
+        (200.0, 150.0, 25.0),
+        (100.0, 100.0, 0.0),
+        (100.0, 80.0, 20.0),
+    ],
+)
+def test_normalised_savings_percent_parametrized(
+    baseline: float, post_kwh: float, expected_pct: float
+) -> None:
+    from app.baseline_calculator import normalised_savings_percent
+
+    result = normalised_savings_percent(baseline, post_kwh)
+    assert result == pytest.approx(expected_pct)
