@@ -1463,3 +1463,96 @@ def test_anomaly_density_parametrized(
 
     result = anomaly_density(flags, window_size=window_size)
     assert result[-1] == pytest.approx(expected_last)
+
+
+# ---------------------------------------------------------------------------
+# Expanded parametrized tests — added 2026-11-30
+# ---------------------------------------------------------------------------
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "flags,expected_len",
+    [
+        ([1, 0, 0, 1, 1, 0], 2),
+        ([0, 0, 0], 0),
+        ([1], 1),
+        ([1, 1, 1], 1),
+    ],
+)
+def test_consecutive_anomaly_runs_count(flags: list, expected_len: int) -> None:
+    from app.anomaly import consecutive_anomaly_runs
+
+    runs = consecutive_anomaly_runs([bool(f) for f in flags])
+    assert len(runs) == expected_len
+
+
+@pytest.mark.parametrize(
+    "burst_flags,expected_positive",
+    [
+        ([1, 1, 1, 1, 1, 1], True),
+        ([0, 0, 0, 0, 0, 0], False),
+        ([1, 0, 1, 0, 1, 0], True),
+    ],
+)
+def test_anomaly_burst_score_sign(burst_flags: list, expected_positive: bool) -> None:
+    from app.anomaly import anomaly_burst_score
+
+    score = anomaly_burst_score(burst_flags)
+    if expected_positive:
+        assert score > 0.0
+    else:
+        assert score == 0.0
+
+
+@pytest.mark.parametrize(
+    "values,k,should_flag",
+    [
+        (5.0, 1.5, False),
+        (100.0, 1.5, True),
+        (0.0, 1.5, False),
+    ],
+)
+def test_iqr_flag_parametrized(values: float, k: float, should_flag: bool) -> None:
+    from app.anomaly import iqr_flag
+
+    q1, q3 = 1.0, 10.0
+    result = iqr_flag(values, q1, q3, k=k)
+    assert result == should_flag
+
+
+@pytest.mark.parametrize(
+    "z_score,expected_range",
+    [
+        (0.0, (0.0, 0.5)),
+        (1.5, (1.0, 2.0)),
+        (3.5, (3.0, 4.0)),
+    ],
+)
+def test_compute_z_score_range(z_score: float, expected_range: tuple) -> None:
+    from app.anomaly import compute_z_score
+
+    mean = 10.0
+    std = 2.0
+    value = mean + z_score * std
+    result = compute_z_score(value, mean, std)
+    lo, hi = expected_range
+    assert lo <= abs(result) <= hi
+
+
+@pytest.mark.parametrize(
+    "streak,expected_min",
+    [
+        ([False, True, True, True], 3),
+        ([True, True], 2),
+        ([False, False], 0),
+    ],
+)
+def test_anomaly_free_streak_inverted_runs(streak: list, expected_min: int) -> None:
+    from app.anomaly import anomaly_free_streak
+
+    not_flags = [not f for f in streak]
+    result = anomaly_free_streak(not_flags)
+    assert result >= expected_min
