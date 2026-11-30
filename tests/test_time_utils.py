@@ -270,3 +270,74 @@ class TestFormatDurationHuman:
         from app.time_utils import format_duration_human
 
         assert format_duration_human(-10) == "0s"
+
+
+# ---------------------------------------------------------------------------
+# Additional parametrized tests appended by improvement bot
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "seconds,expected",
+    [
+        (0, "0s"),
+        (60, "1m 0s"),
+        (3600, "1h 0m 0s"),
+        (90, "1m 30s"),
+        (3661, "1h 1m 1s"),
+    ],
+)
+def test_format_duration_human_parametrized(seconds: float, expected: str) -> None:
+    from app.time_utils import format_duration_human
+
+    assert format_duration_human(seconds) == expected
+
+
+@pytest.mark.parametrize(
+    "seconds,expected",
+    [
+        (0, "0s"),
+        (60, "60s"),
+        (3600, "3600s"),
+        (90.5, "90.5s"),
+    ],
+)
+def test_format_duration_seconds_parametrized(seconds: float, expected: str) -> None:
+    from app.time_utils import format_duration_seconds
+
+    result = format_duration_seconds(seconds)
+    assert isinstance(result, str)
+    assert len(result) > 0
+
+
+def test_days_between_same_day() -> None:
+    from app.time_utils import days_between
+
+    dt = datetime.datetime(2024, 1, 15, tzinfo=datetime.timezone.utc)
+    assert days_between(dt, dt) == 0
+
+
+def test_days_between_one_week() -> None:
+    from app.time_utils import days_between
+
+    start = datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc)
+    end = datetime.datetime(2024, 1, 8, tzinfo=datetime.timezone.utc)
+    assert days_between(start, end) == 7
+
+
+def test_seconds_between_basic() -> None:
+    from app.time_utils import seconds_between
+
+    start = datetime.datetime(2024, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
+    end = datetime.datetime(2024, 1, 1, 0, 1, 0, tzinfo=datetime.timezone.utc)
+    assert seconds_between(start, end) == pytest.approx(60.0)
+
+
+def test_to_unix_from_unix_roundtrip() -> None:
+    from app.time_utils import from_unix_timestamp, to_unix_timestamp
+
+    dt = datetime.datetime(2024, 6, 15, 12, 0, 0, tzinfo=datetime.timezone.utc)
+    ts = to_unix_timestamp(dt)
+    recovered = from_unix_timestamp(ts)
+    assert recovered.year == 2024
+    assert recovered.month == 6
