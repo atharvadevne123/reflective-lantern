@@ -42,6 +42,7 @@ class BreakdownList(list):
     """List of EndUseBreakdown that also supports `category in breakdown` lookups."""
 
     def __contains__(self, item: object) -> bool:
+        """Return True if *item* (category or breakdown) is in the list."""
         if isinstance(item, EndUseCategory):
             return any(b.category == item for b in self)
         return super().__contains__(item)

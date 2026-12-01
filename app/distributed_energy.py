@@ -44,6 +44,7 @@ class DERUnit:
     priority: int = 5
 
     def __post_init__(self) -> None:
+        """Validate DER unit parameters after dataclass initialisation."""
         if self.rated_power_kw <= 0:
             raise ValueError("rated_power_kw must be positive")
         if self.current_output_kw < 0:

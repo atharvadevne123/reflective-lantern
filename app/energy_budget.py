@@ -109,6 +109,7 @@ class BudgetTracker:
     """
 
     def __init__(self, tariff_rate: float = 0.15) -> None:
+        """Initialise the budget tracker with the given electricity tariff rate."""
         self._tariff = tariff_rate
         self._periods: dict[str, BudgetPeriod] = {}
 
