@@ -81,6 +81,7 @@ class DRParticipant:
         self.opt_outs += 1
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the participant to a JSON-compatible dict."""
         return {
             "customer_id": self.customer_id,
             "enrolled": self.enrolled,
@@ -100,17 +101,21 @@ class DRProgram:
     events: list[DREvent] = field(default_factory=list)
 
     def add_participant(self, participant: DRParticipant) -> None:
+        """Register a new participant in this program."""
         self.participants.append(participant)
 
     def add_event(self, event: DREvent) -> None:
+        """Add a demand-response event to this program's schedule."""
         self.events.append(event)
 
     @property
     def enrolled_count(self) -> int:
+        """Return the number of currently enrolled participants."""
         return sum(1 for p in self.participants if p.enrolled)
 
     @property
     def total_capable_reduction_kw(self) -> float:
+        """Return the total reduction capability across all enrolled participants."""
         return sum(p.capable_reduction_kw for p in self.participants if p.enrolled)
 
     def coverage_ratio(self, event: DREvent) -> float:
@@ -124,6 +129,7 @@ class DRProgram:
         return self.total_capable_reduction_kw / event.target_reduction_kw
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the program summary to a JSON-compatible dict."""
         return {
             "name": self.name,
             "enrolled_count": self.enrolled_count,
