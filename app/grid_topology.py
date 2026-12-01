@@ -81,35 +81,44 @@ class GridTopology:
     """In-memory representation of a distribution grid topology."""
 
     def __init__(self) -> None:
+        """Initialise an empty grid topology with no nodes or lines."""
         self._nodes: dict[str, BusNode] = {}
         self._lines: dict[str, GridLine] = {}
 
     def add_node(self, node: BusNode) -> None:
+        """Add a bus node to the topology, keyed by its node_id."""
         self._nodes[node.node_id] = node
 
     def add_line(self, line: GridLine) -> None:
+        """Add a grid line to the topology, keyed by its line_id."""
         self._lines[line.line_id] = line
 
     def get_node(self, node_id: str) -> BusNode | None:
+        """Return the node with the given *node_id*, or None if not found."""
         return self._nodes.get(node_id)
 
     def get_line(self, line_id: str) -> GridLine | None:
+        """Return the line with the given *line_id*, or None if not found."""
         return self._lines.get(line_id)
 
     @property
     def node_count(self) -> int:
+        """Total number of bus nodes in the topology."""
         return len(self._nodes)
 
     @property
     def line_count(self) -> int:
+        """Total number of grid lines in the topology."""
         return len(self._lines)
 
     @property
     def total_load_kw(self) -> float:
+        """Sum of load_kw across all bus nodes."""
         return sum(n.load_kw for n in self._nodes.values())
 
     @property
     def total_generation_kw(self) -> float:
+        """Sum of generation_kw across all bus nodes."""
         return sum(n.generation_kw for n in self._nodes.values())
 
     def neighbors(self, node_id: str) -> list[str]:
