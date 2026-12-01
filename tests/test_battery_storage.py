@@ -231,3 +231,43 @@ class TestBatteryStorageEdgeCases2:
         load = [50.0 if i % 4 != 0 else 100.0 for i in range(24)]
         result = simulate_peak_shaving(battery, load, 80.0)
         assert hasattr(result, "cost_saving")
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_battery_system_initial_soc_default() -> None:
+    bs = BatterySystem(capacity_kwh=100.0, max_charge_kw=20.0, max_discharge_kw=20.0)
+    assert bs.initial_soc_pct == pytest.approx(50.0)
+
+
+def test_charge_kwh_increases_soc() -> None:
+    bs = _battery()
+    _, new_soc = charge_kwh(bs, 10.0, 1.0, 50.0)
+    assert new_soc > 50.0
+
+
+def test_discharge_kwh_decreases_soc() -> None:
+    bs = _battery()
+    _, new_soc = discharge_kwh(bs, 5.0, 1.0, 50.0)
+    assert new_soc < 50.0
+
+
+def test_charge_kwh_clamped_at_100() -> None:
+    bs = _battery()
+    _, new_soc = charge_kwh(bs, 1000.0, 1.0, 90.0)
+    assert new_soc == pytest.approx(100.0)
+
+
+def test_simulate_peak_shaving_has_cost_saving() -> None:
+    bs = _battery()
+    load = [50.0 if i % 4 != 0 else 100.0 for i in range(24)]
+    result = simulate_peak_shaving(bs, load, 80.0)
+    assert hasattr(result, "cost_saving")
+    assert isinstance(result.cost_saving, float)
+
+
+def test_usable_energy_zero_soc_is_zero() -> None:
+    assert usable_energy_kwh(_battery(), 0.0) == pytest.approx(0.0)
