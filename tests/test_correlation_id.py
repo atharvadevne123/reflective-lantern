@@ -297,3 +297,50 @@ class TestParseCorrelationId:
         from app.correlation_id import parse_correlation_id
 
         assert parse_correlation_id("") == ""
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_generate_trace_id_is_valid_uuid() -> None:
+    from app.correlation_id import generate_trace_id, is_valid_uuid
+
+    tid = generate_trace_id()
+    assert is_valid_uuid(tid)
+
+
+def test_is_valid_uuid_rejects_non_uuid() -> None:
+    from app.correlation_id import is_valid_uuid
+
+    assert is_valid_uuid("not-a-uuid") is False
+
+
+def test_format_correlation_id_adds_prefix() -> None:
+    from app.correlation_id import format_correlation_id
+
+    result = format_correlation_id("abc123")
+    assert result.startswith("req-")
+
+
+def test_short_correlation_id_has_correct_length() -> None:
+    from app.correlation_id import short_correlation_id
+
+    result = short_correlation_id(8)
+    assert len(result) == 8
+
+
+def test_require_correlation_id_raises_when_not_set() -> None:
+    from app.correlation_id import clear_correlation_id, require_correlation_id
+
+    clear_correlation_id()
+    with pytest.raises(RuntimeError):
+        require_correlation_id()
+
+
+def test_require_correlation_id_returns_set_value() -> None:
+    from app.correlation_id import require_correlation_id, set_correlation_id
+
+    set_correlation_id("test-cid")
+    assert require_correlation_id() == "test-cid"
