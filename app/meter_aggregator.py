@@ -29,6 +29,7 @@ class IntervalReading:
     meter_id: str = ""
 
     def __post_init__(self) -> None:
+        """Validate timestamp fields after dataclass initialisation."""
         if not (0 <= self.timestamp_hour <= 23):
             raise ValueError(f"hour must be 0-23, got {self.timestamp_hour}")
         if not (0 <= self.timestamp_minute <= 59):

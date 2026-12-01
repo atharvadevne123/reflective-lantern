@@ -19,6 +19,7 @@ class BatteryState:
     round_trip_efficiency: float = 0.92
 
     def __post_init__(self) -> None:
+        """Validate peak-shaving battery parameters after dataclass initialisation."""
         if self.capacity_kwh <= 0:
             raise ValueError("capacity_kwh must be positive")
         if not (0 < self.round_trip_efficiency <= 1):

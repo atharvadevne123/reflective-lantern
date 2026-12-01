@@ -34,6 +34,7 @@ MODEL_VERSION = "1.0.0"
 
 
 def _build_ensemble() -> VotingRegressor:
+    """Construct the VotingRegressor ensemble of XGBoost and linear models."""
     estimators: list[tuple[str, Any]] = [
         (
             "xgb",
