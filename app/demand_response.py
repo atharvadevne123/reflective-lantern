@@ -21,6 +21,8 @@ __all__ = [
 
 
 class DREventType(StrEnum):
+    """Classification of a demand-response event by its trigger type."""
+
     ECONOMIC = "economic"
     EMERGENCY = "emergency"
     CAPACITY = "capacity"
@@ -39,6 +41,7 @@ class DREvent:
 
     @property
     def end_hour(self) -> int:
+        """Hour at which the event ends (start_hour + duration_hours)."""
         return self.start_hour + self.duration_hours
 
     def overlaps(self, other: DREvent) -> bool:
@@ -46,6 +49,7 @@ class DREvent:
         return self.start_hour < other.end_hour and other.start_hour < self.end_hour
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the DR event to a JSON-compatible dict."""
         return {
             "event_id": self.event_id,
             "event_type": self.event_type.value,
