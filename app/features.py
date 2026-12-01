@@ -38,10 +38,12 @@ class TemporalFeatureExtractor(BaseEstimator, TransformerMixin):
     """
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> TemporalFeatureExtractor:
+        """Fit (no-op — no state is learned from training data)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Add cyclical time features and binary flags to *X*."""
         df = X.copy()
         # Support both energy (hour) and logistics (hour_of_day) column names
         if "hour" in df.columns:
@@ -77,10 +79,12 @@ class RouteFeatureEngineer(BaseEstimator, TransformerMixin):
     }
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> RouteFeatureEngineer:
+        """Fit (no-op — no state is learned from training data)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Add distance bucket, weight-per-km, carrier risk, and route code features."""
         if "distance_km" not in X.columns:
             return X.copy()
         df = X.copy()
@@ -102,6 +106,7 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
     """Ordinal-encodes carrier column."""
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> CategoricalEncoder:
+        """Fit a LabelEncoder on the carrier column (or no-op if absent)."""
         if "carrier" not in X.columns:
             self.le_ = None
             return self
@@ -110,6 +115,7 @@ class CategoricalEncoder(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Encode the carrier column as an integer ``carrier_enc`` feature."""
         if "carrier" not in X.columns or self.le_ is None:
             return X.copy()
         df = X.copy()
@@ -134,10 +140,12 @@ class LagFeatureExtractor(BaseEstimator, TransformerMixin):
     LAGS: list[int] = [1, 2, 3, 6, 12, 24, 168]
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> LagFeatureExtractor:
+        """Fit (no-op — no state is learned from training data)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Add lag features for ``consumption_kwh``, filling missing with the median."""
         df = X.copy()
         col = "consumption_kwh" if "consumption_kwh" in df.columns else None
         if col is None:
@@ -156,10 +164,12 @@ class RollingStatsExtractor(BaseEstimator, TransformerMixin):
     WINDOWS: list[int] = [3, 6, 24]
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> RollingStatsExtractor:
+        """Fit (no-op — no state is learned from training data)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Add rolling mean, std, min and max features for ``consumption_kwh``."""
         df = X.copy()
         col = "consumption_kwh" if "consumption_kwh" in df.columns else None
         if col is None:
@@ -181,10 +191,12 @@ class WeatherFeatureExtractor(BaseEstimator, TransformerMixin):
     BASE_TEMP_HEATING: float = 15.0
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> WeatherFeatureExtractor:
+        """Fit (no-op — no state is learned from training data)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Add heat index, degree-hours, and temperature-humidity ratio features."""
         df = X.copy()
         temp = df.get("temperature_c", pd.Series([20.0] * len(df), index=df.index))
         hum = df.get("humidity_pct", pd.Series([50.0] * len(df), index=df.index))
