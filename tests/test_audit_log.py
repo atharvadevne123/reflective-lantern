@@ -316,3 +316,47 @@ class TestAuditLogEdgeCases:
         entry = json.loads(lines[0])
         assert entry["actor"] == "alice"
         assert entry["action"] == "read"
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_audit_log_actors_sorted() -> None:
+    log = AuditLog()
+    log.record("zebra", "read", "doc/1")
+    log.record("alpha", "read", "doc/2")
+    actors = log.actors()
+    assert actors == sorted(actors)
+
+
+def test_audit_log_actions_sorted() -> None:
+    log = AuditLog()
+    log.record("alice", "read", "doc/1")
+    log.record("alice", "write", "doc/2")
+    actions = log.actions()
+    assert actions == sorted(actions)
+
+
+def test_audit_log_clear_resets_count() -> None:
+    log = AuditLog()
+    log.record("alice", "read", "doc/1")
+    log.clear()
+    assert log.count() == 0
+
+
+def test_audit_log_search_by_resource() -> None:
+    log = AuditLog()
+    log.record("alice", "read", "doc/1")
+    log.record("bob", "write", "doc/2")
+    results = log.search(resource="doc/1")
+    assert len(results) == 1
+    assert results[0].actor == "alice"
+
+
+def test_audit_log_count_matches_records() -> None:
+    log = AuditLog()
+    for i in range(5):
+        log.record("user", "action", f"resource/{i}")
+    assert log.count() == 5
