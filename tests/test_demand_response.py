@@ -193,3 +193,43 @@ def test_schedule_dr_event_invalid_duration() -> None:
 def test_schedule_dr_event_all_types(event_type: DREventType) -> None:
     evt = schedule_dr_event("e", event_type, 8, 1, 10.0)
     assert evt.event_type == event_type
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_dr_event_to_dict_includes_end_hour() -> None:
+    evt = DREvent(
+        "e1", DREventType.ECONOMIC, start_hour=8, duration_hours=2, target_reduction_kw=50.0
+    )
+    d = evt.to_dict()
+    assert d["end_hour"] == 10
+
+
+def test_dr_participant_opt_out_twice_increments() -> None:
+    p = DRParticipant("cust1", baseline_kw=100.0)
+    p.opt_out()
+    p.opt_out()
+    assert p.opt_outs == 2
+
+
+def test_dr_participant_to_dict_capable_reduction() -> None:
+    p = DRParticipant("cust1", baseline_kw=100.0, reduction_capability_pct=20.0)
+    d = p.to_dict()
+    assert "capable_reduction_kw" in d
+    assert d["capable_reduction_kw"] == pytest.approx(20.0)
+
+
+def test_dr_program_enrolled_count() -> None:
+    prog = DRProgram("test")
+    prog.add_participant(DRParticipant("c1", enrolled=True))
+    prog.add_participant(DRParticipant("c2", enrolled=False))
+    assert prog.enrolled_count == 1
+
+
+def test_dr_program_coverage_ratio_zero_target() -> None:
+    prog = DRProgram("test")
+    evt = DREvent("e", DREventType.EMERGENCY, 10, 1, target_reduction_kw=0.0)
+    assert prog.coverage_ratio(evt) == pytest.approx(1.0)
