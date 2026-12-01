@@ -160,6 +160,7 @@ class Profiler:
 
         @functools.wraps(func)
         def _wrapper(*args: Any, **kwargs: Any) -> Any:
+            """Call the wrapped function and record its elapsed time in the profiler."""
             start = time.perf_counter()
             try:
                 return func(*args, **kwargs)

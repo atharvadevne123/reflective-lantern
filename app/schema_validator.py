@@ -94,6 +94,7 @@ class SchemaValidator:
     """
 
     def __init__(self, schema: list[FieldSchema], strict: bool = False) -> None:
+        """Initialise the validator with a list of field schemas and strict mode flag."""
         self._schema = schema
         self._strict = strict
         self._known_fields = {s.name for s in schema}
