@@ -118,6 +118,7 @@ class HealthReport:
 
     @property
     def overall_status(self) -> HealthStatus:
+        """Return the worst status across all check results."""
         if any(r.status == HealthStatus.UNHEALTHY for r in self.results):
             return HealthStatus.UNHEALTHY
         if any(r.status == HealthStatus.DEGRADED for r in self.results):
@@ -126,10 +127,12 @@ class HealthReport:
 
     @property
     def healthy_count(self) -> int:
+        """Return the number of checks with HEALTHY status."""
         return sum(1 for r in self.results if r.status == HealthStatus.HEALTHY)
 
     @property
     def unhealthy_count(self) -> int:
+        """Return the number of checks with UNHEALTHY status."""
         return sum(1 for r in self.results if r.status == HealthStatus.UNHEALTHY)
 
     def to_dict(self) -> dict[str, Any]:
