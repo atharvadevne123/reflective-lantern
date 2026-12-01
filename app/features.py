@@ -292,6 +292,7 @@ class InteractionFeatureExtractor(BaseEstimator, TransformerMixin):
     PAIRS: list[tuple[str, str]] = [("temperature_c", "occupancy")]
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> InteractionFeatureExtractor:
+        """Identify which interaction pairs are present in the training columns."""
         self.available_pairs_ = [(a, b) for a, b in self.PAIRS if a in X.columns and b in X.columns]
         return self
 
@@ -669,10 +670,12 @@ class DropNonNumeric(BaseEstimator, TransformerMixin):
     """Drop all non-numeric columns from a DataFrame."""
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> DropNonNumeric:
+        """Fit the transformer (no-op; returns self)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Return a copy of the DataFrame containing only numeric columns."""
         return X.select_dtypes(include=[float, int, "number"]).copy()
 
 
