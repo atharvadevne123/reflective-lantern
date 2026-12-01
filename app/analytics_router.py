@@ -139,11 +139,14 @@ def weather_normalize(
 
 
 class DRPayload(BaseModel):
+    """Payload for demand-response evaluation: baseline and actual hourly consumption."""
+
     baseline_hourly_kwh: list[float]
     actual_hourly_kwh: list[float]
 
     @model_validator(mode="after")
     def check_lengths_match(self) -> DRPayload:
+        """Validate that baseline and actual series have equal length."""
         if len(self.baseline_hourly_kwh) != len(self.actual_hourly_kwh):
             raise ValueError("baseline_hourly_kwh and actual_hourly_kwh must have the same length")
         return self
@@ -183,6 +186,7 @@ def demand_response_evaluate(
 
 
 def _power_factor(real_kw: float, reactive_kvar: float) -> float:
+    """Return power factor (cos φ) from real and reactive power components."""
     apparent = math.sqrt(real_kw**2 + reactive_kvar**2)
     return real_kw / apparent if apparent > 0 else 1.0
 
@@ -235,11 +239,14 @@ def power_quality_correction(
 
 
 class SolarEconomicsPayload(BaseModel):
+    """Payload for solar self-consumption economics: generation and consumption profiles."""
+
     generation_hourly_kwh: list[float]
     consumption_hourly_kwh: list[float]
 
     @model_validator(mode="after")
     def check_lengths_match(self) -> SolarEconomicsPayload:
+        """Validate that generation and consumption series have equal length."""
         if len(self.generation_hourly_kwh) != len(self.consumption_hourly_kwh):
             raise ValueError(
                 "generation_hourly_kwh and consumption_hourly_kwh must have the same length"
@@ -359,6 +366,7 @@ def battery_sizing(
 
 
 def _grade(percentile: float) -> str:
+    """Convert an efficiency percentile (0-100) to a letter grade A–F."""
     if percentile >= 80:
         return "A"
     if percentile >= 60:
