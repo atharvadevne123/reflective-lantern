@@ -1109,7 +1109,7 @@ def test_euclidean_distance_extended(a: list, b: list, expected: float) -> None:
     "a,b,expected",
     [
         ([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], 0.0),
-        ([1.0, 0.0], [0.0, 1.0], 1.0),
+        ([1.0, 0.0], [0.0, 1.0], 2.0),
     ],
 )
 def test_manhattan_distance_parametrized(a: list, b: list, expected: float) -> None:

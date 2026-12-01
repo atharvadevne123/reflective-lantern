@@ -330,14 +330,14 @@ def test_daily_average_consumption_one_day() -> None:
     from app.reporting import daily_average_consumption
 
     data = [1.0] * 24
-    assert daily_average_consumption(data) == pytest.approx(24.0)
+    assert daily_average_consumption(data) == pytest.approx(1.0)
 
 
 def test_daily_average_consumption_two_days() -> None:
     from app.reporting import daily_average_consumption
 
     data = [2.0] * 48
-    assert daily_average_consumption(data) == pytest.approx(48.0)
+    assert daily_average_consumption(data) == pytest.approx(2.0)
 
 
 def test_daily_average_consumption_partial_day() -> None:

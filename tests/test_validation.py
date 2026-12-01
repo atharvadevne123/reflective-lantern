@@ -1584,7 +1584,7 @@ def test_validate_email_parametrized(email: str, has_error: bool) -> None:
         ("hello", 10, False),
         ("a" * 255, 255, False),
         ("a" * 256, 255, True),
-        ("", 10, False),
+        ("", 10, True),
     ],
 )
 def test_validate_string_length_parametrized(s: str, max_length: int, has_error: bool) -> None:

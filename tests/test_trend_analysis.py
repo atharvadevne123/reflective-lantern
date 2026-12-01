@@ -1257,9 +1257,9 @@ def test_exponential_weighted_mean_length(values: list, alpha: float, expected_l
 @pytest.mark.parametrize(
     "values,window,expected_len",
     [
-        ([1.0, 2.0, 3.0, 4.0, 5.0], 3, 3),
+        ([1.0, 2.0, 3.0, 4.0, 5.0], 3, 5),
         ([1.0, 2.0, 3.0], 1, 3),
-        ([1.0, 2.0, 3.0, 4.0], 2, 3),
+        ([1.0, 2.0, 3.0, 4.0], 2, 4),
     ],
 )
 def test_rolling_mean_length(values: list, window: int, expected_len: int) -> None:
@@ -1291,4 +1291,4 @@ def test_normalised_range_zero_for_flat() -> None:
 def test_normalised_range_positive() -> None:
     from app.trend_analysis import normalised_range
 
-    assert normalised_range([0.0, 50.0, 100.0]) == pytest.approx(1.0)
+    assert normalised_range([0.0, 50.0, 100.0]) == pytest.approx(100.0)

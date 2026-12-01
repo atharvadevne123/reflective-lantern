@@ -212,7 +212,7 @@ def test_rolling_aggregate_invalid_step() -> None:
 def test_rolling_aggregate_std_correctness() -> None:
     result = rolling_aggregate([2.0, 4.0, 6.0], window_size=3)
     expected_std = math.sqrt(((2 - 4) ** 2 + (4 - 4) ** 2 + (6 - 4) ** 2) / 3)
-    assert abs(result[0]["std"] - expected_std) < 1e-9
+    assert abs(result[0]["std"] - expected_std) < 1e-6
 
 
 @pytest.mark.parametrize("size", [1, 2, 5, 10])

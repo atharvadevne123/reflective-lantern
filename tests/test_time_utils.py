@@ -281,8 +281,8 @@ class TestFormatDurationHuman:
     "seconds,expected",
     [
         (0, "0s"),
-        (60, "1m 0s"),
-        (3600, "1h 0m 0s"),
+        (60, "1m"),
+        (3600, "1h"),
         (90, "1m 30s"),
         (3661, "1h 1m 1s"),
     ],

@@ -209,7 +209,8 @@ def test_peak_shifting_savings_non_negative(
     from app.tariff_engine import peak_shifting_savings
 
     hourly = [5.0 if 9 <= h < 17 else 1.0 for h in range(24)]
-    savings = peak_shifting_savings(hourly, hours_to_shift=hours_to_shift)
+    shift_kwh = float(hours_to_shift)
+    savings = peak_shifting_savings(hourly, shift_kwh=shift_kwh, from_hour=16, to_hour=1)
     assert (savings >= 0) == expected_non_negative
 
 
@@ -222,7 +223,7 @@ def test_simulate_bill_days_multiplier() -> None:
 
 
 def test_rate_for_hour_returns_float() -> None:
-    from app.tariff_engine import rate_for_hour
+    from app.tariff_engine import DEFAULT_TOU_RATES, rate_for_hour
 
-    result = rate_for_hour(12, [])
+    result = rate_for_hour(12, DEFAULT_TOU_RATES)
     assert isinstance(result, float)
