@@ -276,6 +276,7 @@ class AmenityCompositeTransformer(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Compute the weighted amenity composite score and add it to the DataFrame."""
         df = X.copy()
         school = df.get("school_score", pd.Series([5.0] * len(df), index=df.index))
         transit = df.get("transit_score", pd.Series([5.0] * len(df), index=df.index))
