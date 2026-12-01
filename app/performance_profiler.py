@@ -101,6 +101,7 @@ class Profiler:
     """Registry of :class:`FunctionProfile` objects for a set of callables."""
 
     def __init__(self) -> None:
+        """Initialise an empty profiler registry."""
         self._profiles: dict[str, FunctionProfile] = {}
 
     def record(self, name: str, elapsed_ms: float) -> None:

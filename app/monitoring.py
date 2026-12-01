@@ -49,11 +49,13 @@ class LatencyTimer:
     """Context manager that records elapsed wall-clock time in milliseconds."""
 
     def __enter__(self) -> LatencyTimer:
+        """Start the timer and return self for use in a with-statement."""
         self._start = time.perf_counter()
         self.ms: float = 0.0
         return self
 
     def __exit__(self, *_: object) -> None:
+        """Stop the timer and store elapsed time in milliseconds."""
         self.ms = (time.perf_counter() - self._start) * 1000.0
 
 

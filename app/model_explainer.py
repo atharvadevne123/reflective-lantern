@@ -95,6 +95,7 @@ class ModelExplainer:
         feature_names: list[str] | None = None,
         top_k: int = 10,
     ) -> None:
+        """Initialise the explainer with the fitted model and optional feature names."""
         self._model = model
         self._feature_names = feature_names
         self._top_k = top_k
