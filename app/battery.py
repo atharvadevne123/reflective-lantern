@@ -28,6 +28,7 @@ class BatterySpec:
     max_depth_of_discharge: float = DEFAULT_MAX_DEPTH_OF_DISCHARGE
 
     def __post_init__(self) -> None:
+        """Validate battery parameters after dataclass initialisation."""
         if self.capacity_kwh <= 0:
             raise ValueError(f"capacity_kwh must be positive, got {self.capacity_kwh}")
         if self.max_charge_kw <= 0 or self.max_discharge_kw <= 0:

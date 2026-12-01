@@ -39,6 +39,7 @@ class Battery:
     initial_soc_pct: float = 50.0
 
     def __post_init__(self) -> None:
+        """Validate battery storage parameters after dataclass initialisation."""
         if self.capacity_kwh <= 0:
             raise ValueError("capacity_kwh must be positive")
         if self.max_charge_kw <= 0:
