@@ -22,6 +22,7 @@ class ForecastSource:
     """A named forecast series with an optional weight."""
 
     def __init__(self, name: str, values: list[float], weight: float = 1.0) -> None:
+        """Initialise a forecast source with a name, values and optional blending weight."""
         if weight < 0:
             raise ValueError("weight must be non-negative")
         if not values:
@@ -31,6 +32,7 @@ class ForecastSource:
         self.weight = weight
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise metadata (name, weight, length) to a JSON-compatible dict."""
         return {
             "name": self.name,
             "weight": self.weight,
