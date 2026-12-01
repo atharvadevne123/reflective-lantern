@@ -226,3 +226,43 @@ class TestOccupancyModelEdgeCases2:
         fractions = [0.5] * 24
         result = energy_with_occupancy(base, fractions)
         assert sum(result) < sum(base)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_annual_occupied_hours_positive() -> None:
+    from app.occupancy_model import OFFICE_BASE_SCHEDULE, annual_occupied_hours
+
+    hours = annual_occupied_hours(OFFICE_BASE_SCHEDULE)
+    assert hours > 0
+
+
+def test_apply_daytype_factor_weekend_reduces_values() -> None:
+    from app.occupancy_model import OFFICE_BASE_SCHEDULE, apply_daytype_factor
+
+    adj = apply_daytype_factor(OFFICE_BASE_SCHEDULE, is_weekend=True)
+    assert sum(adj.values()) < sum(OFFICE_BASE_SCHEDULE.values())
+
+
+def test_apply_daytype_factor_returns_dict() -> None:
+    from app.occupancy_model import OFFICE_BASE_SCHEDULE, apply_daytype_factor
+
+    adj = apply_daytype_factor(OFFICE_BASE_SCHEDULE, is_weekend=False)
+    assert isinstance(adj, dict)
+
+
+def test_build_occupancy_profile_peak_fraction_in_range() -> None:
+    from app.occupancy_model import OFFICE_BASE_SCHEDULE, build_occupancy_profile
+
+    prof = build_occupancy_profile(OFFICE_BASE_SCHEDULE)
+    assert 0.0 <= prof.peak_fraction <= 1.0
+
+
+def test_build_occupancy_profile_average_fraction_positive() -> None:
+    from app.occupancy_model import OFFICE_BASE_SCHEDULE, build_occupancy_profile
+
+    prof = build_occupancy_profile(OFFICE_BASE_SCHEDULE)
+    assert prof.average_fraction > 0.0
