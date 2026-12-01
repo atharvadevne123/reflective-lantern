@@ -24,6 +24,8 @@ __all__ = [
 
 
 class HealthStatus(StrEnum):
+    """Enumeration of possible health probe outcomes."""
+
     HEALTHY = "healthy"
     DEGRADED = "degraded"
     UNHEALTHY = "unhealthy"
@@ -40,6 +42,7 @@ class CheckResult:
     details: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise to a JSON-compatible dict."""
         return {
             "name": self.name,
             "status": self.status.value,
@@ -56,6 +59,7 @@ class HealthChecker:
     """Registry of health probes with aggregated reporting."""
 
     def __init__(self) -> None:
+        """Initialise an empty registry of health probes."""
         self._checks: dict[str, CheckFn] = {}
 
     def register(self, name: str, check_fn: CheckFn) -> None:
@@ -129,6 +133,7 @@ class HealthReport:
         return sum(1 for r in self.results if r.status == HealthStatus.UNHEALTHY)
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the report to a JSON-compatible dict."""
         return {
             "overall_status": self.overall_status.value,
             "healthy_count": self.healthy_count,
