@@ -229,3 +229,45 @@ class TestCarbonBudgetEdgeCases2:
 
         result = emissions_per_unit(500.0, 100.0)
         assert result == pytest.approx(5.0)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def _make_entries() -> list[EmissionEntry]:
+    return [
+        EmissionEntry(category="electricity", scope=ScopeCategory.SCOPE_2, kg_co2e=500.0),
+        EmissionEntry(category="gas", scope=ScopeCategory.SCOPE_1, kg_co2e=300.0),
+    ]
+
+
+def test_analyse_budget_to_dict_has_total() -> None:
+    result = analyse_budget(_make_entries(), annual_budget_kg=600.0)
+    d = result.to_dict()
+    assert "total_kg_co2e" in d
+
+
+def test_analyse_budget_on_track_false_when_over_budget() -> None:
+    result = analyse_budget(_make_entries(), annual_budget_kg=600.0)
+    assert result.on_track is False
+
+
+def test_analyse_budget_on_track_true_when_under_budget() -> None:
+    result = analyse_budget(_make_entries(), annual_budget_kg=1000.0)
+    assert result.on_track is True
+
+
+def test_net_zero_year_in_future() -> None:
+    from app.carbon_budget import net_zero_year
+
+    nzy = net_zero_year(2024, 1000.0, 0.10)
+    assert nzy > 2024
+
+
+def test_scope_breakdown_sums_to_100() -> None:
+    from app.carbon_budget import scope_breakdown_percentage
+
+    pct = scope_breakdown_percentage(_make_entries())
+    assert sum(pct.values()) == pytest.approx(100.0)
