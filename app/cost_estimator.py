@@ -69,6 +69,7 @@ class CostBreakdown(float):
         memory_cost_usd: float = 0.0,
         gpu_cost_usd: float = 0.0,
     ) -> CostBreakdown:
+        """Create a new CostBreakdown with total as the float value."""
         total = cpu_cost_usd + memory_cost_usd + gpu_cost_usd
         instance = super().__new__(cls, total)
         instance.cpu_cost_usd = cpu_cost_usd
@@ -82,6 +83,7 @@ class CostBreakdown(float):
         memory_cost_usd: float = 0.0,
         gpu_cost_usd: float = 0.0,
     ) -> None:
+        """Initialise the CostBreakdown; attributes are set by __new__."""
         super().__init__()
 
     @property
@@ -90,6 +92,7 @@ class CostBreakdown(float):
         return float(self)
 
     def __repr__(self) -> str:
+        """Return a developer-friendly string representation of the breakdown."""
         return (
             f"CostBreakdown(cpu_cost_usd={self.cpu_cost_usd!r}, "
             f"memory_cost_usd={self.memory_cost_usd!r}, "
