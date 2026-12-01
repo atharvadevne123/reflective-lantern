@@ -174,6 +174,8 @@ class HealthResponse(BaseModel):
 
 
 class MetricsResponse(BaseModel):
+    """Response body for the /metrics endpoint."""
+
     rmse_mean: float | None
     r2_mean: float | None
     n_features: int | None
@@ -302,6 +304,8 @@ async def drift(db: Annotated[Session, Depends(get_db)]) -> dict[str, Any]:
 
 
 class VersionResponse(BaseModel):
+    """Response body for the /version endpoint."""
+
     version: str
     api_version: str
     description: str
@@ -375,6 +379,7 @@ async def predict_batch(
 # Short-path aliases used by tests and health-check probes
 @app.get("/health", include_in_schema=False)
 async def health_alias() -> dict[str, str]:
+    """Short-path alias for the health probe endpoint."""
     return {
         "status": "healthy" if _model is not None else "degraded",
         "model_version": MODEL_VERSION,
@@ -383,10 +388,12 @@ async def health_alias() -> dict[str, str]:
 
 @app.get("/metrics", include_in_schema=False)
 async def metrics_alias() -> dict[str, str | None]:
+    """Short-path alias returning the current model version from stored metrics."""
     data = json.loads(Path(METRICS_PATH).read_text()) if Path(METRICS_PATH).exists() else {}
     return {"model_version": data.get("model_version", MODEL_VERSION)}
 
 
 @app.get("/version", include_in_schema=False)
 async def version_alias() -> dict[str, str]:
+    """Short-path alias returning the current model version string."""
     return {"version": MODEL_VERSION}
