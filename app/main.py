@@ -56,6 +56,7 @@ _feat_pipe = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Manage application startup (model load) and shutdown lifecycle."""
     global _model, _feat_pipe
     init_db()
 
@@ -142,6 +143,8 @@ class PredictRequest(BaseModel):
 
 
 class PredictResponse(BaseModel):
+    """Response body for a single delivery-time prediction."""
+
     predicted_minutes: float
     predicted_hours: float
     confidence: float
@@ -156,11 +159,15 @@ class BatchPredictRequest(BaseModel):
 
 
 class BatchPredictResponse(BaseModel):
+    """Response body containing a list of predictions for a batch request."""
+
     predictions: list[PredictResponse]
     count: int
 
 
 class HealthResponse(BaseModel):
+    """Response body for the /health endpoint."""
+
     status: str
     model_version: str
     model_loaded: bool
