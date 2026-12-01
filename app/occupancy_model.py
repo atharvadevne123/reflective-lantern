@@ -102,6 +102,7 @@ _NAMED_SCHEDULES: dict[str, dict[int, float]] = {}
 
 
 def _get_named_schedules() -> dict[str, dict[int, float]]:
+    """Return (and lazily initialise) the registry of named occupancy schedules."""
     if not _NAMED_SCHEDULES:
         _NAMED_SCHEDULES["office"] = OFFICE_BASE_SCHEDULE
         _NAMED_SCHEDULES["residential"] = RESIDENTIAL_BASE_SCHEDULE
