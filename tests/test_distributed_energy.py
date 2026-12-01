@@ -219,3 +219,39 @@ class TestDistributedEnergyEdgeCases:
 
         credit = net_metering_credit(exported, retail, nm_rate)
         assert credit == pytest.approx(exported * nm_rate, rel=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_der_unit_to_dict_keys() -> None:
+    unit = DERUnit("unit1", DERType.SOLAR_PV, 10.0, 7.0)
+    d = unit.to_dict()
+    assert "asset_id" in d
+    assert "der_type" in d
+
+
+def test_der_portfolio_total_online_excludes_offline() -> None:
+    portfolio = DERPortfolio(
+        assets=[
+            DERUnit("u1", DERType.SOLAR_PV, 10.0, 8.0, status=DERStatus.ONLINE),
+            DERUnit("u2", DERType.BATTERY, 5.0, 0.0, status=DERStatus.OFFLINE),
+        ]
+    )
+    assert portfolio.total_online_kw() == pytest.approx(8.0)
+
+
+def test_der_portfolio_available_kw_sum() -> None:
+    portfolio = DERPortfolio(
+        assets=[DERUnit("u1", DERType.SOLAR_PV, 10.0, 7.0, status=DERStatus.ONLINE)]
+    )
+    assert portfolio.available_kw() == pytest.approx(3.0)
+
+
+def test_capacity_factor_zero_generation() -> None:
+    from app.distributed_energy import capacity_factor
+
+    result = capacity_factor(0.0, 10.0, 24)
+    assert result == pytest.approx(0.0)
