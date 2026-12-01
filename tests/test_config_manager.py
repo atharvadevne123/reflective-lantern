@@ -176,3 +176,51 @@ def test_config_set_and_get(key: str, value: object) -> None:
     cfg = ConfigManager()
     cfg.set(key, value)
     assert cfg.get(key) == value
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_config_manager_all_returns_dict() -> None:
+    from app.config_manager import ConfigManager
+
+    cm = ConfigManager()
+    cm.set("x", 1)
+    result = cm.all()
+    assert isinstance(result, dict)
+    assert "x" in result
+
+
+def test_config_manager_reset_clears_all() -> None:
+    from app.config_manager import ConfigManager
+
+    cm = ConfigManager()
+    cm.set("key", "value")
+    cm.reset()
+    assert cm.get("key") is None
+
+
+def test_config_manager_require_missing_raises() -> None:
+    from app.config_manager import ConfigError, ConfigManager
+
+    cm = ConfigManager()
+    with pytest.raises(ConfigError):
+        cm.require("definitely_missing_key")
+
+
+def test_config_manager_require_present_returns_value() -> None:
+    from app.config_manager import ConfigManager
+
+    cm = ConfigManager()
+    cm.set("present_key", "some_value")
+    assert cm.require("present_key") == "some_value"
+
+
+def test_get_global_config_singleton() -> None:
+    from app.config_manager import get_global_config
+
+    gc1 = get_global_config()
+    gc2 = get_global_config()
+    assert gc1 is gc2
