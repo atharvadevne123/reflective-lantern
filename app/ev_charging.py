@@ -39,6 +39,7 @@ class ChargingSession:
     target_soc: float | None = None
 
     def __post_init__(self) -> None:
+        """Normalise legacy field aliases after dataclass initialisation."""
         if self.battery_capacity_kwh is not None:
             self.battery_kwh = self.battery_capacity_kwh
         if self.initial_soc is not None:

@@ -35,11 +35,14 @@ _CLASS_ORDER = [label for label, _ in _EUI_THRESHOLDS]
 
 @dataclass
 class EnergyClass:
+    """An energy efficiency classification band with a label and maximum EUI threshold."""
+
     label: str
     max_eui: float
 
     @property
     def rank(self) -> int:
+        """Return the ordinal rank of this class (0 = best); -1 if unknown."""
         return _CLASS_ORDER.index(self.label) if self.label in _CLASS_ORDER else -1
 
 
@@ -54,13 +57,16 @@ class EnergyLabel:
 
     @property
     def rank(self) -> int:
+        """Return the ordinal rank of this label (0 = best); -1 if unknown."""
         return _CLASS_ORDER.index(self.label) if self.label in _CLASS_ORDER else -1
 
     @property
     def is_efficient(self) -> bool:
+        """Return True if the label ranks B or better."""
         return self.rank <= _CLASS_ORDER.index("B")
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the energy label to a JSON-compatible dict."""
         return {
             "label": self.label,
             "eui": round(self.eui, 2),
