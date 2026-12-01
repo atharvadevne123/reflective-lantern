@@ -148,14 +148,14 @@ def suppress_noisy_loggers(*names: str, level: str = "WARNING") -> None:
         logging.getLogger(name).setLevel(int_level)
 
 
-def _resolve_logger(logger_name) -> logging.Logger:
+def _resolve_logger(logger_name: str | logging.Logger) -> logging.Logger:
     """Accept either a Logger object or a name string."""
     if isinstance(logger_name, logging.Logger):
         return logger_name
     return logging.getLogger() if logger_name == "root" else logging.getLogger(logger_name)
 
 
-def log_handler_count(logger_name="root") -> int:
+def log_handler_count(logger_name: str | logging.Logger = "root") -> int:
     """Return the number of handlers attached to the named logger.
 
     Args:
@@ -167,7 +167,7 @@ def log_handler_count(logger_name="root") -> int:
     return len(_resolve_logger(logger_name).handlers)
 
 
-def has_console_handler(logger_name="root") -> bool:
+def has_console_handler(logger_name: str | logging.Logger = "root") -> bool:
     """Return True if the named logger has a StreamHandler (console) attached.
 
     Args:
