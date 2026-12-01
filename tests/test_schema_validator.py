@@ -194,3 +194,50 @@ def test_multiple_errors_all_reported() -> None:
     ]
     result = validate({}, schema)
     assert len(result.errors) == 3
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_validation_result_to_dict_via_validate() -> None:
+    result = validate({"kwh": 1.5}, [FieldSchema(name="kwh", field_type=float)])
+    d = result.to_dict()
+    assert d["valid"] is True
+    assert d["error_count"] == 0
+
+
+def test_validation_result_to_dict_invalid_via_validate() -> None:
+    result = validate({}, [FieldSchema(name="kwh", field_type=float, required=True)])
+    d = result.to_dict()
+    assert d["valid"] is False
+    assert d["error_count"] >= 1
+
+
+def test_field_schema_min_value_rejects_low() -> None:
+    from app.schema_validator import SchemaValidator
+
+    sv = SchemaValidator([FieldSchema(name="temp", field_type=float, min_value=0.0)])
+    assert sv.validate({"temp": -1.0}).valid is False
+
+
+def test_field_schema_max_value_rejects_high() -> None:
+    from app.schema_validator import SchemaValidator
+
+    sv = SchemaValidator([FieldSchema(name="temp", field_type=float, max_value=100.0)])
+    assert sv.validate({"temp": 150.0}).valid is False
+
+
+def test_field_schema_allowed_values_rejects_unknown() -> None:
+    from app.schema_validator import SchemaValidator
+
+    sv = SchemaValidator([FieldSchema(name="status", allowed_values=["on", "off"])])
+    assert sv.validate({"status": "maybe"}).valid is False
+
+
+def test_field_schema_allowed_values_accepts_valid() -> None:
+    from app.schema_validator import SchemaValidator
+
+    sv = SchemaValidator([FieldSchema(name="status", allowed_values=["on", "off"])])
+    assert sv.validate({"status": "on"}).valid is True
