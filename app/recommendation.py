@@ -173,6 +173,7 @@ class RecommendationEngine:
     # ------------------------------------------------------------------
 
     def _check_smart_meter(self, has_smart_meter: bool) -> None:
+        """Add a smart-meter recommendation if the building lacks one."""
         if not has_smart_meter:
             self._recommendations.append(
                 Recommendation(
@@ -192,6 +193,7 @@ class RecommendationEngine:
             )
 
     def _check_led_lighting(self, pct_led: float) -> None:
+        """Add an LED upgrade recommendation if the LED fraction is below 80%."""
         if pct_led < 80.0:
             remaining_pct = (100.0 - pct_led) / 100.0
             savings_kwh = 500.0 * remaining_pct
@@ -216,6 +218,7 @@ class RecommendationEngine:
             )
 
     def _check_hvac(self, hvac_age_years: int | None) -> None:
+        """Add an HVAC upgrade recommendation if the system is older than 15 years."""
         if hvac_age_years is not None and hvac_age_years > 15:
             self._recommendations.append(
                 Recommendation(
@@ -235,6 +238,7 @@ class RecommendationEngine:
             )
 
     def _check_solar(self, has_solar: bool, eui: float) -> None:
+        """Add a solar PV recommendation if the building has no solar and high EUI."""
         if not has_solar and eui > 100.0:
             savings_kwh = min(eui * 0.3, 3000.0)
             savings_currency = round(savings_kwh * self.tariff_rate, 2)
@@ -258,6 +262,7 @@ class RecommendationEngine:
     def _check_battery(
         self, has_battery: bool, has_solar: bool, peak_demand_kw: float | None
     ) -> None:
+        """Add a battery storage recommendation if conditions support it."""
         if has_solar and not has_battery:
             self._recommendations.append(
                 Recommendation(
@@ -295,6 +300,7 @@ class RecommendationEngine:
             )
 
     def _check_temperature(self, avg_temp_c: float | None) -> None:
+        """Add a thermostat recommendation if the average temperature exceeds 22°C."""
         if avg_temp_c is not None and avg_temp_c > 22.0:
             self._recommendations.append(
                 Recommendation(
@@ -317,6 +323,7 @@ class RecommendationEngine:
             )
 
     def _check_high_eui(self, eui: float) -> None:
+        """Add an energy audit recommendation if the EUI exceeds 200 kWh/m²."""
         if eui > 200.0:
             self._recommendations.append(
                 Recommendation(
