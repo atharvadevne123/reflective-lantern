@@ -149,3 +149,41 @@ def test_get_energy_label_correct_classification() -> None:
 def test_get_energy_label_eui_matches() -> None:
     result = get_energy_label(10000.0, 100.0)
     assert result.eui == pytest.approx(100.0)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_energy_label_to_dict_has_expected_keys() -> None:
+    label = get_energy_label(5000.0, 100.0)
+    d = label.to_dict()
+    assert set(d) == {"label", "eui", "area_m2", "annual_kwh", "rank", "is_efficient"}
+
+
+def test_energy_label_rank_a_plus_is_zero() -> None:
+    label = get_energy_label(2500.0, 100.0)
+    assert label.label == "A+"
+    assert label.rank == 0
+
+
+def test_energy_label_is_efficient_a_plus() -> None:
+    label = get_energy_label(2500.0, 100.0)
+    assert label.is_efficient is True
+
+
+def test_energy_label_is_efficient_g() -> None:
+    label = get_energy_label(100000.0, 100.0)
+    assert label.is_efficient is False
+
+
+def test_classify_eui_returns_string() -> None:
+    result = classify_eui(50.0)
+    assert isinstance(result, str)
+
+
+def test_label_comparison_returns_int() -> None:
+    result = label_comparison("A+", "C")
+    assert isinstance(result, int)
+    assert result < 0
