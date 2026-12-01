@@ -171,3 +171,36 @@ def test_registry_all_versions_count(versions: list[str]) -> None:
     for v in versions:
         reg.register("m", v)
     assert len(reg.all_versions("m")) == len(versions)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_model_version_to_dict_has_stage() -> None:
+    mv = ModelVersion(model_name="m", version="1.0.0")
+    d = mv.to_dict()
+    assert "stage" in d
+    assert "version" in d
+
+
+def test_model_version_promote_to_production() -> None:
+    mv = ModelVersion(model_name="m", version="1.0.0")
+    assert mv.stage == ModelStage.STAGING
+    mv.promote(ModelStage.PRODUCTION)
+    assert mv.stage == ModelStage.PRODUCTION
+
+
+def test_registry_latest_version_is_last_registered() -> None:
+    reg = ModelVersionRegistry()
+    reg.register("m", "1.0.0")
+    reg.register("m", "2.0.0")
+    latest = reg.latest("m")
+    assert latest is not None
+    assert latest.version == "2.0.0"
+
+
+def test_registry_all_versions_empty_for_unknown() -> None:
+    reg = ModelVersionRegistry()
+    assert reg.all_versions("unknown") == []
