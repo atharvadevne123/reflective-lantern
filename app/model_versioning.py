@@ -21,6 +21,8 @@ __all__ = [
 
 
 class ModelStage(StrEnum):
+    """Lifecycle stage of a registered model version."""
+
     STAGING = "staging"
     PRODUCTION = "production"
     ARCHIVED = "archived"
@@ -39,10 +41,12 @@ class ModelVersion:
     artifact_uri: str = ""
 
     def promote(self, stage: ModelStage) -> None:
+        """Move this version to the given lifecycle *stage*."""
         self.stage = stage
         logger.debug("Promoted %s v%s to %s", self.model_name, self.version, stage.value)
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise to a JSON-compatible dict."""
         return {
             "model_name": self.model_name,
             "version": self.version,
@@ -58,6 +62,7 @@ class ModelVersionRegistry:
     """In-memory registry of :class:`ModelVersion` objects."""
 
     def __init__(self) -> None:
+        """Initialise an empty version registry."""
         self._versions: dict[str, list[ModelVersion]] = {}
 
     def register(
