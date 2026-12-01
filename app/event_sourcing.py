@@ -65,6 +65,7 @@ class EventStore:
     """
 
     def __init__(self) -> None:
+        """Initialise an empty in-memory event store."""
         self._global: list[Event] = []
         self._by_aggregate: dict[str, list[Event]] = defaultdict(list)
 
@@ -137,6 +138,7 @@ class Projection:
     """
 
     def __init__(self) -> None:
+        """Initialise an empty projection with no registered event handlers."""
         self._handlers: dict[str, Callable[[Event], None]] = {}
 
     def register(self, event_type: str, handler: Callable[[Event], None]) -> None:
@@ -177,6 +179,7 @@ class CommandDispatcher:
     """
 
     def __init__(self, store: EventStore) -> None:
+        """Initialise the dispatcher with the given event store."""
         self._store = store
         self._handlers: dict[str, Callable[[dict[str, Any], EventStore], list[Event]]] = {}
 
