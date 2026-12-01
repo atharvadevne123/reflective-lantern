@@ -179,3 +179,35 @@ def test_checker_run_all_empty_is_healthy(checker) -> None:
 )
 def test_health_status_values(status: HealthStatus, expected_value: str) -> None:
     assert status.value == expected_value
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_health_report_overall_status_unhealthy_with_one_failed(checker) -> None:
+    checker.register("fail", lambda: CheckResult("fail", HealthStatus.UNHEALTHY))
+    report = checker.run_all()
+    assert report.overall_status == HealthStatus.UNHEALTHY
+
+
+def test_health_report_overall_status_degraded_no_unhealthy(checker) -> None:
+    checker.register("degrade", lambda: CheckResult("degrade", HealthStatus.DEGRADED))
+    report = checker.run_all()
+    assert report.overall_status == HealthStatus.DEGRADED
+
+
+def test_health_report_to_dict_has_checks_key(checker) -> None:
+    checker.register("ok", lambda: CheckResult("ok", HealthStatus.HEALTHY))
+    report = checker.run_all()
+    d = report.to_dict()
+    assert "checks" in d
+    assert len(d["checks"]) >= 1
+
+
+def test_health_report_healthy_count(checker) -> None:
+    checker.register("ok1", lambda: CheckResult("ok1", HealthStatus.HEALTHY))
+    checker.register("ok2", lambda: CheckResult("ok2", HealthStatus.HEALTHY))
+    report = checker.run_all()
+    assert report.healthy_count == 2
