@@ -464,3 +464,44 @@ class TestCircuitBreakerNewProperties:
             with pytest.raises(ValueError):
                 cb.call(_always_fail)
         assert cb.is_closed is True
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_circuit_breaker_reset_clears_failures() -> None:
+    cb = CircuitBreaker(failure_threshold=2, expected_exceptions=(ValueError,))
+    with pytest.raises(ValueError):
+        cb.call(_always_fail)
+    with pytest.raises(ValueError):
+        cb.call(_always_fail)
+    assert cb.is_open
+    cb.reset()
+    assert cb.is_closed
+    assert cb.failure_count == 0
+
+
+def test_circuit_breaker_success_does_not_increment_failures() -> None:
+    cb = CircuitBreaker(failure_threshold=3, expected_exceptions=(ValueError,))
+    cb.call(lambda: 42)
+    assert cb.failure_count == 0
+
+
+def test_circuit_breaker_failure_count_increments() -> None:
+    cb = CircuitBreaker(failure_threshold=5, expected_exceptions=(ValueError,))
+    with pytest.raises(ValueError):
+        cb.call(_always_fail)
+    assert cb.failure_count == 1
+
+
+def test_circuit_state_values() -> None:
+    assert CircuitState.CLOSED.value == "closed"
+    assert CircuitState.OPEN.value == "open"
+    assert CircuitState.HALF_OPEN.value == "half_open"
+
+
+def test_circuit_open_error_is_exception() -> None:
+    err = CircuitOpenError("test")
+    assert isinstance(err, Exception)
