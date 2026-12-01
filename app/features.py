@@ -213,10 +213,12 @@ class OccupancyFeatureExtractor(BaseEstimator, TransformerMixin):
     """Derives occupancy-based load features."""
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> OccupancyFeatureExtractor:
+        """Fit the transformer (no-op; returns self)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Add occupancy-load interaction features to the DataFrame."""
         df = X.copy()
         if "occupancy" not in df.columns:
             return df
@@ -231,10 +233,12 @@ class RatioFeatureTransformer(BaseEstimator, TransformerMixin):
     """Computes real-estate ratio features (beds-per-bath, etc.)."""
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> RatioFeatureTransformer:
+        """Fit the transformer (no-op; returns self)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Compute ratio features and add them to the DataFrame."""
         df = X.copy()
         if "bedrooms" in df.columns and "bathrooms" in df.columns:
             df["beds_per_bath"] = df["bedrooms"] / (df["bathrooms"].replace(0, np.nan) + 1e-9)
@@ -251,10 +255,12 @@ class PropertyAgeTransformer(BaseEstimator, TransformerMixin):
         self.reference_year = reference_year
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> PropertyAgeTransformer:
+        """Fit the transformer (no-op; returns self)."""
         self.fitted_ = True
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Compute property_age from year_built and add it to the DataFrame."""
         df = X.copy()
         if "year_built" in df.columns:
             df["property_age"] = self.reference_year - df["year_built"].fillna(self.reference_year)
@@ -265,6 +271,7 @@ class AmenityCompositeTransformer(BaseEstimator, TransformerMixin):
     """Computes a composite amenity score from school, transit, and walk scores."""
 
     def fit(self, X: pd.DataFrame, y: Any = None) -> AmenityCompositeTransformer:
+        """Fit the transformer (no-op; returns self)."""
         self.fitted_ = True
         return self
 
