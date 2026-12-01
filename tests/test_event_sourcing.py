@@ -201,3 +201,45 @@ def test_dispatcher_multiple_dispatches_accumulate(dispatcher, store) -> None:
     for i in range(3):
         dispatcher.dispatch("record_reading", {"meter_id": "m3", "kwh": float(i)})
     assert len(store.load("m3")) == 3
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_event_to_dict_has_all_keys() -> None:
+    ev = Event("meter_read", "agg1", payload={"kwh": 1.5})
+    d = ev.to_dict()
+    assert set(d) == {"event_id", "event_type", "aggregate_id", "version", "timestamp", "payload"}
+
+
+def test_event_store_aggregate_ids_sorted() -> None:
+    store = EventStore()
+    store.append(Event("t", "z_agg"))
+    store.append(Event("t", "a_agg"))
+    ids = store.aggregate_ids()
+    assert ids == sorted(ids)
+
+
+def test_event_store_load_all_no_filter() -> None:
+    store = EventStore()
+    store.append(Event("type_a", "agg1"))
+    store.append(Event("type_b", "agg2"))
+    assert store.total_events == 2
+    assert len(store.load_all()) == 2
+
+
+def test_event_store_load_all_with_type_filter() -> None:
+    store = EventStore()
+    store.append(Event("type_a", "agg1"))
+    store.append(Event("type_b", "agg2"))
+    assert len(store.load_all("type_a")) == 1
+
+
+def test_projection_ignores_unknown_event_type() -> None:
+    proj = Projection()
+    seen = []
+    proj.register("known", lambda e: seen.append(e))
+    proj.apply(Event("unknown", "agg1"))
+    assert seen == []
