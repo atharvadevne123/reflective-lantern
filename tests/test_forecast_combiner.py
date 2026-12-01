@@ -166,3 +166,32 @@ def test_combine_all_strategies_return_correct_length(strategy: str) -> None:
     ]
     result = combine_forecasts(sources, strategy=strategy)
     assert len(result) == 5
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_forecast_source_to_dict_matches_exactly() -> None:
+    fs = ForecastSource("model_a", [1.0, 2.0, 3.0], weight=0.5)
+    d = fs.to_dict()
+    assert d == {"name": "model_a", "weight": 0.5, "length": 3}
+
+
+def test_median_ensemble_three_series() -> None:
+    series = [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]
+    result = median_ensemble(series)
+    assert result == pytest.approx([3.0, 4.0])
+
+
+def test_combine_forecasts_unknown_strategy_error_message() -> None:
+    sources = [ForecastSource("a", [1.0])]
+    with pytest.raises(ValueError, match="Unknown combination strategy"):
+        combine_forecasts(sources, strategy="unknown")
+
+
+def test_weighted_average_all_zero_weight_raises() -> None:
+    sources = [ForecastSource("a", [1.0], weight=0.0)]
+    with pytest.raises(ValueError, match="Total weight must be non-zero"):
+        weighted_average_forecast(sources)
