@@ -48,6 +48,7 @@ def retry(
     func: Callable[..., Any],
     *args: Any,
     attempts: int = 3,
+    max_attempts: int | None = None,
     exceptions: tuple[type[Exception], ...] = (Exception,),
     **kwargs: Any,
 ) -> Any:
@@ -57,6 +58,7 @@ def retry(
         func: Callable to invoke.
         *args: Positional arguments forwarded to *func*.
         attempts: Maximum number of invocations.
+        max_attempts: Alias for *attempts* (takes precedence when provided).
         exceptions: Exception types that trigger a retry.
         **kwargs: Keyword arguments forwarded to *func*.
 
@@ -66,6 +68,8 @@ def retry(
     Raises:
         RetryError: When all attempts are exhausted.
     """
+    if max_attempts is not None:
+        attempts = max_attempts
     if attempts < 1:
         raise ValueError("attempts must be >= 1")
     last_exc: Exception | None = None
@@ -163,6 +167,7 @@ def bounded_retry(
     fn: Any,
     *args: Any,
     attempts: int = 3,
+    max_attempts: int | None = None,
     exceptions: type[Exception] | tuple[type[Exception], ...] = Exception,
     **kwargs: Any,
 ) -> Any:
@@ -172,6 +177,7 @@ def bounded_retry(
         fn: Callable to invoke.
         *args: Positional arguments forwarded to *fn*.
         attempts: Total attempts before raising :class:`RetryError`.
+        max_attempts: Alias for *attempts* (takes precedence when provided).
         exceptions: Exception type(s) that trigger a retry.
         **kwargs: Keyword arguments forwarded to *fn*.
 
@@ -181,6 +187,8 @@ def bounded_retry(
     Raises:
         RetryError: When all attempts are exhausted.
     """
+    if max_attempts is not None:
+        attempts = max_attempts
     last_exc: Exception | None = None
     for i in range(1, attempts + 1):
         try:

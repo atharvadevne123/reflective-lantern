@@ -46,9 +46,9 @@ class ThermalComfortResult:
 SENSATION_LABELS: dict[int, str] = {
     -3: "Cold",
     -2: "Cool",
-    -1: "Slightly cool",
+    -1: "Slightly Cool",
     0: "Neutral",
-    1: "Slightly warm",
+    1: "Slightly Warm",
     2: "Warm",
     3: "Hot",
 }
