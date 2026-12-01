@@ -232,3 +232,53 @@ class TestEVChargingEdgeCases2:
 
         demand = fleet_daily_demand_kw(num_vehicles, miles, eff)
         assert demand > 0.0
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_simulate_session_to_dict_keys() -> None:
+    from app.ev_charging import ChargingSession, simulate_session
+
+    cs = ChargingSession(battery_kwh=60.0, start_soc_pct=20.0, target_soc_pct=80.0)
+    result = simulate_session(cs)
+    d = result.to_dict()
+    assert "energy_added_kwh" in d
+    assert "duration_hours" in d
+    assert "cost" in d
+
+
+def test_simulate_session_energy_positive() -> None:
+    from app.ev_charging import ChargingSession, simulate_session
+
+    cs = ChargingSession(battery_kwh=60.0, start_soc_pct=20.0, target_soc_pct=80.0)
+    result = simulate_session(cs)
+    assert result.energy_added_kwh > 0.0
+
+
+def test_v2g_discharge_kw_at_low_soc_zero() -> None:
+    from app.ev_charging import v2g_discharge_kw
+
+    assert v2g_discharge_kw(10.0, 60.0, 20.0) == pytest.approx(0.0)
+
+
+def test_v2g_discharge_kw_at_high_soc_positive() -> None:
+    from app.ev_charging import v2g_discharge_kw
+
+    assert v2g_discharge_kw(80.0, 60.0, 20.0) > 0.0
+
+
+def test_charging_cost_basic() -> None:
+    from app.ev_charging import charging_cost
+
+    cost = charging_cost(30.0, 0.15)
+    assert cost == pytest.approx(4.5)
+
+
+def test_energy_to_charge_calculation() -> None:
+    from app.ev_charging import energy_to_charge
+
+    energy = energy_to_charge(20.0, 80.0, 60.0, 0.9)
+    assert energy == pytest.approx(40.0)
