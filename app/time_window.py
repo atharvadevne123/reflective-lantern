@@ -101,6 +101,7 @@ class SlidingWindow:
     """
 
     def __init__(self, size: int) -> None:
+        """Initialise the rolling window with the given fixed buffer size."""
         if size < 1:
             raise ValueError(f"window size must be >= 1, got {size}")
         self._size = size
@@ -155,6 +156,7 @@ class TumblingWindow:
     """
 
     def __init__(self, size: int) -> None:
+        """Initialise the tumbling window with the given fixed window size."""
         if size < 1:
             raise ValueError(f"window size must be >= 1, got {size}")
         self._size = size
