@@ -243,3 +243,53 @@ def test_normalised_savings_percent_parametrized(
 
     result = normalised_savings_percent(baseline, post_kwh)
     assert result == pytest.approx(expected_pct)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_linear_regression_perfect_fit() -> None:
+    from app.baseline_calculator import linear_regression
+
+    intercept, slope, r2 = linear_regression([1.0, 2.0, 3.0], [2.0, 4.0, 6.0])
+    assert intercept == pytest.approx(0.0)
+    assert slope == pytest.approx(2.0)
+    assert r2 == pytest.approx(1.0)
+
+
+def test_linear_regression_too_few_points_raises() -> None:
+    from app.baseline_calculator import linear_regression
+
+    with pytest.raises(ValueError):
+        linear_regression([], [])
+
+
+def test_linear_regression_mismatched_lengths_raises() -> None:
+    from app.baseline_calculator import linear_regression
+
+    with pytest.raises(ValueError):
+        linear_regression([1.0], [1.0, 2.0])
+
+
+def test_adjusted_baseline_calculation() -> None:
+    from app.baseline_calculator import adjusted_baseline
+
+    result = adjusted_baseline(0.0, 2.0, 4.0)
+    assert result == pytest.approx(8.0)
+
+
+def test_build_regression_baseline_model_has_to_dict() -> None:
+    from app.baseline_calculator import build_regression_baseline
+
+    model = build_regression_baseline([1.0, 2.0, 3.0], [2.0, 4.0, 6.0], 4.0)
+    d = model.to_dict()
+    assert "intercept" in d or "baseline_kwh" in d
+
+
+def test_build_regression_baseline_r_squared_in_range() -> None:
+    from app.baseline_calculator import build_regression_baseline
+
+    model = build_regression_baseline([1.0, 2.0, 3.0], [2.0, 4.0, 6.0], 4.0)
+    assert 0.0 <= model.r_squared <= 1.0
