@@ -418,3 +418,68 @@ def test_get_or_set_returns_cached_on_hit() -> None:
     cache.set("key", 42)
     result = get_or_set(cache, "key", lambda: 99)
     assert result == 42
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_ttl_cache_contains_missing_key() -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    assert "missing" not in cache
+
+
+def test_ttl_cache_contains_present_key() -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    cache.set("x", 1)
+    assert "x" in cache
+
+
+def test_ttl_cache_len_includes_expired() -> None:
+    import time
+
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=0.01)
+    cache.set("a", 1)
+    time.sleep(0.02)
+    assert len(cache) == 1
+
+
+def test_ttl_cache_size_excludes_expired() -> None:
+    import time
+
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=0.01)
+    cache.set("a", 1)
+    time.sleep(0.02)
+    assert cache.size() == 0
+
+
+def test_ttl_cache_iter_returns_non_expired_keys() -> None:
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=60)
+    cache.set("a", 1)
+    cache.set("b", 2)
+    keys = list(cache)
+    assert set(keys) == {"a", "b"}
+
+
+def test_ttl_cache_evict_expired_returns_count() -> None:
+    import time
+
+    from app.cache_utils import TTLCache
+
+    cache = TTLCache(ttl=0.01)
+    cache.set("a", 1)
+    cache.set("b", 2)
+    time.sleep(0.02)
+    removed = cache.evict_expired()
+    assert removed == 2
