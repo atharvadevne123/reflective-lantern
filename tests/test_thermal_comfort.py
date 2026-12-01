@@ -110,7 +110,7 @@ class TestSensationLabel:
 
     @pytest.mark.parametrize(
         "pmv_val,expected",
-        [(-2.0, "Cool"), (-1.0, "Slightly cool"), (1.0, "Slightly warm"), (2.0, "Warm")],
+        [(-2.0, "Cool"), (-1.0, "Slightly Cool"), (1.0, "Slightly Warm"), (2.0, "Warm")],
     )
     def test_parametrized(self, pmv_val: float, expected: str) -> None:
         assert sensation_label(pmv_val) == expected

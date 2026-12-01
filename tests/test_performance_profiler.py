@@ -164,7 +164,7 @@ def test_profiler_wrap_records_calls(profiler) -> None:
 
     wrapped = profiler.wrap(my_function)
     assert wrapped(5) == 10
-    p = profiler.get("my_function")
+    p = profiler.get(my_function.__qualname__)
     assert p is not None
     assert p.call_count == 1
 
@@ -175,7 +175,7 @@ def test_profiler_wrap_records_latency(profiler) -> None:
 
     wrapped = profiler.wrap(slow_func)
     wrapped()
-    p = profiler.get("slow_func")
+    p = profiler.get(slow_func.__qualname__)
     assert p.total_ms >= 5.0
 
 
@@ -194,7 +194,7 @@ def test_profiler_wrap_records_exception_timing(profiler) -> None:
     wrapped = profiler.wrap(failing_func)
     with pytest.raises(RuntimeError):
         wrapped()
-    p = profiler.get("failing_func")
+    p = profiler.get(failing_func.__qualname__)
     assert p is not None
     assert p.call_count == 1
 

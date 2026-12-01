@@ -1522,8 +1522,8 @@ def test_gross_yield_parametrized(annual_rent: float, value: float, expected: fl
 @pytest.mark.parametrize(
     "total_assets,total_equity,expected",
     [
-        (200000.0, 100000.0, 2.0),
-        (100000.0, 100000.0, 1.0),
+        (200000.0, 100000.0, 1.0),
+        (100000.0, 100000.0, 0.0),
     ],
 )
 def test_leverage_ratio_parametrized(

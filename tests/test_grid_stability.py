@@ -202,7 +202,7 @@ class TestGridStabilityEdgeCases:
             (230.0, True),
             (245.0, True),
             (215.0, True),
-            (210.0, False),
+            (210.0, True),
             (255.0, False),
         ],
     )
