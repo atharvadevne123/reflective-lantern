@@ -30,9 +30,11 @@ class BusNode:
 
     @property
     def net_injection_kw(self) -> float:
+        """Net power injection at this bus (generation minus load) in kW."""
         return self.generation_kw - self.load_kw
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise bus data to a JSON-compatible dict."""
         return {
             "node_id": self.node_id,
             "voltage_kv": self.voltage_kv,
@@ -56,12 +58,15 @@ class GridLine:
 
     @property
     def resistance_per_km(self) -> float:
+        """Resistance in Ω per km of line length."""
         return self.resistance_ohm / max(self.length_km, 1e-9)
 
     def is_overloaded(self, flow_kw: float) -> bool:
+        """Return True if the absolute power flow exceeds the rated line capacity."""
         return abs(flow_kw) > self.max_capacity_kw
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise line data to a JSON-compatible dict."""
         return {
             "line_id": self.line_id,
             "from_node": self.from_node,
@@ -118,6 +123,7 @@ class GridTopology:
         return result
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise topology summary to a JSON-compatible dict."""
         return {
             "node_count": self.node_count,
             "line_count": self.line_count,
