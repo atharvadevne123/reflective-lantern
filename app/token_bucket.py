@@ -37,6 +37,7 @@ class _CallableFloat(float):
     """Float subclass that is also callable, returning itself."""
 
     def __call__(self) -> float:
+        """Return this callable float as a plain float."""
         return float(self)
 
 

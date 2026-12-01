@@ -43,6 +43,7 @@ class _CallableList(list):
     """List subclass that is also callable, returning a copy of itself."""
 
     def __call__(self) -> list:
+        """Return a plain list copy of this callable list."""
         return list(self)
 
 
@@ -50,6 +51,7 @@ class _CallableInt(int):
     """Int subclass that is also callable, returning itself."""
 
     def __call__(self) -> int:
+        """Return this callable int as a plain int."""
         return int(self)
 
 
