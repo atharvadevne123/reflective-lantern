@@ -35,7 +35,14 @@ def test_bus_node_net_injection_balanced() -> None:
 def test_bus_node_to_dict_keys() -> None:
     node = BusNode("A", voltage_kv=11.0)
     d = node.to_dict()
-    assert set(d.keys()) == {"node_id", "voltage_kv", "load_kw", "generation_kw", "net_injection_kw", "is_reference"}
+    assert set(d.keys()) == {
+        "node_id",
+        "voltage_kv",
+        "load_kw",
+        "generation_kw",
+        "net_injection_kw",
+        "is_reference",
+    }
 
 
 def test_bus_node_reference_flag() -> None:
@@ -132,12 +139,17 @@ def test_topology_to_dict_keys(topology) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("current_a,resistance_ohm,expected_w", [
-    (10.0, 1.0, 100.0),
-    (0.0, 5.0, 0.0),
-    (5.0, 2.0, 50.0),
-])
-def test_compute_line_loss_parametrized(current_a: float, resistance_ohm: float, expected_w: float) -> None:
+@pytest.mark.parametrize(
+    "current_a,resistance_ohm,expected_w",
+    [
+        (10.0, 1.0, 100.0),
+        (0.0, 5.0, 0.0),
+        (5.0, 2.0, 50.0),
+    ],
+)
+def test_compute_line_loss_parametrized(
+    current_a: float, resistance_ohm: float, expected_w: float
+) -> None:
     assert compute_line_loss(current_a, resistance_ohm) == pytest.approx(expected_w)
 
 

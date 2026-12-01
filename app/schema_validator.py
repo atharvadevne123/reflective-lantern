@@ -121,9 +121,7 @@ class SchemaValidator:
             # Required check
             if schema.required and value is None:
                 errors.append(
-                    ValidationError(
-                        field=schema.name, message="required field is missing or null"
-                    )
+                    ValidationError(field=schema.name, message="required field is missing or null")
                 )
                 continue
 
@@ -136,8 +134,7 @@ class SchemaValidator:
                     ValidationError(
                         field=schema.name,
                         message=(
-                            f"expected {schema.field_type.__name__}, "
-                            f"got {type(value).__name__}"
+                            f"expected {schema.field_type.__name__}, got {type(value).__name__}"
                         ),
                     )
                 )
@@ -169,14 +166,17 @@ class SchemaValidator:
                     pass
 
             # Pattern check (strings)
-            if schema.pattern is not None and isinstance(value, str):
-                if not re.fullmatch(schema.pattern, value):
-                    errors.append(
-                        ValidationError(
-                            field=schema.name,
-                            message=f"value {value!r} does not match pattern {schema.pattern!r}",
-                        )
+            if (
+                schema.pattern is not None
+                and isinstance(value, str)
+                and not re.fullmatch(schema.pattern, value)
+            ):
+                errors.append(
+                    ValidationError(
+                        field=schema.name,
+                        message=f"value {value!r} does not match pattern {schema.pattern!r}",
                     )
+                )
 
             # Allowed values check
             if schema.allowed_values is not None and value not in schema.allowed_values:
@@ -184,8 +184,7 @@ class SchemaValidator:
                     ValidationError(
                         field=schema.name,
                         message=(
-                            f"value {value!r} is not in allowed values "
-                            f"{schema.allowed_values}"
+                            f"value {value!r} is not in allowed values {schema.allowed_values}"
                         ),
                     )
                 )

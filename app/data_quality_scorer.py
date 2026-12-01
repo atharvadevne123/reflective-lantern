@@ -161,7 +161,9 @@ class DataQualityScorer:
                 )
             )
 
-        overall = sum(c.score for c in col_qualities) / len(col_qualities) if col_qualities else 100.0
+        overall = (
+            sum(c.score for c in col_qualities) / len(col_qualities) if col_qualities else 100.0
+        )
         # Penalise duplicates: each duplicate shaves 0.5 points, capped at 20
         dup_penalty = min(duplicate_count * 0.5, 20.0)
         overall = max(0.0, overall - dup_penalty)

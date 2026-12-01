@@ -62,8 +62,13 @@ def _compute_stats(values: list[float], window_index: int = 0) -> WindowStats:
     n = len(values)
     if n == 0:
         return WindowStats(
-            window_index=window_index, count=0,
-            total=0.0, mean=0.0, minimum=0.0, maximum=0.0, std=0.0,
+            window_index=window_index,
+            count=0,
+            total=0.0,
+            mean=0.0,
+            minimum=0.0,
+            maximum=0.0,
+            std=0.0,
         )
     total = sum(values)
     mean = total / n
@@ -228,15 +233,16 @@ def rolling_aggregate(
 
     results: list[dict[str, Any]] = []
     n = len(values)
-    idx = 0
-    for start in range(0, n - window_size + 1, step):
+    for idx, start in enumerate(range(0, n - window_size + 1, step)):
         window = values[start : start + window_size]
         stats = _compute_stats(window, window_index=idx)
         results.append(stats.to_dict())
-        idx += 1
 
     logger.debug(
         "rolling_aggregate: %d windows from %d values (size=%d, step=%d)",
-        len(results), n, window_size, step,
+        len(results),
+        n,
+        window_size,
+        step,
     )
     return results

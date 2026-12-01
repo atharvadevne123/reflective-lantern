@@ -98,9 +98,7 @@ def main() -> int | None:
     print("-" * 75)
     for r in rows:
         tp = "✓" if r["tests_passed"] else ("✗" if r["tests_passed"] is False else "?")
-        print(
-            f"{r['repo']:<30} {r['date']:<12} {r['commits']:>8} {r['mode']:<15} {tp:>6}"
-        )
+        print(f"{r['repo']:<30} {r['date']:<12} {r['commits']:>8} {r['mode']:<15} {tp:>6}")
     print(f"\n{len(rows)} repos shown.")
     return 0
 

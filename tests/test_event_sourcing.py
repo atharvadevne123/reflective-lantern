@@ -31,7 +31,12 @@ def test_event_to_dict_keys() -> None:
     e = Event(event_type="meter_reading", aggregate_id="meter-42", payload={"kwh": 1.5})
     d = e.to_dict()
     assert set(d.keys()) == {
-        "event_id", "event_type", "aggregate_id", "version", "timestamp", "payload",
+        "event_id",
+        "event_type",
+        "aggregate_id",
+        "version",
+        "timestamp",
+        "payload",
     }
 
 

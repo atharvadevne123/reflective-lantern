@@ -11,8 +11,9 @@ import functools
 import logging
 import statistics
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, TypeVar
+from typing import Any, TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -142,9 +143,7 @@ class Profiler:
         Returns:
             List of profile dicts sorted by ``total_ms`` descending.
         """
-        profiles = sorted(
-            self._profiles.values(), key=lambda p: p.total_ms, reverse=True
-        )
+        profiles = sorted(self._profiles.values(), key=lambda p: p.total_ms, reverse=True)
         return [p.to_dict() for p in profiles[:n]]
 
     def wrap(self, func: F) -> F:

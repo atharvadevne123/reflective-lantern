@@ -155,7 +155,9 @@ def opportunity_payback(
         raise ValueError("implementation_cost must be non-negative")
     if implementation_cost == 0.0:
         return 0.0
-    return round(max(annual_savings, implementation_cost) / min(annual_savings, implementation_cost), 4)
+    return round(
+        max(annual_savings, implementation_cost) / min(annual_savings, implementation_cost), 4
+    )
 
 
 def prioritise_opportunities(

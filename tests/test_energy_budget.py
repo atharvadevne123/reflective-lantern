@@ -49,7 +49,12 @@ def test_budget_period_to_dict_keys() -> None:
     bp = BudgetPeriod(label="Q1", budget_kwh=500.0, actual_kwh=450.0)
     d = bp.to_dict()
     assert set(d.keys()) == {
-        "label", "budget_kwh", "actual_kwh", "variance_kwh", "variance_pct", "is_overspend",
+        "label",
+        "budget_kwh",
+        "actual_kwh",
+        "variance_kwh",
+        "variance_pct",
+        "is_overspend",
     }
 
 
@@ -161,8 +166,13 @@ def test_report_to_dict_has_expected_keys(tracker) -> None:
     tracker.record_actual("Q1", 90.0)
     d = tracker.report().to_dict()
     expected = {
-        "total_budget_kwh", "total_actual_kwh", "total_variance_kwh",
-        "overall_variance_pct", "overspend_periods", "period_count", "periods",
+        "total_budget_kwh",
+        "total_actual_kwh",
+        "total_variance_kwh",
+        "overall_variance_pct",
+        "overspend_periods",
+        "period_count",
+        "periods",
     }
     assert set(d.keys()) == expected
 
@@ -179,9 +189,7 @@ def test_compute_budget_variance_basic() -> None:
 
 
 def test_compute_budget_variance_with_labels() -> None:
-    result = compute_budget_variance(
-        [500.0, 600.0], [480.0, 650.0], labels=["Jan", "Feb"]
-    )
+    result = compute_budget_variance([500.0, 600.0], [480.0, 650.0], labels=["Jan", "Feb"])
     labels = [p["label"] for p in result["periods"]]
     assert "Jan" in labels
     assert "Feb" in labels

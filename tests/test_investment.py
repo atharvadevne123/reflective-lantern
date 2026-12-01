@@ -1489,8 +1489,6 @@ class TestIsProfitable:
 # ---------------------------------------------------------------------------
 
 
-
-
 @pytest.mark.parametrize(
     "noi,value,expected",
     [
@@ -1528,7 +1526,9 @@ def test_gross_yield_parametrized(annual_rent: float, value: float, expected: fl
         (100000.0, 100000.0, 1.0),
     ],
 )
-def test_leverage_ratio_parametrized(total_assets: float, total_equity: float, expected: float) -> None:
+def test_leverage_ratio_parametrized(
+    total_assets: float, total_equity: float, expected: float
+) -> None:
     from app.investment import leverage_ratio
 
     result = leverage_ratio(total_assets, total_equity)
@@ -1542,7 +1542,9 @@ def test_leverage_ratio_parametrized(total_assets: float, total_equity: float, e
         (100.0, 1.0, 95.0, 105.0),
     ],
 )
-def test_annualized_return_range(total_return: float, years: float, expected_min: float, expected_max: float) -> None:
+def test_annualized_return_range(
+    total_return: float, years: float, expected_min: float, expected_max: float
+) -> None:
     from app.investment import annualized_return
 
     result = annualized_return(total_return, years)

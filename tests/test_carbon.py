@@ -1737,7 +1737,9 @@ class TestCo2IntensityLabel:
         (250.0, 0.0, 0.0),
     ],
 )
-def test_carbon_offset_cost_parametrized(co2_kg: float, cost_per_tonne: float, expected: float) -> None:
+def test_carbon_offset_cost_parametrized(
+    co2_kg: float, cost_per_tonne: float, expected: float
+) -> None:
     from app.carbon import carbon_offset_cost
 
     assert carbon_offset_cost(co2_kg, cost_per_tonne) == expected

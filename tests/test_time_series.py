@@ -1942,8 +1942,6 @@ class TestCumulativeSum:
 # ---------------------------------------------------------------------------
 
 
-
-
 @pytest.mark.parametrize(
     "values,lag,expected_range",
     [
@@ -1980,7 +1978,9 @@ def test_series_entropy_non_negative(values: list, expected_non_negative: bool) 
         ([1.0, 1.0, 1.0], 0.0, 0),
     ],
 )
-def test_crossings_count_parametrized(values: list, threshold: float, expected_min_crossings: int) -> None:
+def test_crossings_count_parametrized(
+    values: list, threshold: float, expected_min_crossings: int
+) -> None:
     from app.time_series import crossings_count
 
     result = crossings_count(values, threshold=threshold)

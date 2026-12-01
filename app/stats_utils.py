@@ -520,7 +520,9 @@ def mape(actual: list[float], predicted: list[float]) -> float:
         raise ValueError("actual must not be empty")
     if any(a == 0 for a in actual):
         raise ValueError("MAPE is undefined when actual values contain zero")
-    return 100.0 * sum(abs((a - p) / a) for a, p in zip(actual, predicted, strict=False)) / len(actual)
+    return (
+        100.0 * sum(abs((a - p) / a) for a, p in zip(actual, predicted, strict=False)) / len(actual)
+    )
 
 
 def coefficient_of_variation(values: Sequence[float]) -> float:
@@ -996,7 +998,9 @@ def percentile_rank(values: Sequence[float], value: float) -> float:
     return rank / n * 100.0
 
 
-def zscore(values_or_value: float | Sequence[float], value: float | None = None, std_v: float | None = None) -> float | list[float]:
+def zscore(
+    values_or_value: float | Sequence[float], value: float | None = None, std_v: float | None = None
+) -> float | list[float]:
     """Return z-score(s).
 
     Two calling forms:

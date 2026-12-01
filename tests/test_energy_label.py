@@ -31,11 +31,14 @@ def test_compute_eui_negative_area_raises() -> None:
         compute_eui(5000.0, -50.0)
 
 
-@pytest.mark.parametrize("annual_kwh,area_m2,expected_eui", [
-    (5000.0, 100.0, 50.0),
-    (7500.0, 50.0, 150.0),
-    (0.0, 200.0, 0.0),
-])
+@pytest.mark.parametrize(
+    "annual_kwh,area_m2,expected_eui",
+    [
+        (5000.0, 100.0, 50.0),
+        (7500.0, 50.0, 150.0),
+        (0.0, 200.0, 0.0),
+    ],
+)
 def test_compute_eui_parametrized(annual_kwh: float, area_m2: float, expected_eui: float) -> None:
     assert compute_eui(annual_kwh, area_m2) == pytest.approx(expected_eui)
 
@@ -45,17 +48,20 @@ def test_compute_eui_parametrized(annual_kwh: float, area_m2: float, expected_eu
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("eui,expected_label", [
-    (10.0, "A++"),
-    (30.0, "A+"),
-    (60.0, "A"),
-    (80.0, "B"),
-    (120.0, "C"),
-    (180.0, "D"),
-    (220.0, "E"),
-    (280.0, "F"),
-    (400.0, "G"),
-])
+@pytest.mark.parametrize(
+    "eui,expected_label",
+    [
+        (10.0, "A++"),
+        (30.0, "A+"),
+        (60.0, "A"),
+        (80.0, "B"),
+        (120.0, "C"),
+        (180.0, "D"),
+        (220.0, "E"),
+        (280.0, "F"),
+        (400.0, "G"),
+    ],
+)
 def test_classify_eui_parametrized(eui: float, expected_label: str) -> None:
     assert classify_eui(eui) == expected_label
 
@@ -85,12 +91,15 @@ def test_label_comparison_equal() -> None:
     assert label_comparison("B", "B") == 0
 
 
-@pytest.mark.parametrize("a,b,expected_sign", [
-    ("A++", "G", -1),
-    ("G", "A++", 1),
-    ("A", "A", 0),
-    ("B", "C", -1),
-])
+@pytest.mark.parametrize(
+    "a,b,expected_sign",
+    [
+        ("A++", "G", -1),
+        ("G", "A++", 1),
+        ("A", "A", 0),
+        ("B", "C", -1),
+    ],
+)
 def test_label_comparison_sign(a: str, b: str, expected_sign: int) -> None:
     result = label_comparison(a, b)
     if expected_sign < 0:

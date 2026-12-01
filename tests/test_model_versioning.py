@@ -26,7 +26,13 @@ def test_model_version_to_dict_keys() -> None:
     mv = ModelVersion(model_name="m", version="1", metrics={"rmse": 0.1})
     d = mv.to_dict()
     assert set(d.keys()) == {
-        "model_name", "version", "stage", "description", "metrics", "tags", "artifact_uri"
+        "model_name",
+        "version",
+        "stage",
+        "description",
+        "metrics",
+        "tags",
+        "artifact_uri",
     }
 
 
@@ -140,20 +146,26 @@ def test_registry_multiple_models(registry) -> None:
     assert set(registry.model_names()) == {"forecast", "anomaly"}
 
 
-@pytest.mark.parametrize("stage,expected_value", [
-    (ModelStage.STAGING, "staging"),
-    (ModelStage.PRODUCTION, "production"),
-    (ModelStage.ARCHIVED, "archived"),
-])
+@pytest.mark.parametrize(
+    "stage,expected_value",
+    [
+        (ModelStage.STAGING, "staging"),
+        (ModelStage.PRODUCTION, "production"),
+        (ModelStage.ARCHIVED, "archived"),
+    ],
+)
 def test_model_stage_values(stage: ModelStage, expected_value: str) -> None:
     assert stage.value == expected_value
 
 
-@pytest.mark.parametrize("versions", [
-    ["1.0.0", "1.1.0", "2.0.0"],
-    ["0.1.0"],
-    ["1.0.0", "1.0.1"],
-])
+@pytest.mark.parametrize(
+    "versions",
+    [
+        ["1.0.0", "1.1.0", "2.0.0"],
+        ["0.1.0"],
+        ["1.0.0", "1.0.1"],
+    ],
+)
 def test_registry_all_versions_count(versions: list[str]) -> None:
     reg = ModelVersionRegistry()
     for v in versions:

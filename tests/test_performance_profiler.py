@@ -92,7 +92,15 @@ def test_function_profile_to_dict_keys() -> None:
     fp = FunctionProfile(name="f")
     fp.record(5.0)
     d = fp.to_dict()
-    assert set(d.keys()) == {"name", "call_count", "total_ms", "mean_ms", "p50_ms", "p95_ms", "max_ms"}
+    assert set(d.keys()) == {
+        "name",
+        "call_count",
+        "total_ms",
+        "mean_ms",
+        "p50_ms",
+        "p95_ms",
+        "max_ms",
+    }
 
 
 # ---------------------------------------------------------------------------

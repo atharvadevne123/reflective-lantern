@@ -38,15 +38,18 @@ def test_tou_rate_boundary_start() -> None:
     assert tou.rate_for_hour(9) == pytest.approx(0.20)
 
 
-@pytest.mark.parametrize("hour,expected_rate", [
-    (0, 0.08),
-    (8, 0.08),
-    (9, 0.20),
-    (15, 0.20),
-    (20, 0.20),
-    (21, 0.08),
-    (23, 0.08),
-])
+@pytest.mark.parametrize(
+    "hour,expected_rate",
+    [
+        (0, 0.08),
+        (8, 0.08),
+        (9, 0.20),
+        (15, 0.20),
+        (20, 0.20),
+        (21, 0.08),
+        (23, 0.08),
+    ],
+)
 def test_tou_rate_all_hours(hour: int, expected_rate: float) -> None:
     tou = TouRate(on_peak_rate=0.20, off_peak_rate=0.08, peak_start_hour=9, peak_end_hour=21)
     assert tou.rate_for_hour(hour) == pytest.approx(expected_rate)
@@ -94,12 +97,15 @@ def test_tiered_cost_negative_raises() -> None:
         compute_tiered_cost(-1.0, tiers)
 
 
-@pytest.mark.parametrize("kwh,expected", [
-    (100, 10.0),
-    (500, 50.0),
-    (501, 50.0 + 0.15),
-    (1000, 500 * 0.10 + 500 * 0.15),
-])
+@pytest.mark.parametrize(
+    "kwh,expected",
+    [
+        (100, 10.0),
+        (500, 50.0),
+        (501, 50.0 + 0.15),
+        (1000, 500 * 0.10 + 500 * 0.15),
+    ],
+)
 def test_tiered_cost_parametrized(kwh: float, expected: float) -> None:
     tiers = [
         TierRate(limit_kwh=500, rate_per_kwh=0.10),
@@ -160,7 +166,13 @@ def test_tou_cost_wrong_length_raises() -> None:
 def test_tou_cost_result_keys() -> None:
     tou = TouRate(on_peak_rate=0.20, off_peak_rate=0.08)
     result = compute_tou_cost([1.0] * 24, tou)
-    assert set(result.keys()) == {"on_peak_kwh", "off_peak_kwh", "on_peak_cost", "off_peak_cost", "total_cost"}
+    assert set(result.keys()) == {
+        "on_peak_kwh",
+        "off_peak_kwh",
+        "on_peak_cost",
+        "off_peak_cost",
+        "total_cost",
+    }
 
 
 # ---------------------------------------------------------------------------

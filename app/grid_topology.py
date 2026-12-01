@@ -141,7 +141,7 @@ def compute_line_loss(current_a: float, resistance_ohm: float) -> float:
     """
     if resistance_ohm < 0:
         raise ValueError("resistance_ohm must be non-negative")
-    return current_a ** 2 * resistance_ohm
+    return current_a**2 * resistance_ohm
 
 
 def compute_voltage_drop(
@@ -166,5 +166,5 @@ def compute_voltage_drop(
     import math
 
     pf = max(0.0, min(1.0, power_factor))
-    sin_theta = math.sqrt(max(0.0, 1.0 - pf ** 2))
+    sin_theta = math.sqrt(max(0.0, 1.0 - pf**2))
     return current_a * (resistance_ohm * pf + reactance_ohm * sin_theta)

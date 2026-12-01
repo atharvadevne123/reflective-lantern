@@ -1552,7 +1552,9 @@ def test_validate_positive_float_parametrized(value: float, field: str, has_erro
         (-0.01, "count", True),
     ],
 )
-def test_validate_non_negative_float_parametrized(value: float, field: str, has_error: bool) -> None:
+def test_validate_non_negative_float_parametrized(
+    value: float, field: str, has_error: bool
+) -> None:
     from app.validation import validate_non_negative_float
 
     errors = validate_non_negative_float(value, field)

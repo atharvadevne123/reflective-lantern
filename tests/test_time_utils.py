@@ -313,30 +313,30 @@ def test_format_duration_seconds_parametrized(seconds: float, expected: str) -> 
 def test_days_between_same_day() -> None:
     from app.time_utils import days_between
 
-    dt = datetime.datetime(2024, 1, 15, tzinfo=datetime.timezone.utc)
+    dt = datetime.datetime(2024, 1, 15, tzinfo=datetime.UTC)
     assert days_between(dt, dt) == 0
 
 
 def test_days_between_one_week() -> None:
     from app.time_utils import days_between
 
-    start = datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc)
-    end = datetime.datetime(2024, 1, 8, tzinfo=datetime.timezone.utc)
+    start = datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC)
+    end = datetime.datetime(2024, 1, 8, tzinfo=datetime.UTC)
     assert days_between(start, end) == 7
 
 
 def test_seconds_between_basic() -> None:
     from app.time_utils import seconds_between
 
-    start = datetime.datetime(2024, 1, 1, 0, 0, 0, tzinfo=datetime.timezone.utc)
-    end = datetime.datetime(2024, 1, 1, 0, 1, 0, tzinfo=datetime.timezone.utc)
+    start = datetime.datetime(2024, 1, 1, 0, 0, 0, tzinfo=datetime.UTC)
+    end = datetime.datetime(2024, 1, 1, 0, 1, 0, tzinfo=datetime.UTC)
     assert seconds_between(start, end) == pytest.approx(60.0)
 
 
 def test_to_unix_from_unix_roundtrip() -> None:
     from app.time_utils import from_unix_timestamp, to_unix_timestamp
 
-    dt = datetime.datetime(2024, 6, 15, 12, 0, 0, tzinfo=datetime.timezone.utc)
+    dt = datetime.datetime(2024, 6, 15, 12, 0, 0, tzinfo=datetime.UTC)
     ts = to_unix_timestamp(dt)
     recovered = from_unix_timestamp(ts)
     assert recovered.year == 2024

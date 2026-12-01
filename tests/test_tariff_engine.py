@@ -203,7 +203,9 @@ def test_simulate_bill_non_negative_cost(hourly_kwh: list, expected_min_saving: 
         (0, True),
     ],
 )
-def test_peak_shifting_savings_non_negative(hours_to_shift: int, expected_non_negative: bool) -> None:
+def test_peak_shifting_savings_non_negative(
+    hours_to_shift: int, expected_non_negative: bool
+) -> None:
     from app.tariff_engine import peak_shifting_savings
 
     hourly = [5.0 if 9 <= h < 17 else 1.0 for h in range(24)]

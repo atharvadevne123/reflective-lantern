@@ -19,7 +19,9 @@ from app.demand_response import (
 
 
 def test_dr_event_end_hour() -> None:
-    evt = DREvent("e1", DREventType.ECONOMIC, start_hour=14, duration_hours=2, target_reduction_kw=50.0)
+    evt = DREvent(
+        "e1", DREventType.ECONOMIC, start_hour=14, duration_hours=2, target_reduction_kw=50.0
+    )
     assert evt.end_hour == 16
 
 
@@ -45,8 +47,13 @@ def test_dr_event_to_dict_keys() -> None:
     evt = DREvent("e1", DREventType.EMERGENCY, 8, 3, 100.0, region="NE")
     d = evt.to_dict()
     assert set(d.keys()) == {
-        "event_id", "event_type", "start_hour", "end_hour", "duration_hours",
-        "target_reduction_kw", "region"
+        "event_id",
+        "event_type",
+        "start_hour",
+        "end_hour",
+        "duration_hours",
+        "target_reduction_kw",
+        "region",
     }
 
 
@@ -135,12 +142,15 @@ def test_program_to_dict_keys(program) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("baseline,reduction_pct,duration,expected", [
-    (100.0, 10.0, 1.0, 10.0),
-    (200.0, 50.0, 2.0, 100.0 * 2.0 / 2.0),
-    (100.0, 0.0, 2.0, 0.0),
-    (100.0, 100.0, 1.0, 100.0),
-])
+@pytest.mark.parametrize(
+    "baseline,reduction_pct,duration,expected",
+    [
+        (100.0, 10.0, 1.0, 10.0),
+        (200.0, 50.0, 2.0, 100.0 * 2.0 / 2.0),
+        (100.0, 0.0, 2.0, 0.0),
+        (100.0, 100.0, 1.0, 100.0),
+    ],
+)
 def test_compute_curtailment_target(
     baseline: float, reduction_pct: float, duration: float, expected: float
 ) -> None:

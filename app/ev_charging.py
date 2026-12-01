@@ -42,9 +42,13 @@ class ChargingSession:
         if self.battery_capacity_kwh is not None:
             self.battery_kwh = self.battery_capacity_kwh
         if self.initial_soc is not None:
-            self.start_soc_pct = self.initial_soc * 100.0 if self.initial_soc <= 1.0 else self.initial_soc
+            self.start_soc_pct = (
+                self.initial_soc * 100.0 if self.initial_soc <= 1.0 else self.initial_soc
+            )
         if self.target_soc is not None:
-            self.target_soc_pct = self.target_soc * 100.0 if self.target_soc <= 1.0 else self.target_soc
+            self.target_soc_pct = (
+                self.target_soc * 100.0 if self.target_soc <= 1.0 else self.target_soc
+            )
 
 
 @dataclass

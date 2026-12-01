@@ -45,7 +45,9 @@ def test_stage_result_to_dict_keys() -> None:
 
 
 def test_stage_result_to_dict_values() -> None:
-    sr = StageResult(stage_name="transform", status=StageStatus.FAILED, duration_ms=3.0, error="oops")
+    sr = StageResult(
+        stage_name="transform", status=StageStatus.FAILED, duration_ms=3.0, error="oops"
+    )
     d = sr.to_dict()
     assert d["stage_name"] == "transform"
     assert d["status"] == "failed"
@@ -68,19 +70,23 @@ def test_pipeline_run_total_duration() -> None:
 
 
 def test_pipeline_run_success_count() -> None:
-    run = make_run(stages=[
-        ("a", StageStatus.SUCCESS, 1.0),
-        ("b", StageStatus.FAILED, 1.0),
-        ("c", StageStatus.SUCCESS, 1.0),
-    ])
+    run = make_run(
+        stages=[
+            ("a", StageStatus.SUCCESS, 1.0),
+            ("b", StageStatus.FAILED, 1.0),
+            ("c", StageStatus.SUCCESS, 1.0),
+        ]
+    )
     assert run.success_count == 2
 
 
 def test_pipeline_run_failure_count() -> None:
-    run = make_run(stages=[
-        ("a", StageStatus.FAILED, 1.0),
-        ("b", StageStatus.FAILED, 1.0),
-    ])
+    run = make_run(
+        stages=[
+            ("a", StageStatus.FAILED, 1.0),
+            ("b", StageStatus.FAILED, 1.0),
+        ]
+    )
     assert run.failure_count == 2
 
 
@@ -161,10 +167,15 @@ def test_monitor_success_rate_no_runs(monitor) -> None:
 
 
 def test_monitor_slowest_stage(monitor) -> None:
-    monitor.record_run(make_run("etl", stages=[
-        ("fast", StageStatus.SUCCESS, 5.0),
-        ("slow", StageStatus.SUCCESS, 50.0),
-    ]))
+    monitor.record_run(
+        make_run(
+            "etl",
+            stages=[
+                ("fast", StageStatus.SUCCESS, 5.0),
+                ("slow", StageStatus.SUCCESS, 50.0),
+            ],
+        )
+    )
     assert monitor.slowest_stage("etl") == "slow"
 
 
@@ -217,12 +228,15 @@ def test_get_global_monitor_returns_same_instance() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("status,expected", [
-    (StageStatus.PENDING, "pending"),
-    (StageStatus.RUNNING, "running"),
-    (StageStatus.SUCCESS, "success"),
-    (StageStatus.FAILED, "failed"),
-    (StageStatus.SKIPPED, "skipped"),
-])
+@pytest.mark.parametrize(
+    "status,expected",
+    [
+        (StageStatus.PENDING, "pending"),
+        (StageStatus.RUNNING, "running"),
+        (StageStatus.SUCCESS, "success"),
+        (StageStatus.FAILED, "failed"),
+        (StageStatus.SKIPPED, "skipped"),
+    ],
+)
 def test_stage_status_values(status: StageStatus, expected: str) -> None:
     assert status.value == expected

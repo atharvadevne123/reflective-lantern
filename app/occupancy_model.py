@@ -186,8 +186,16 @@ def occupancy_adjusted_setpoint(
         frac = float(unoccupied_setpoint_c_or_fraction)
         if not (0.0 <= frac <= 1.0):
             raise ValueError("occupancy_fraction must be in [0, 1]")
-        return occupied_setpoint_c if frac >= transition_threshold else occupied_setpoint_c - unoccupied_offset_c
-    unoccupied_setpoint_c = unoccupied_setpoint_c_or_fraction if unoccupied_setpoint_c_or_fraction is not None else occupied_setpoint_c - unoccupied_offset_c
+        return (
+            occupied_setpoint_c
+            if frac >= transition_threshold
+            else occupied_setpoint_c - unoccupied_offset_c
+        )
+    unoccupied_setpoint_c = (
+        unoccupied_setpoint_c_or_fraction
+        if unoccupied_setpoint_c_or_fraction is not None
+        else occupied_setpoint_c - unoccupied_offset_c
+    )
     frac = occupancy_fraction if occupancy_fraction is not None else 1.0
     if not (0.0 <= frac <= 1.0):
         raise ValueError("occupancy_fraction must be in [0, 1]")

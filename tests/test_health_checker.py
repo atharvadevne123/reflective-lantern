@@ -169,10 +169,13 @@ def test_checker_run_all_empty_is_healthy(checker) -> None:
     assert report.overall_status == HealthStatus.HEALTHY
 
 
-@pytest.mark.parametrize("status,expected_value", [
-    (HealthStatus.HEALTHY, "healthy"),
-    (HealthStatus.DEGRADED, "degraded"),
-    (HealthStatus.UNHEALTHY, "unhealthy"),
-])
+@pytest.mark.parametrize(
+    "status,expected_value",
+    [
+        (HealthStatus.HEALTHY, "healthy"),
+        (HealthStatus.DEGRADED, "degraded"),
+        (HealthStatus.UNHEALTHY, "unhealthy"),
+    ],
+)
 def test_health_status_values(status: HealthStatus, expected_value: str) -> None:
     assert status.value == expected_value

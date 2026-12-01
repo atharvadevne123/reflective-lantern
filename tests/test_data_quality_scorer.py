@@ -27,8 +27,13 @@ def test_column_quality_to_dict_keys() -> None:
     cq = ColumnQuality(name="kwh", total=10, missing_count=1, out_of_range_count=0)
     d = cq.to_dict()
     assert set(d.keys()) == {
-        "name", "total", "missing_count", "out_of_range_count",
-        "completeness", "validity", "score",
+        "name",
+        "total",
+        "missing_count",
+        "out_of_range_count",
+        "completeness",
+        "validity",
+        "score",
     }
 
 
@@ -149,10 +154,7 @@ def test_score_all_null_column(scorer) -> None:
 
 
 def test_score_threshold_fail(scorer) -> None:
-    records = [
-        {"ts": f"t{i}", "kwh": None, "voltage": None}
-        for i in range(10)
-    ]
+    records = [{"ts": f"t{i}", "kwh": None, "voltage": None} for i in range(10)]
     report = scorer.score(records)
     assert report.passed is False
 

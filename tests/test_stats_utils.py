@@ -1933,8 +1933,6 @@ class TestWeightedAverageExtended:
 # ---------------------------------------------------------------------------
 
 
-
-
 @pytest.mark.parametrize(
     "values,expected_range",
     [
@@ -2017,7 +2015,9 @@ def test_compute_entropy_non_negative(values: list, expected_non_negative: bool)
         ([1.0, 2.0, 3.0, 4.0, 5.0], 5.0, 80.0, 100.0),
     ],
 )
-def test_percentile_rank_range(values: list, value: float, expected_min: float, expected_max: float) -> None:
+def test_percentile_rank_range(
+    values: list, value: float, expected_min: float, expected_max: float
+) -> None:
     from app.stats_utils import percentile_rank
 
     result = percentile_rank(values, value)

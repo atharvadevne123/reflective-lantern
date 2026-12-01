@@ -27,13 +27,21 @@ def test_feature_definition_to_dict_keys() -> None:
     fd = FeatureDefinition(name="kwh", description="kilowatt hours")
     d = fd.to_dict()
     assert set(d.keys()) == {
-        "name", "description", "dtype", "version",
-        "min_value", "max_value", "tags", "deprecated",
+        "name",
+        "description",
+        "dtype",
+        "version",
+        "min_value",
+        "max_value",
+        "tags",
+        "deprecated",
     }
 
 
 def test_feature_definition_to_dict_values() -> None:
-    fd = FeatureDefinition(name="voltage", dtype="float", min_value=0.0, max_value=400.0, tags=["electrical"])
+    fd = FeatureDefinition(
+        name="voltage", dtype="float", min_value=0.0, max_value=400.0, tags=["electrical"]
+    )
     d = fd.to_dict()
     assert d["name"] == "voltage"
     assert d["min_value"] == 0.0

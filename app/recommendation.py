@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -22,7 +22,7 @@ __all__ = [
 ]
 
 
-class RecommendationCategory(str, Enum):
+class RecommendationCategory(StrEnum):
     """High-level category for a recommendation."""
 
     HVAC = "hvac"
@@ -35,7 +35,7 @@ class RecommendationCategory(str, Enum):
     MONITORING = "monitoring"
 
 
-class RecommendationPriority(str, Enum):
+class RecommendationPriority(StrEnum):
     """Priority tier for surfacing recommendations."""
 
     HIGH = "high"
@@ -73,11 +73,14 @@ class Recommendation:
 
     def __post_init__(self) -> None:
         """Compute payback_years when upfront cost > 0."""
-        if self.payback_years is None and self.estimated_upfront_cost > 0:
-            if self.estimated_annual_savings_currency > 0:
-                self.payback_years = round(
-                    self.estimated_upfront_cost / self.estimated_annual_savings_currency, 2
-                )
+        if (
+            self.payback_years is None
+            and self.estimated_upfront_cost > 0
+            and self.estimated_annual_savings_currency > 0
+        ):
+            self.payback_years = round(
+                self.estimated_upfront_cost / self.estimated_annual_savings_currency, 2
+            )
 
     def to_dict(self) -> dict[str, Any]:
         """Serialise to a JSON-compatible dict."""
@@ -197,7 +200,9 @@ class RecommendationEngine:
                 Recommendation(
                     id="upgrade_to_led",
                     category=RecommendationCategory.LIGHTING,
-                    priority=RecommendationPriority.HIGH if pct_led < 40 else RecommendationPriority.MEDIUM,
+                    priority=RecommendationPriority.HIGH
+                    if pct_led < 40
+                    else RecommendationPriority.MEDIUM,
                     title="Upgrade remaining lighting to LED",
                     description=(
                         f"Only {pct_led:.0f}% of your lighting is LED. Upgrading the rest "

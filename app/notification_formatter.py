@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -24,7 +24,7 @@ __all__ = [
 ]
 
 
-class NotificationChannel(str, Enum):
+class NotificationChannel(StrEnum):
     """Supported output channels."""
 
     PLAIN = "plain"
@@ -190,14 +190,9 @@ def format_drift_report(
     )
 
     html_rows = "".join(
-        f"<li style='color:red'>{f}</li>" if f in drifted else f"<li>{f}</li>"
-        for f in features
+        f"<li style='color:red'>{f}</li>" if f in drifted else f"<li>{f}</li>" for f in features
     )
-    html = (
-        f"<h2>Drift Report — {site_name}</h2>"
-        f"<p><b>Status:</b> {status}</p>"
-        f"<ul>{html_rows}</ul>"
-    )
+    html = f"<h2>Drift Report — {site_name}</h2><p><b>Status:</b> {status}</p><ul>{html_rows}</ul>"
 
     md_list = "\n".join(
         f"- :red_circle: **{f}** (drift detected)" if f in drifted else f"- :white_check_mark: {f}"

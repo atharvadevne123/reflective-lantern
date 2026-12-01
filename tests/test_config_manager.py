@@ -87,15 +87,18 @@ def test_config_env_override_with_type_hint_float(cfg, monkeypatch) -> None:
     assert cfg.get("threshold", type_hint=float) == pytest.approx(0.95)
 
 
-@pytest.mark.parametrize("env_val,expected", [
-    ("1", True),
-    ("true", True),
-    ("yes", True),
-    ("on", True),
-    ("0", False),
-    ("false", False),
-    ("no", False),
-])
+@pytest.mark.parametrize(
+    "env_val,expected",
+    [
+        ("1", True),
+        ("true", True),
+        ("yes", True),
+        ("on", True),
+        ("0", False),
+        ("false", False),
+        ("no", False),
+    ],
+)
 def test_config_env_bool_coercion(cfg, monkeypatch, env_val: str, expected: bool) -> None:
     monkeypatch.setenv("TESTAPP__FLAG", env_val)
     assert cfg.get("flag", type_hint=bool) is expected
@@ -160,12 +163,15 @@ def test_get_global_config_returns_same_instance() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("key,value", [
-    ("db.host", "localhost"),
-    ("db.port", 5432),
-    ("feature.enabled", True),
-    ("threshold", 0.75),
-])
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("db.host", "localhost"),
+        ("db.port", 5432),
+        ("feature.enabled", True),
+        ("threshold", 0.75),
+    ],
+)
 def test_config_set_and_get(key: str, value: object) -> None:
     cfg = ConfigManager()
     cfg.set(key, value)

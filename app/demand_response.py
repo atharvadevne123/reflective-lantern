@@ -7,7 +7,7 @@ and tracks customer participation for grid balancing programs.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 __all__ = [
@@ -20,7 +20,7 @@ __all__ = [
 ]
 
 
-class DREventType(str, Enum):
+class DREventType(StrEnum):
     ECONOMIC = "economic"
     EMERGENCY = "emergency"
     CAPACITY = "capacity"
@@ -41,7 +41,7 @@ class DREvent:
     def end_hour(self) -> int:
         return self.start_hour + self.duration_hours
 
-    def overlaps(self, other: "DREvent") -> bool:
+    def overlaps(self, other: DREvent) -> bool:
         """Return True if this event overlaps with *other*."""
         return self.start_hour < other.end_hour and other.start_hour < self.end_hour
 

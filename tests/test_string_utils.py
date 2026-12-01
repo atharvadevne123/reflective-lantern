@@ -480,7 +480,7 @@ def test_slugify_parametrized(text: str, expected: str) -> None:
         (500, "B"),
         (1024, "KB"),
         (1024 * 1024, "MB"),
-        (1024 ** 3, "GB"),
+        (1024**3, "GB"),
     ],
 )
 def test_format_bytes_unit(size: int, expected_unit: str) -> None:

@@ -53,9 +53,16 @@ def test_recommendation_to_dict_keys() -> None:
     )
     d = rec.to_dict()
     expected = {
-        "id", "category", "priority", "title", "description",
-        "estimated_annual_savings_kwh", "estimated_annual_savings_currency",
-        "estimated_upfront_cost", "payback_years", "confidence",
+        "id",
+        "category",
+        "priority",
+        "title",
+        "description",
+        "estimated_annual_savings_kwh",
+        "estimated_annual_savings_currency",
+        "estimated_upfront_cost",
+        "payback_years",
+        "confidence",
     }
     assert set(d.keys()) == expected
 
@@ -138,9 +145,7 @@ def test_engine_battery_rec_with_solar(engine) -> None:
 
 
 def test_engine_no_battery_rec_when_already_installed(engine) -> None:
-    recs = engine.analyse(
-        annual_kwh=5000.0, floor_area_m2=100.0, has_solar=True, has_battery=True
-    )
+    recs = engine.analyse(annual_kwh=5000.0, floor_area_m2=100.0, has_solar=True, has_battery=True)
     ids = [r.id for r in recs]
     assert "add_battery_storage" not in ids
 
@@ -184,9 +189,7 @@ def test_engine_sorted_high_before_low(engine) -> None:
         avg_indoor_temp_c=24.0,
     )
     priorities = [r.priority for r in recs]
-    priority_vals = [
-        {"high": 0, "medium": 1, "low": 2}[p.value] for p in priorities
-    ]
+    priority_vals = [{"high": 0, "medium": 1, "low": 2}[p.value] for p in priorities]
     assert priority_vals == sorted(priority_vals)
 
 

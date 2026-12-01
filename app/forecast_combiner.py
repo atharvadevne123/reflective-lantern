@@ -58,10 +58,7 @@ def combine_forecasts(sources: list[ForecastSource], strategy: str = "mean") -> 
         raise ValueError("All forecast sources must have the same length")
     n = len(sources[0].values)
     if strategy == "mean":
-        return [
-            sum(s.values[i] for s in sources) / len(sources)
-            for i in range(n)
-        ]
+        return [sum(s.values[i] for s in sources) / len(sources) for i in range(n)]
     if strategy == "median":
         return median_ensemble([s.values for s in sources])
     if strategy == "weighted":
@@ -90,10 +87,7 @@ def weighted_average_forecast(sources: list[ForecastSource]) -> list[float]:
     if total_weight == 0:
         raise ValueError("Total weight must be non-zero")
     n = len(sources[0].values)
-    return [
-        sum(s.values[i] * s.weight for s in sources) / total_weight
-        for i in range(n)
-    ]
+    return [sum(s.values[i] * s.weight for s in sources) / total_weight for i in range(n)]
 
 
 def median_ensemble(series: list[list[float]]) -> list[float]:
@@ -139,7 +133,4 @@ def trim_outlier_forecasts(
     hi_idx = int(n * upper_pct / 100.0)
     lo_val = means[min(lo_idx, n - 1)]
     hi_val = means[min(hi_idx, n - 1)]
-    return [
-        s for s in sources
-        if lo_val <= (sum(s.values) / len(s.values)) <= hi_val
-    ]
+    return [s for s in sources if lo_val <= (sum(s.values) / len(s.values)) <= hi_val]

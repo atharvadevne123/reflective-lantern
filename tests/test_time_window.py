@@ -22,7 +22,9 @@ SERIES = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
 
 
 def test_window_stats_to_dict_keys() -> None:
-    ws = WindowStats(window_index=0, count=3, total=6.0, mean=2.0, minimum=1.0, maximum=3.0, std=0.816)
+    ws = WindowStats(
+        window_index=0, count=3, total=6.0, mean=2.0, minimum=1.0, maximum=3.0, std=0.816
+    )
     d = ws.to_dict()
     assert set(d.keys()) == {"window_index", "count", "total", "mean", "minimum", "maximum", "std"}
 
@@ -209,7 +211,7 @@ def test_rolling_aggregate_invalid_step() -> None:
 
 def test_rolling_aggregate_std_correctness() -> None:
     result = rolling_aggregate([2.0, 4.0, 6.0], window_size=3)
-    expected_std = math.sqrt(((2-4)**2 + (4-4)**2 + (6-4)**2) / 3)
+    expected_std = math.sqrt(((2 - 4) ** 2 + (4 - 4) ** 2 + (6 - 4) ** 2) / 3)
     assert abs(result[0]["std"] - expected_std) < 1e-9
 
 

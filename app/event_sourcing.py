@@ -11,8 +11,9 @@ import logging
 import time
 import uuid
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,9 @@ class EventStore:
         self._by_aggregate[event.aggregate_id].append(event)
         logger.debug(
             "Event stored: type=%s aggregate=%s version=%d",
-            event.event_type, event.aggregate_id, event.version,
+            event.event_type,
+            event.aggregate_id,
+            event.version,
         )
 
     def load(self, aggregate_id: str) -> list[Event]:
@@ -213,6 +216,7 @@ class CommandDispatcher:
             self._store.append(event)
         logger.info(
             "Command '%s' dispatched; %d event(s) produced",
-            command, len(events),
+            command,
+            len(events),
         )
         return events

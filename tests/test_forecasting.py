@@ -1218,8 +1218,6 @@ def test_forecast_bias_sign_parametrized(actual: list, predicted: list, expected
 # ---------------------------------------------------------------------------
 
 
-
-
 @pytest.mark.parametrize(
     "actual,predicted,expected_mape",
     [
@@ -1265,7 +1263,9 @@ def test_forecast_residuals_length(n=10) -> None:
         ([1.0, 2.0, 1.0, 2.0], [1.0, 2.0, 1.0, 2.0], 1.0),
     ],
 )
-def test_directional_accuracy_perfect(actual: list, predicted: list, expected_direction: float) -> None:
+def test_directional_accuracy_perfect(
+    actual: list, predicted: list, expected_direction: float
+) -> None:
     from app.forecasting import directional_accuracy
 
     result = directional_accuracy(actual, predicted)

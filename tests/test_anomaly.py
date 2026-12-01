@@ -1470,7 +1470,6 @@ def test_anomaly_density_parametrized(
 # ---------------------------------------------------------------------------
 
 
-
 @pytest.mark.parametrize(
     "flags,expected_len",
     [

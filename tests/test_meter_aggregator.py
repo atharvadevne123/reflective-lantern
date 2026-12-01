@@ -121,12 +121,17 @@ def test_load_factor_capped_at_one() -> None:
     assert compute_load_factor(1000.0, 1.0, hours=1) == pytest.approx(1.0)
 
 
-@pytest.mark.parametrize("total_kwh,peak_kw,hours,expected", [
-    (240.0, 20.0, 24, 0.5),
-    (480.0, 20.0, 24, 1.0),
-    (100.0, 10.0, 10, 1.0),
-])
-def test_load_factor_parametrized(total_kwh: float, peak_kw: float, hours: int, expected: float) -> None:
+@pytest.mark.parametrize(
+    "total_kwh,peak_kw,hours,expected",
+    [
+        (240.0, 20.0, 24, 0.5),
+        (480.0, 20.0, 24, 1.0),
+        (100.0, 10.0, 10, 1.0),
+    ],
+)
+def test_load_factor_parametrized(
+    total_kwh: float, peak_kw: float, hours: int, expected: float
+) -> None:
     result = compute_load_factor(total_kwh, peak_kw, hours=hours)
     assert result == pytest.approx(expected)
 
@@ -209,4 +214,9 @@ def test_summarize_meter_day_empty() -> None:
 def test_summarize_meter_day_keys() -> None:
     readings = [IntervalReading(0, 0, 1.0)]
     summary = summarize_meter_day(readings)
-    assert set(summary.keys()) == {"total_kwh", "peak_kwh", "mean_kwh_per_interval", "interval_count"}
+    assert set(summary.keys()) == {
+        "total_kwh",
+        "peak_kwh",
+        "mean_kwh_per_interval",
+        "interval_count",
+    }

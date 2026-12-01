@@ -150,7 +150,12 @@ def summarize_meter_day(
         Dict with total_kwh, peak_kwh, mean_kwh_per_interval, interval_count.
     """
     if not readings:
-        return {"total_kwh": 0.0, "peak_kwh": 0.0, "mean_kwh_per_interval": 0.0, "interval_count": 0}
+        return {
+            "total_kwh": 0.0,
+            "peak_kwh": 0.0,
+            "mean_kwh_per_interval": 0.0,
+            "interval_count": 0,
+        }
     total = sum(r.kwh for r in readings)
     peak = max(r.kwh for r in readings)
     return {
