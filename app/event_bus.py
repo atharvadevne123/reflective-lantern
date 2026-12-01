@@ -164,6 +164,7 @@ class EventBus:
         """
 
         def _wrapper(ev: str, payload: Any) -> None:
+            """Invoke the one-shot handler and immediately unsubscribe."""
             try:
                 handler(ev, payload)
             finally:

@@ -67,6 +67,7 @@ class FeatureRegistry:
     """
 
     def __init__(self) -> None:
+        """Initialise an empty feature registry."""
         self._features: dict[str, FeatureDefinition] = {}
 
     def register(

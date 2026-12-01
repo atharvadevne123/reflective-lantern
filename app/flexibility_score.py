@@ -36,6 +36,7 @@ class FlexibilityAssessment:
 
 
 def _clamp(value: float, low: float = MIN_SCORE, high: float = MAX_SCORE) -> float:
+    """Clamp *value* to the range [*low*, *high*]."""
     return max(low, min(high, value))
 
 
