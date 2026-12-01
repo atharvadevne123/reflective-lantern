@@ -240,3 +240,48 @@ def test_get_global_monitor_returns_same_instance() -> None:
 )
 def test_stage_status_values(status: StageStatus, expected: str) -> None:
     assert status.value == expected
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_stage_result_to_dict_exact_keys() -> None:
+    result = StageResult("ingest", StageStatus.SUCCESS, duration_ms=12.5)
+    d = result.to_dict()
+    assert set(d) == {"stage_name", "status", "duration_ms", "error", "metadata"}
+
+
+def test_pipeline_run_total_duration_two_stages() -> None:
+    run = PipelineRun("pipe", "r1")
+    run.add_stage(StageResult("a", StageStatus.SUCCESS, duration_ms=10.0))
+    run.add_stage(StageResult("b", StageStatus.SUCCESS, duration_ms=20.0))
+    assert run.total_duration_ms == pytest.approx(30.0)
+
+
+def test_pipeline_run_mixed_statuses() -> None:
+    run = PipelineRun("pipe", "r1")
+    run.add_stage(StageResult("a", StageStatus.SUCCESS))
+    run.add_stage(StageResult("b", StageStatus.FAILED))
+    assert run.success_count == 1
+    assert run.failure_count == 1
+
+
+def test_pipeline_run_is_successful_no_failures() -> None:
+    run = PipelineRun("pipe", "r1")
+    run.add_stage(StageResult("a", StageStatus.SUCCESS))
+    assert run.is_successful is True
+
+
+def test_pipeline_run_is_successful_empty() -> None:
+    run = PipelineRun("pipe", "r1")
+    assert run.is_successful is False
+
+
+def test_pipeline_run_to_dict_contains_stages() -> None:
+    run = PipelineRun("pipe", "r1")
+    run.add_stage(StageResult("a", StageStatus.SUCCESS))
+    d = run.to_dict()
+    assert "stages" in d
+    assert len(d["stages"]) == 1
