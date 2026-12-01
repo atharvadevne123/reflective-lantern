@@ -200,3 +200,46 @@ class TestCogenerationEdgeCases:
 
         eff = chp_electrical_efficiency(elec_output, fuel_input)
         assert eff == pytest.approx(elec_output / fuel_input, rel=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_analyse_chp_to_dict_keys() -> None:
+    from app.cogeneration import analyse_chp
+
+    result = analyse_chp(1000.0, 0.35, 0.45)
+    d = result.to_dict()
+    assert "electrical_output_kw" in d
+    assert "heat_output_kw" in d
+    assert "annual_co2_savings_kg" in d
+
+
+def test_analyse_chp_negative_fuel_raises() -> None:
+    from app.cogeneration import analyse_chp
+
+    with pytest.raises(ValueError):
+        analyse_chp(-1.0, 0.35, 0.45)
+
+
+def test_analyse_chp_excess_efficiency_raises() -> None:
+    from app.cogeneration import analyse_chp
+
+    with pytest.raises(ValueError):
+        analyse_chp(1000.0, 0.60, 0.60)
+
+
+def test_annual_fuel_cost_positive() -> None:
+    from app.cogeneration import annual_fuel_cost
+
+    cost = annual_fuel_cost(1000.0, 0.05, 0.80)
+    assert cost > 0.0
+
+
+def test_primary_energy_saving_positive() -> None:
+    from app.cogeneration import primary_energy_saving
+
+    pes = primary_energy_saving(1000.0, electrical_output_kw=350.0, thermal_output_kw=450.0)
+    assert pes > 0.0
