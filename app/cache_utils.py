@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from typing import Any
 
 __all__ = [
@@ -86,7 +87,7 @@ class TTLCache:
         now = time.monotonic()
         return [k for k, (_, exp) in self._store.items() if exp > now]
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
         """Iterate over non-expired keys."""
         return iter(self.keys())
 
