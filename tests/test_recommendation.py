@@ -223,3 +223,49 @@ def test_generate_recommendations_returns_dicts() -> None:
 def test_generate_recommendations_various_profiles(annual_kwh, floor_area_m2) -> None:
     result = generate_recommendations(annual_kwh=annual_kwh, floor_area_m2=floor_area_m2)
     assert isinstance(result, list)
+
+
+# ---------------------------------------------------------------------------
+# Extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_recommendation_to_dict_has_expected_keys() -> None:
+    rec = Recommendation(
+        id="test",
+        category=RecommendationCategory.LIGHTING,
+        priority=RecommendationPriority.HIGH,
+        title="Test",
+        description="Test description",
+        estimated_annual_savings_kwh=100.0,
+    )
+    d = rec.to_dict()
+    assert "id" in d
+    assert "category" in d
+    assert "priority" in d
+
+
+def test_generate_recommendations_no_smart_meter_includes_smart_meter_rec() -> None:
+    recs = generate_recommendations(
+        annual_kwh=5000.0,
+        floor_area_m2=100.0,
+        has_smart_meter=False,
+    )
+    ids = [r["id"] for r in recs]
+    assert "install_smart_meter" in ids
+
+
+def test_generate_recommendations_has_smart_meter_no_smart_meter_rec() -> None:
+    recs = generate_recommendations(
+        annual_kwh=5000.0,
+        floor_area_m2=100.0,
+        has_smart_meter=True,
+    )
+    ids = [r["id"] for r in recs]
+    assert "install_smart_meter" not in ids
+
+
+def test_recommendation_engine_returns_list() -> None:
+    engine = RecommendationEngine()
+    recs = engine.analyse(annual_kwh=10000.0, floor_area_m2=200.0)
+    assert isinstance(recs, list)
