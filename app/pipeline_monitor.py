@@ -26,6 +26,8 @@ _GLOBAL_MONITOR: PipelineMonitor | None = None
 
 
 class StageStatus(StrEnum):
+    """Lifecycle status of a single pipeline stage."""
+
     PENDING = "pending"
     RUNNING = "running"
     SUCCESS = "success"
@@ -44,6 +46,7 @@ class StageResult:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the stage result to a JSON-compatible dict."""
         return {
             "stage_name": self.stage_name,
             "status": self.status.value,
@@ -65,27 +68,34 @@ class PipelineRun:
 
     @property
     def total_duration_ms(self) -> float:
+        """Sum of all stage durations in milliseconds."""
         return sum(s.duration_ms for s in self.stages)
 
     @property
     def success_count(self) -> int:
+        """Number of stages that completed with SUCCESS status."""
         return sum(1 for s in self.stages if s.status == StageStatus.SUCCESS)
 
     @property
     def failure_count(self) -> int:
+        """Number of stages that completed with FAILED status."""
         return sum(1 for s in self.stages if s.status == StageStatus.FAILED)
 
     @property
     def is_successful(self) -> bool:
+        """Return True if the run has stages and none failed."""
         return self.failure_count == 0 and len(self.stages) > 0
 
     def add_stage(self, result: StageResult) -> None:
+        """Append a stage result to this pipeline run."""
         self.stages.append(result)
 
     def finish(self) -> None:
+        """Mark the run as finished by recording the end timestamp."""
         self.end_time = time.time()
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialise the pipeline run summary to a JSON-compatible dict."""
         return {
             "pipeline_name": self.pipeline_name,
             "run_id": self.run_id,
@@ -101,6 +111,7 @@ class PipelineMonitor:
     """Registry of pipeline runs with aggregation and query capabilities."""
 
     def __init__(self) -> None:
+        """Initialise an empty pipeline monitor."""
         self._runs: list[PipelineRun] = []
 
     def record_run(self, run: PipelineRun) -> None:
