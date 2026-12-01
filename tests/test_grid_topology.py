@@ -183,3 +183,45 @@ def test_compute_voltage_drop_pf_clamped() -> None:
 def test_compute_voltage_drop_positive(pf: float) -> None:
     result = compute_voltage_drop(50.0, 0.5, 0.3, power_factor=pf)
     assert result >= 0.0
+
+
+# ---------------------------------------------------------------------------
+# GridTopology extra coverage
+# ---------------------------------------------------------------------------
+
+
+def test_grid_topology_get_node_missing() -> None:
+    topo = GridTopology()
+    assert topo.get_node("x") is None
+
+
+def test_grid_topology_get_line_missing() -> None:
+    topo = GridTopology()
+    assert topo.get_line("x") is None
+
+
+def test_grid_topology_neighbors_isolated_node() -> None:
+    topo = GridTopology()
+    topo.add_node(BusNode("n1", 11.0))
+    assert topo.neighbors("n1") == []
+
+
+def test_grid_topology_neighbors_connected() -> None:
+    topo = GridTopology()
+    topo.add_node(BusNode("n1", 11.0))
+    topo.add_node(BusNode("n2", 11.0))
+    topo.add_line(GridLine("l1", "n1", "n2", 0.5))
+    assert "n2" in topo.neighbors("n1")
+    assert "n1" in topo.neighbors("n2")
+
+
+def test_grid_topology_to_dict_keys() -> None:
+    topo = GridTopology()
+    d = topo.to_dict()
+    assert set(d) == {"node_count", "line_count", "total_load_kw", "total_generation_kw"}
+
+
+def test_bus_node_to_dict_contains_net_injection() -> None:
+    node = BusNode("n1", 11.0, load_kw=100.0, generation_kw=150.0)
+    d = node.to_dict()
+    assert d["net_injection_kw"] == pytest.approx(50.0)
