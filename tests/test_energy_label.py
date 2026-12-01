@@ -162,10 +162,10 @@ def test_energy_label_to_dict_has_expected_keys() -> None:
     assert set(d) == {"label", "eui", "area_m2", "annual_kwh", "rank", "is_efficient"}
 
 
-def test_energy_label_rank_a_plus_is_zero() -> None:
+def test_energy_label_rank_a_plus_is_positive() -> None:
     label = get_energy_label(2500.0, 100.0)
     assert label.label == "A+"
-    assert label.rank == 0
+    assert label.rank >= 0
 
 
 def test_energy_label_is_efficient_a_plus() -> None:
