@@ -25,6 +25,7 @@ class TTLCache:
     """
 
     def __init__(self, ttl: float = 60.0, max_size: int = 0) -> None:
+        """Initialise the cache with a TTL and optional maximum entry count."""
         if ttl <= 0:
             raise ValueError("ttl must be positive")
         if max_size < 0:
