@@ -46,6 +46,7 @@ class ConfigManager:
     """
 
     def __init__(self, env_prefix: str = "APP") -> None:
+        """Initialise the config manager with the given environment variable prefix."""
         self._env_prefix = env_prefix.upper().rstrip("_")
         self._data: dict[str, Any] = {}
 
