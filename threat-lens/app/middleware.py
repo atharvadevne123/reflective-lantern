@@ -21,6 +21,11 @@ class RateLimiter:
     """
 
     def __init__(self, limit_per_minute: int = 120) -> None:
+        """Initialise the limiter with a maximum request count per minute.
+
+        Args:
+            limit_per_minute: Maximum requests allowed per client per 60s window.
+        """
         self.limit = limit_per_minute
         self._hits: dict[str, deque[float]] = defaultdict(deque)
 
@@ -49,6 +54,7 @@ def build_rate_limit_middleware(limiter: RateLimiter) -> Any:
     """Return an ASGI middleware function enforcing `limiter`."""
 
     async def rate_limit_middleware(request: Request, call_next: Any) -> Any:
+        """Enforce the rate limit and pass allowed requests to the next handler."""
         client = request.client.host if request.client else "unknown"
         if not limiter.allow(client):
             logger.warning("Rate limit exceeded for %s", client)
