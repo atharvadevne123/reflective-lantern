@@ -6,7 +6,16 @@ import numpy as np
 
 
 def zscore_anomalies(values: list[float], threshold: float = 3.0) -> list[int]:
-    """Return indices of values more than `threshold` standard deviations from the mean."""
+    """Return indices of values more than ``threshold`` standard deviations from the mean.
+
+    Args:
+        values: Time-ordered list of numeric observations.
+        threshold: Z-score magnitude that marks a value as anomalous.
+
+    Returns:
+        Sorted list of zero-based indices where the z-score exceeds the threshold.
+        Returns an empty list when fewer than 3 values are provided.
+    """
     if len(values) < 3:
         return []
     arr = np.array(values)
@@ -18,7 +27,17 @@ def zscore_anomalies(values: list[float], threshold: float = 3.0) -> list[int]:
 
 
 def iqr_anomalies(values: list[float], multiplier: float = 1.5) -> list[int]:
-    """Return indices of values outside the IQR fence."""
+    """Return indices of values outside the Tukey IQR fence.
+
+    Args:
+        values: Time-ordered list of numeric observations.
+        multiplier: Fence width as a multiple of the IQR (default 1.5 = Tukey rule).
+
+    Returns:
+        Sorted list of zero-based indices where values fall outside
+        [Q1 - multiplier*IQR, Q3 + multiplier*IQR].
+        Returns an empty list when fewer than 4 values are provided.
+    """
     if len(values) < 4:
         return []
     arr = np.array(values)
@@ -34,7 +53,17 @@ def detect_anomalies(
     zscore_threshold: float = 3.0,
     iqr_multiplier: float = 1.5,
 ) -> dict:
-    """Run both Z-score and IQR anomaly detection and return combined report."""
+    """Run both Z-score and IQR anomaly detection and return a combined report.
+
+    Args:
+        values: Time-ordered list of numeric observations.
+        zscore_threshold: Z-score magnitude threshold for the z-score detector.
+        iqr_multiplier: IQR fence multiplier for the IQR detector.
+
+    Returns:
+        Dict with n_samples, n_anomalies, anomaly_indices, anomaly_rate,
+        zscore_indices, and iqr_indices fields.
+    """
     z_idxs = zscore_anomalies(values, threshold=zscore_threshold)
     iqr_idxs = iqr_anomalies(values, multiplier=iqr_multiplier)
     all_idxs = sorted(set(z_idxs) | set(iqr_idxs))
