@@ -36,6 +36,14 @@ class JsonFormatter(logging.Formatter):
     """Renders log records as single-line JSON for log aggregators."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """Format a log record as a single-line JSON string.
+
+        Args:
+            record: The log record to format.
+
+        Returns:
+            JSON-encoded string with timestamp, level, logger, message, and extras.
+        """
         payload: dict[str, Any] = {
             "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S"),
             "level": record.levelname,
