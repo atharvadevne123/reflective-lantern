@@ -72,6 +72,7 @@ class ThreatIntelRetriever:
     """Simple TF-IDF + cosine-similarity retriever over threat intel corpus."""
 
     def __init__(self) -> None:
+        """Initialise the retriever with an empty index ready for build_index()."""
         self._index: np.ndarray | None = None
         self._corpus = THREAT_INTEL_CORPUS
         self._vocab: dict[str, int] = {}
@@ -103,6 +104,14 @@ class ThreatIntelRetriever:
         logger.info("Threat intel index built: %d docs, %d terms", len(texts), len(self._vocab))
 
     def _vectorise(self, query: str) -> np.ndarray:
+        """Convert a query string to a TF-IDF-weighted unit vector.
+
+        Args:
+            query: Free-text query string.
+
+        Returns:
+            Unit-normalised TF-IDF vector aligned with the vocabulary.
+        """
         vec = np.zeros(len(self._vocab), dtype=np.float32)
         for word in query.lower().split():
             if word in self._vocab:
