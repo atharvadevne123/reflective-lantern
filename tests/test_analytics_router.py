@@ -64,8 +64,8 @@ def test_load_profile_basic(client) -> None:
     resp = client.post("/api/v1/load-profile", json=hourly)
     assert resp.status_code == 200
     data = resp.json()
-    assert "peak_kw" in data
-    assert "off_peak_avg_kw" in data
+    assert "peak_kwh" in data
+    assert "base_load_kwh" in data
     assert "load_factor" in data
 
 
