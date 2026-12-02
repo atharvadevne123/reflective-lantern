@@ -202,6 +202,19 @@ async def predict(
     body: PredictRequest,
     db: Session = Depends(get_db),
 ) -> PredictResponse:
+    """Predict seismic magnitude and aftershock probability for one event.
+
+    Args:
+        request: Raw HTTP request (used to extract correlation ID).
+        body: Seismic event feature payload.
+        db: Injected database session.
+
+    Returns:
+        PredictResponse with predicted magnitude, aftershock probability and class.
+
+    Raises:
+        HTTPException: 503 if model not loaded; 500 on prediction failure.
+    """
     pipeline = _model_cache.get("pipeline")
     if pipeline is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
@@ -243,6 +256,22 @@ async def predict_batch(
     body: BatchPredictRequest,
     db: Session = Depends(get_db),
 ) -> BatchPredictResponse:
+    """Predict seismic magnitude for up to 100 events in a single request.
+
+    Individual event failures are captured in the ``failures`` list rather
+    than aborting the entire batch, so partial results are always returned.
+
+    Args:
+        request: Raw HTTP request (used to extract correlation ID).
+        body: Batch of seismic event feature payloads (1–100 items).
+        db: Injected database session.
+
+    Returns:
+        BatchPredictResponse with results, error count, and failure details.
+
+    Raises:
+        HTTPException: 503 if model not loaded.
+    """
     pipeline = _model_cache.get("pipeline")
     if pipeline is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
@@ -288,6 +317,14 @@ async def predict_batch(
 
 @app.get("/api/v1/metrics", tags=["operations"])
 async def metrics(db: Session = Depends(get_db)) -> dict[str, object]:
+    """Return service counters and champion model performance metrics.
+
+    Args:
+        db: Injected database session.
+
+    Returns:
+        Dict with service_counters, model_metrics, and rate_limit_per_min.
+    """
     model_metrics = read_champion_metrics()
     return {
         "service_counters": _counters,
@@ -298,6 +335,14 @@ async def metrics(db: Session = Depends(get_db)) -> dict[str, object]:
 
 @app.get("/api/v1/drift", response_model=DriftResponse, tags=["monitoring"])
 async def drift_report(db: Session = Depends(get_db)) -> DriftResponse:
+    """Run KS-tests on all tracked features and return a drift summary.
+
+    Args:
+        db: Injected database session for logging drift results.
+
+    Returns:
+        DriftResponse with per-feature drift results and detected count.
+    """
     _counters["drift_checks"] += 1
     drifts = check_all_drift(db_session=db)
     detected_count = sum(1 for d in drifts if d.get("drift_detected"))
