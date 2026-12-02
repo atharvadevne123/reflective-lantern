@@ -27,6 +27,12 @@ METRICS_PATH = Path(os.getenv("METRICS_PATH", "metrics.json"))
 
 
 def _build_estimators() -> list[tuple[str, Any]]:
+    """Build the list of base estimators for the VotingClassifier ensemble.
+
+    Returns:
+        List of (name, estimator) tuples including XGBoost, RandomForest,
+        and LightGBM when lightgbm is installed.
+    """
     estimators: list[tuple[str, Any]] = [
         (
             "xgb",
