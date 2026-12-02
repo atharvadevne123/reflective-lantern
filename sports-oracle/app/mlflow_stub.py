@@ -18,7 +18,17 @@ def log_run(
     params: dict[str, Any] | None = None,
     tags: dict[str, str] | None = None,
 ) -> str:
-    """Log a training run (stub: writes to JSONL file instead of MLflow server)."""
+    """Log a training run to a JSONL file instead of a live MLflow server.
+
+    Args:
+        run_name: Human-readable identifier for the run.
+        metrics: Dict of metric name → value pairs to persist.
+        params: Optional hyperparameter dict.
+        tags: Optional string key-value tags.
+
+    Returns:
+        A short random run_id hex string.
+    """
     import uuid
 
     run_id = str(uuid.uuid4())[:8]
@@ -39,7 +49,15 @@ def log_run(
 
 
 def get_best_run(metric: str = "auc_mean") -> dict | None:
-    """Return the run with the highest value for the given metric."""
+    """Return the run record with the highest value for *metric*.
+
+    Args:
+        metric: Metric name to rank runs by (default ``"auc_mean"``).
+
+    Returns:
+        The run dict with the highest metric value, or None when no runs
+        have been logged yet.
+    """
     if not MLFLOW_RUNS_PATH.exists():
         return None
     best: dict | None = None
