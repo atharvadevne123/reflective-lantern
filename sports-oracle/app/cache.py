@@ -19,12 +19,26 @@ class TTLCache:
         self._lock = threading.Lock()
 
     def _make_key(self, features: dict) -> str:
-        """Create a deterministic cache key from feature dict."""
+        """Create a deterministic cache key from a feature dict.
+
+        Args:
+            features: Arbitrary key-value feature mapping.
+
+        Returns:
+            16-character hex digest of the JSON-serialised features.
+        """
         serialised = json.dumps(features, sort_keys=True)
         return hashlib.sha256(serialised.encode()).hexdigest()[:16]
 
     def get(self, features: dict) -> Any | None:
-        """Return cached value or None if missing/expired."""
+        """Look up a prediction result by feature key.
+
+        Args:
+            features: Feature dict used to derive the cache key.
+
+        Returns:
+            Cached value if present and not expired, otherwise None.
+        """
         key = self._make_key(features)
         with self._lock:
             entry = self._store.get(key)
@@ -37,7 +51,12 @@ class TTLCache:
             return value
 
     def set(self, features: dict, value: Any) -> None:
-        """Store value with TTL expiry, evicting LRU if full."""
+        """Store a prediction result with TTL expiry, evicting LRU if full.
+
+        Args:
+            features: Feature dict used to derive the cache key.
+            value: Prediction result to cache.
+        """
         key = self._make_key(features)
         with self._lock:
             if len(self._store) >= self.maxsize and key not in self._store:
@@ -46,6 +65,7 @@ class TTLCache:
             self._store[key] = (value, time.monotonic() + self.ttl)
 
     def clear(self) -> None:
+        """Remove all entries from the cache."""
         with self._lock:
             self._store.clear()
 
