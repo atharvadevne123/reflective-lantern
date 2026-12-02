@@ -25,6 +25,11 @@ SEVERITY_LABELS = {0: "low", 1: "medium", 2: "high", 3: "critical"}
 
 
 def build_pipeline() -> Pipeline:
+    """Construct the XGBoost claim-severity classification pipeline.
+
+    Returns:
+        Unfitted sklearn Pipeline with feature engineering, scaling, and XGBClassifier.
+    """
     return Pipeline(
         [
             ("features", ActuarialFeatureEngineer()),
@@ -46,6 +51,15 @@ def build_pipeline() -> Pipeline:
 
 
 def train_model(X: pd.DataFrame, y: pd.Series) -> tuple[Pipeline, dict]:
+    """Train the XGBoost pipeline and anomaly detector, then persist artifacts.
+
+    Args:
+        X: Raw feature DataFrame.
+        y: Target severity class Series (0=low, 1=medium, 2=high, 3=critical).
+
+    Returns:
+        Tuple of (fitted Pipeline, metrics dict with CV F1 scores).
+    """
     pipe = build_pipeline()
     cv_scores = cross_val_score(pipe, X, y, cv=5, scoring="f1_macro")
     pipe.fit(X, y)
@@ -71,6 +85,11 @@ def train_model(X: pd.DataFrame, y: pd.Series) -> tuple[Pipeline, dict]:
 
 
 def load_model() -> tuple[Pipeline, IsolationForest]:
+    """Load the persisted pipeline and anomaly model, seeding them if absent.
+
+    Returns:
+        Tuple of (loaded Pipeline, loaded IsolationForest).
+    """
     if not MODEL_PATH.exists() or not ANOMALY_PATH.exists():
         _seed_model()
     return joblib.load(MODEL_PATH), joblib.load(ANOMALY_PATH)
@@ -102,6 +121,15 @@ def _seed_model() -> None:
 
 
 def predict(X: pd.DataFrame) -> dict:
+    """Run severity prediction and anomaly detection on a single claim row.
+
+    Args:
+        X: Single-row DataFrame with raw claim attributes.
+
+    Returns:
+        Dict with severity_class, severity_label, severity_score,
+        probabilities, anomaly_flag, and triage_priority.
+    """
     pipe, anomaly_model = load_model()
     proba = pipe.predict_proba(X)[0]
     severity_class = int(np.argmax(proba))
