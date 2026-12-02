@@ -28,6 +28,14 @@ P1_INCIDENT_TYPES = frozenset(["outage", "security_incident", "data_loss"])
 
 
 def _contains_p1_keyword(text: str) -> bool:
+    """Return True if *text* contains any P1-triggering keyword.
+
+    Args:
+        text: Ticket description or summary to scan.
+
+    Returns:
+        True if at least one P1_KEYWORDS phrase appears in the lowercased text.
+    """
     lower = text.lower()
     return any(kw in lower for kw in P1_KEYWORDS)
 
@@ -62,7 +70,15 @@ def apply_priority_rules(
 
 
 def severity_label(priority: str) -> str:
-    """Map priority code to human-readable severity string."""
+    """Map a priority code to a human-readable severity string.
+
+    Args:
+        priority: One of "P1", "P2", "P3", "P4".
+
+    Returns:
+        Human-readable label such as "Critical" or "High". Returns "Unknown"
+        for unrecognised priority codes.
+    """
     return {
         "P1": "Critical",
         "P2": "High",
