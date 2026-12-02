@@ -39,6 +39,7 @@ _reference_data: dict[str, list[float]] = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """FastAPI lifespan: initialise DB, model, and threat intel index on startup."""
     global _model, _retriever
     init_db()
     _model = load_model()
@@ -68,6 +69,7 @@ app.middleware("http")(build_rate_limit_middleware(rate_limiter))
 
 @app.middleware("http")
 async def correlation_id_middleware(request: Request, call_next: Any) -> Any:
+    """Attach a correlation ID and response-time header to every request."""
     correlation_id = request.headers.get("X-Correlation-ID", str(uuid.uuid4()))
     request.state.correlation_id = correlation_id
     start = time.perf_counter()
@@ -113,6 +115,7 @@ class NetworkFlow(BaseModel):
     @field_validator("protocol_type")
     @classmethod
     def validate_protocol(cls, v: str) -> str:
+        """Validate protocol_type is tcp, udp, or icmp."""
         allowed = {"tcp", "udp", "icmp"}
         if v.lower() not in allowed:
             raise ValueError(f"protocol_type must be one of {allowed}")
@@ -127,6 +130,7 @@ class BatchRequest(BaseModel):
     @field_validator("flows")
     @classmethod
     def validate_batch_size(cls, v: list[NetworkFlow]) -> list[NetworkFlow]:
+        """Validate that the batch does not exceed the configured maximum."""
         maximum = get_settings().max_batch_size
         if len(v) > maximum:
             raise ValueError(f"Batch of {len(v)} exceeds the maximum of {maximum}")
@@ -134,6 +138,8 @@ class BatchRequest(BaseModel):
 
 
 class PredictionResponse(BaseModel):
+    """Response schema returned by the /predict and /predict/batch endpoints."""
+
     correlation_id: str
     predicted_class: str
     is_attack: bool
@@ -143,12 +149,16 @@ class PredictionResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    """Response schema for the /health liveness endpoint."""
+
     status: str
     model_loaded: bool
     version: str
 
 
 class MetricsResponse(BaseModel):
+    """Response schema for the /metrics endpoint."""
+
     model_metrics: dict[str, Any]
     drift_reports: list[dict[str, Any]]
     prediction_count: int
