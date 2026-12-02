@@ -30,9 +30,27 @@ class GeoFeatureEngineer(BaseEstimator, TransformerMixin):
     """Adds geographic and waveform ratio features."""
 
     def fit(self, X: pd.DataFrame, y=None) -> GeoFeatureEngineer:
+        """No-op fit — all transforms are stateless.
+
+        Args:
+            X: Input DataFrame.
+            y: Ignored.
+
+        Returns:
+            self
+        """
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Compute geographic distance, seismic moment, and amplitude ratio features.
+
+        Args:
+            X: DataFrame with latitude, longitude, depth_km, p_wave_amplitude,
+               s_wave_amplitude, epicentral_distance_km, and station_count columns.
+
+        Returns:
+            DataFrame augmented with engineered seismic features.
+        """
         df = X.copy()
 
         # Distance from major tectonic boundaries (simplified rings)
@@ -80,9 +98,27 @@ class FaultTypeEncoder(BaseEstimator, TransformerMixin):
     }
 
     def fit(self, X: pd.DataFrame, y=None) -> FaultTypeEncoder:
+        """No-op fit — encoding mapping is fixed at class definition.
+
+        Args:
+            X: Input DataFrame.
+            y: Ignored.
+
+        Returns:
+            self
+        """
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Encode fault_type as ordinal seismicity score and binary indicators.
+
+        Args:
+            X: DataFrame with a fault_type string column.
+
+        Returns:
+            DataFrame with fault_seismicity_score and fault_* indicator columns;
+            the original fault_type column is dropped.
+        """
         df = X.copy()
         col = df["fault_type"].str.lower().str.strip()
 
@@ -102,9 +138,26 @@ class LagRollingFeatures(BaseEstimator, TransformerMixin):
         self.windows = windows or [3, 5, 10]
 
     def fit(self, X: pd.DataFrame, y=None) -> LagRollingFeatures:
+        """No-op fit — window sizes are fixed at construction.
+
+        Args:
+            X: Input DataFrame.
+            y: Ignored.
+
+        Returns:
+            self
+        """
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Compute rolling mean/std and lag-1/lag-2 features for wave and depth columns.
+
+        Args:
+            X: DataFrame with p_wave_amplitude, s_wave_amplitude, depth_km columns.
+
+        Returns:
+            DataFrame augmented with rolling and lag features for each window.
+        """
         df = X.copy()
 
         for col in ["p_wave_amplitude", "s_wave_amplitude", "depth_km"]:
@@ -130,12 +183,29 @@ class DropCategoricalColumns(BaseEstimator, TransformerMixin):
     """
 
     def fit(self, X: pd.DataFrame, y=None) -> DropCategoricalColumns:
+        """Identify non-numeric columns to drop during transform.
+
+        Args:
+            X: Input DataFrame to inspect for non-numeric columns.
+            y: Ignored.
+
+        Returns:
+            self
+        """
         self.cols_to_drop_: list[str] = [
             c for c in X.columns if not pd.api.types.is_numeric_dtype(X[c])
         ]
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Drop previously identified non-numeric columns.
+
+        Args:
+            X: DataFrame from which non-numeric columns are removed.
+
+        Returns:
+            DataFrame with only numeric columns retained.
+        """
         return X.drop(columns=self.cols_to_drop_, errors="ignore")
 
 
@@ -143,11 +213,28 @@ class InfinityNaNFixer(BaseEstimator, TransformerMixin):
     """Replace inf/-inf with NaN then fill with column median."""
 
     def fit(self, X: pd.DataFrame, y=None) -> InfinityNaNFixer:
+        """Compute per-column medians on the training set for imputation.
+
+        Args:
+            X: Training DataFrame — used to derive column medians.
+            y: Ignored.
+
+        Returns:
+            self
+        """
         tmp = X.replace([np.inf, -np.inf], np.nan)
         self.medians_ = tmp.median()
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Replace inf/-inf with NaN then fill with fitted training medians.
+
+        Args:
+            X: DataFrame that may contain infinite or NaN values.
+
+        Returns:
+            DataFrame with all inf/-inf/NaN values replaced by column medians.
+        """
         df = X.replace([np.inf, -np.inf], np.nan)
         return df.fillna(self.medians_)
 
