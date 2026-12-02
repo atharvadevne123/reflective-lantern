@@ -224,6 +224,7 @@ def predict(
     confidence = round(float(proba[regime_idx]), 4)
 
     def _safe(v: float, default: float) -> float:
+        """Return default if v is NaN or infinite, otherwise return v."""
         return default if (math.isnan(v) or math.isinf(v)) else v
 
     vol = _safe(raw_values.get("volatility", 0.0), 0.0)
