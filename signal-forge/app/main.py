@@ -27,6 +27,7 @@ APP_VERSION = "1.0.0"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """FastAPI lifespan: create database tables on startup and log shutdown."""
     logger.info("Signal-Forge starting up")
     create_tables()
     yield
@@ -55,6 +56,7 @@ _start_time = time.time()
 
 @app.middleware("http")
 async def count_requests(request: Request, call_next):
+    """Increment the in-process request counter for every HTTP request."""
     global _request_count
     _request_count += 1
     response = await call_next(request)
@@ -72,6 +74,7 @@ class PredictRequest(BaseModel):
     @field_validator("ticker")
     @classmethod
     def ticker_upper(cls, v: str) -> str:
+        """Normalise ticker to uppercase and strip surrounding whitespace."""
         return v.upper().strip()
 
 
