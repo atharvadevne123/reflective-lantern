@@ -22,6 +22,11 @@ class ExperimentTracker:
     """Records training runs to MLflow when available, otherwise to disk."""
 
     def __init__(self, experiment_name: str = "threat-lens") -> None:
+        """Initialise the tracker, detecting MLflow availability.
+
+        Args:
+            experiment_name: Name of the MLflow experiment (or log file prefix).
+        """
         self.experiment_name = experiment_name
         self.tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
         self.enabled = bool(_HAS_MLFLOW and self.tracking_uri)
