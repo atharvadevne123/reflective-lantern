@@ -22,6 +22,19 @@ def log_prediction(
     triage_priority: int,
     model_version: str = "1.0.0",
 ) -> ClaimPrediction:
+    """Persist a claim prediction result to the database.
+
+    Args:
+        db: SQLAlchemy database session.
+        claim_id: Unique identifier for the claim.
+        severity_score: Model confidence score for the predicted class.
+        severity_label: Human-readable severity label (low/medium/high/critical).
+        triage_priority: Integer triage priority (1=highest, 4=lowest).
+        model_version: Version string of the model used for inference.
+
+    Returns:
+        Persisted ClaimPrediction ORM instance.
+    """
     record = ClaimPrediction(
         claim_id=claim_id,
         severity_score=severity_score,
@@ -38,6 +51,15 @@ def log_prediction(
 
 
 def compute_drift(reference: list[float], current: list[float]) -> dict[str, Any]:
+    """Compute KS-test drift between a reference and current score distribution.
+
+    Args:
+        reference: Baseline severity score samples.
+        current: Recent severity score samples to compare against baseline.
+
+    Returns:
+        Dict with ks_statistic, p_value, drift_detected flag, and optional error key.
+    """
     if len(reference) < 10 or len(current) < 10:
         return {
             "ks_statistic": None,
@@ -63,6 +85,19 @@ def log_drift(
     drift_detected: bool,
     sample_size: int,
 ) -> DriftLog:
+    """Persist a drift detection result to the database.
+
+    Args:
+        db: SQLAlchemy database session.
+        feature_name: Name of the feature checked for drift.
+        ks_statistic: KS test statistic value.
+        p_value: KS test p-value.
+        drift_detected: True if drift was detected (p < 0.05).
+        sample_size: Number of current samples used in the test.
+
+    Returns:
+        Persisted DriftLog ORM instance.
+    """
     record = DriftLog(
         feature_name=feature_name,
         ks_statistic=ks_statistic,
@@ -78,6 +113,15 @@ def log_drift(
 
 
 def get_recent_scores(db: Session, limit: int = 200) -> list[float]:
+    """Retrieve the most recent severity scores from prediction logs.
+
+    Args:
+        db: SQLAlchemy database session.
+        limit: Maximum number of scores to return. Default 200.
+
+    Returns:
+        List of severity score floats ordered newest-first.
+    """
     rows = (
         db.query(ClaimPrediction.severity_score)
         .order_by(ClaimPrediction.id.desc())
