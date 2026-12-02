@@ -21,6 +21,11 @@ _metadata: list[dict[str, Any]] = []
 
 
 def _try_import_faiss():
+    """Attempt to import FAISS, returning the module or None if unavailable.
+
+    Returns:
+        The faiss module on success, or None when the package is not installed.
+    """
     try:
         import faiss
 
