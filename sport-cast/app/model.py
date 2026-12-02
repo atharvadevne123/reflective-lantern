@@ -27,6 +27,14 @@ OUTCOME_INDICES = {v: k for k, v in OUTCOME_LABELS.items()}
 
 
 def build_ensemble() -> VotingClassifier:
+    """Construct the XGBoost + LightGBM + RandomForest soft-voting ensemble.
+
+    LightGBM is imported lazily so the service degrades gracefully to a
+    second XGBoost estimator when the package is not installed.
+
+    Returns:
+        An unfitted VotingClassifier with weighted soft-vote aggregation.
+    """
     xgb = XGBClassifier(
         n_estimators=200,
         max_depth=4,
@@ -67,6 +75,12 @@ def build_ensemble() -> VotingClassifier:
 
 
 def read_champion_auc() -> float:
+    """Return the AUC of the current champion model, or 0.0 if none exists.
+
+    Returns:
+        Champion AUC as a float; 0.0 when no champion metrics file is found
+        or the file cannot be parsed.
+    """
     if CHAMPION_METRICS_PATH.exists():
         try:
             return float(json.loads(CHAMPION_METRICS_PATH.read_text()).get("auc_mean", 0.0))
@@ -82,6 +96,17 @@ def train_model(
     cv_folds: int = 5,
     save: bool = True,
 ) -> tuple[VotingClassifier, object, dict]:
+    """Train the ensemble with stratified CV, promoting only if AUC improves.
+
+    Args:
+        X: Raw feature DataFrame (will be transformed by the pipeline).
+        y: Target class labels (0=away_win, 1=draw, 2=home_win).
+        cv_folds: Number of stratified k-fold splits for AUC estimation.
+        save: If True, persist the model, pipeline, and metrics to disk.
+
+    Returns:
+        Tuple of (fitted ensemble, fitted pipeline, metrics dict).
+    """
     champion_auc = read_champion_auc()
 
     pipeline = make_feature_pipeline()
