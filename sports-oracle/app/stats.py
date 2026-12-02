@@ -23,19 +23,33 @@ class MetricsCollector:
         self._start = time.monotonic()
 
     def inc(self, counter: str, n: int = 1) -> None:
-        """Increment a named counter."""
+        """Increment a named counter by *n*.
+
+        Args:
+            counter: Name of the counter to increment.
+            n: Amount to add (default 1).
+        """
         with self._lock:
             self._counters[counter] = self._counters.get(counter, 0) + n
 
     def record_latency(self, latency_ms: float) -> None:
-        """Record a prediction latency sample."""
+        """Append a latency observation to the rolling buffer.
+
+        Args:
+            latency_ms: Elapsed prediction time in milliseconds.
+        """
         with self._lock:
             self._latencies.append(latency_ms)
             if len(self._latencies) > 1000:
                 self._latencies.pop(0)
 
     def snapshot(self) -> dict[str, Any]:
-        """Return a snapshot of current metrics."""
+        """Return an atomic snapshot of all current metrics.
+
+        Returns:
+            Dict with counter values, uptime_seconds, and latency
+            percentiles (p50, p95, p99) in milliseconds.
+        """
         with self._lock:
             latencies = list(self._latencies)
             counters = dict(self._counters)
@@ -61,4 +75,9 @@ _collector = MetricsCollector()
 
 
 def get_collector() -> MetricsCollector:
+    """Return the process-level singleton MetricsCollector.
+
+    Returns:
+        The shared MetricsCollector instance used by all request handlers.
+    """
     return _collector
