@@ -17,7 +17,11 @@ class PaginationParams(BaseModel):
 
     @property
     def offset(self) -> int:
-        """Return the SQL OFFSET value for this page."""
+        """Return the SQL OFFSET value for this page.
+
+        Returns:
+            Zero-based row offset: ``(page - 1) * page_size``.
+        """
         return (self.page - 1) * self.page_size
 
 
