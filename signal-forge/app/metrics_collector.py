@@ -22,6 +22,7 @@ class Counter:
 
     @property
     def value(self) -> float:
+        """Return the current counter value."""
         return self._value
 
 
@@ -40,10 +41,12 @@ class Histogram:
 
     @property
     def count(self) -> int:
+        """Return the total number of observations recorded."""
         return self._count
 
     @property
     def mean(self) -> float:
+        """Return the arithmetic mean of all observed values, or 0.0 if empty."""
         return self._sum / self._count if self._count else 0.0
 
 
@@ -51,6 +54,7 @@ class MetricsRegistry:
     """Central registry for all Signal-Forge metrics."""
 
     def __init__(self) -> None:
+        """Initialise an empty metrics registry."""
         self._counters: dict[str, Counter] = {}
         self._histograms: dict[str, Histogram] = {}
 
