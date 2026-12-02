@@ -24,6 +24,7 @@ _SessionLocal = None
 
 
 def _get_engine():
+    """Return (or lazily create) the shared SQLAlchemy engine."""
     global _engine
     if _engine is None:
         connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
@@ -32,6 +33,7 @@ def _get_engine():
 
 
 def _get_session_factory():
+    """Return (or lazily create) the shared sessionmaker factory."""
     global _SessionLocal
     if _SessionLocal is None:
         _SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=_get_engine())
@@ -39,10 +41,12 @@ def _get_session_factory():
 
 
 class Base(DeclarativeBase):
-    pass
+    """Declarative base class for all Sport-Cast ORM models."""
 
 
 class MatchRecord(Base):
+    """Persisted record of a completed or scheduled sports match."""
+
     __tablename__ = "match_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -56,6 +60,8 @@ class MatchRecord(Base):
 
 
 class PredictionLog(Base):
+    """Log of every model prediction request and its result."""
+
     __tablename__ = "prediction_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -72,6 +78,8 @@ class PredictionLog(Base):
 
 
 class DriftLog(Base):
+    """KS-test drift detection results for each feature."""
+
     __tablename__ = "drift_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -83,6 +91,8 @@ class DriftLog(Base):
 
 
 class PlayerPerformance(Base):
+    """Per-player performance snapshot used for feature engineering."""
+
     __tablename__ = "player_performances"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -98,6 +108,7 @@ class PlayerPerformance(Base):
 
 
 def get_db() -> Session:  # type: ignore[return]
+    """Yield a database session and close it after the request completes."""
     db = _get_session_factory()()
     try:
         yield db
@@ -106,4 +117,5 @@ def get_db() -> Session:  # type: ignore[return]
 
 
 def init_db() -> None:
+    """Create all database tables if they do not already exist."""
     Base.metadata.create_all(bind=_get_engine())
