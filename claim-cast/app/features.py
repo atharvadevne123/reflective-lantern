@@ -13,10 +13,27 @@ class ActuarialFeatureEngineer(BaseEstimator, TransformerMixin):
     """Derives actuarial features from raw claim attributes."""
 
     def fit(self, X: pd.DataFrame, y=None) -> ActuarialFeatureEngineer:
+        """Fit the transformer (no-op; returns self for pipeline compatibility).
+
+        Args:
+            X: Input DataFrame with raw claim attributes.
+            y: Ignored; present for sklearn API compatibility.
+
+        Returns:
+            self
+        """
         self.feature_names_: list[str] = []
         return self
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        """Transform raw claim attributes into engineered features.
+
+        Args:
+            X: Input DataFrame with raw claim columns.
+
+        Returns:
+            DataFrame containing the 12 engineered feature columns.
+        """
         df = X.copy()
 
         # Claim age tiers: days since incident to report
@@ -63,6 +80,14 @@ class ActuarialFeatureEngineer(BaseEstimator, TransformerMixin):
 
     @staticmethod
     def _get_feature_cols(df: pd.DataFrame) -> list[str]:
+        """Return the ordered list of feature column names present in df.
+
+        Args:
+            df: DataFrame after feature derivation.
+
+        Returns:
+            List of column name strings to retain.
+        """
         return [
             "claim_age_days",
             "age_tier",
@@ -80,6 +105,11 @@ class ActuarialFeatureEngineer(BaseEstimator, TransformerMixin):
 
 
 def build_feature_pipeline() -> Pipeline:
+    """Build the sklearn feature-engineering + scaling pipeline.
+
+    Returns:
+        Fitted-ready Pipeline with ActuarialFeatureEngineer and StandardScaler.
+    """
     return Pipeline(
         [
             ("features", ActuarialFeatureEngineer()),
@@ -89,6 +119,14 @@ def build_feature_pipeline() -> Pipeline:
 
 
 def prepare_input(raw: dict) -> pd.DataFrame:
+    """Wrap a raw claim dict in a single-row DataFrame for pipeline input.
+
+    Args:
+        raw: Dictionary of raw claim field values.
+
+    Returns:
+        Single-row DataFrame suitable for the feature pipeline.
+    """
     return pd.DataFrame([raw])
 
 
