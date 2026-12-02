@@ -22,7 +22,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    pass
+    """Declarative base class for all Signal-Forge ORM models."""
 
 
 class MarketRegimePrediction(Base):
