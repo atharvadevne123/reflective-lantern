@@ -52,6 +52,15 @@ def log_drift(
     p_value: float,
     drift_detected: bool,
 ) -> None:
+    """Persist a drift-check result to the DriftLog table.
+
+    Args:
+        db: Active SQLAlchemy session.
+        feature_name: Name of the feature checked for drift.
+        ks_statistic: KS test statistic value.
+        p_value: P-value from the KS test.
+        drift_detected: True when p_value < 0.05.
+    """
     entry = DriftLog(
         feature_name=feature_name,
         ks_statistic=ks_statistic,
@@ -78,6 +87,20 @@ def log_prediction(
     confidence: float,
     model_version: str = "1.0.0",
 ) -> None:
+    """Persist a match prediction record to the PredictionLog table.
+
+    Args:
+        db: Active SQLAlchemy session.
+        match_id: Unique match identifier.
+        home_team: Home team name.
+        away_team: Away team name.
+        predicted_outcome: One of 'home_win', 'draw', 'away_win'.
+        home_win_prob: Model probability for home win.
+        draw_prob: Model probability for draw.
+        away_win_prob: Model probability for away win.
+        confidence: Max probability across outcomes.
+        model_version: Version tag of the model used.
+    """
     entry = PredictionLog(
         match_id=match_id,
         home_team=home_team,
@@ -101,6 +124,15 @@ def log_prediction(
 
 
 def get_drift_summary(db: Session, limit: int = 50) -> list[dict]:
+    """Return the most recent drift-check records as a list of dicts.
+
+    Args:
+        db: Active SQLAlchemy session.
+        limit: Maximum number of records to return.
+
+    Returns:
+        List of drift record dicts ordered by checked_at descending.
+    """
     rows = db.query(DriftLog).order_by(DriftLog.checked_at.desc()).limit(limit).all()
     return [
         {
@@ -115,6 +147,14 @@ def get_drift_summary(db: Session, limit: int = 50) -> list[dict]:
 
 
 def get_prediction_metrics(db: Session) -> dict:
+    """Aggregate prediction counts and outcome distribution from the database.
+
+    Args:
+        db: Active SQLAlchemy session.
+
+    Returns:
+        Dict with total_predictions count and outcome_distribution breakdown.
+    """
     total = db.query(PredictionLog).count()
     outcomes: dict[str, int] = {}
     for row in db.query(PredictionLog).all():
