@@ -34,6 +34,11 @@ class ModelRegistry:
     """File-backed registry of trained model versions."""
 
     def __init__(self, registry_path: Path = REGISTRY_PATH) -> None:
+        """Initialise the registry, loading any existing records from disk.
+
+        Args:
+            registry_path: Path to the JSON file backing this registry.
+        """
         self._path = registry_path
         self._records: list[ModelRecord] = self._load()
 
