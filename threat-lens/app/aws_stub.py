@@ -20,6 +20,12 @@ class ModelArtifactStore:
     """Uploads and downloads model artefacts, backed by S3 or memory."""
 
     def __init__(self, bucket: str | None = None, prefix: str = "threat-lens") -> None:
+        """Initialise the store, detecting boto3 and an S3 bucket from the environment.
+
+        Args:
+            bucket: S3 bucket name; falls back to the S3_BUCKET env var.
+            prefix: Key prefix for all artefacts stored in S3.
+        """
         self.bucket = bucket or os.getenv("S3_BUCKET")
         self.prefix = prefix
         self.enabled = bool(_HAS_BOTO3 and self.bucket)
@@ -28,6 +34,14 @@ class ModelArtifactStore:
             logger.info("S3 unavailable; artefacts will be held in memory only")
 
     def _key(self, name: str) -> str:
+        """Build the full storage key from an artefact name.
+
+        Args:
+            name: Base artefact name without prefix.
+
+        Returns:
+            Prefixed storage key string.
+        """
         return f"{self.prefix}/{name}"
 
     def upload(self, local_path: Path | str, name: str | None = None) -> str:
