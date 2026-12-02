@@ -10,20 +10,45 @@ logger = logging.getLogger(__name__)
 
 
 def compute_returns(close_prices: list[float]) -> np.ndarray:
-    """Compute simple daily returns from a list of closing prices."""
+    """Compute simple daily returns from a list of closing prices.
+
+    Args:
+        close_prices: Sequence of daily closing prices.
+
+    Returns:
+        Array of daily percentage returns of length len(close_prices) - 1.
+    """
     arr = np.array(close_prices, dtype=float)
     return np.diff(arr) / (arr[:-1] + 1e-9)
 
 
 def compute_var(returns: np.ndarray, confidence: float = 0.95) -> float:
-    """Historical VaR at given confidence level (daily, negative = loss)."""
+    """Compute historical Value at Risk at a given confidence level.
+
+    Args:
+        returns: Array of daily portfolio returns.
+        confidence: Confidence level, e.g. 0.95 for 95% VaR.
+
+    Returns:
+        VaR as a negative float (represents the daily loss threshold).
+        Returns 0.0 when insufficient data is available.
+    """
     if len(returns) < 5:
         return 0.0
     return float(np.percentile(returns, (1 - confidence) * 100))
 
 
 def compute_expected_shortfall(returns: np.ndarray, confidence: float = 0.95) -> float:
-    """CVaR / Expected Shortfall: mean of tail losses beyond VaR."""
+    """Compute CVaR / Expected Shortfall as the mean of tail losses beyond VaR.
+
+    Args:
+        returns: Array of daily portfolio returns.
+        confidence: Confidence level matching compute_var.
+
+    Returns:
+        Expected Shortfall as a negative float, or VaR when no tail exists.
+        Returns 0.0 when insufficient data is available.
+    """
     if len(returns) < 5:
         return 0.0
     var = compute_var(returns, confidence)
@@ -32,7 +57,15 @@ def compute_expected_shortfall(returns: np.ndarray, confidence: float = 0.95) ->
 
 
 def compute_max_drawdown(close_prices: list[float]) -> float:
-    """Compute maximum peak-to-trough drawdown from a price series."""
+    """Compute maximum peak-to-trough drawdown from a price series.
+
+    Args:
+        close_prices: Sequence of closing prices.
+
+    Returns:
+        Maximum drawdown as a negative float (e.g. -0.25 = 25% drawdown).
+        Returns 0.0 for series shorter than 2 points.
+    """
     arr = np.array(close_prices, dtype=float)
     if len(arr) < 2:
         return 0.0
@@ -68,6 +101,16 @@ def compute_calmar_ratio(
 
 
 def compute_sharpe(returns: np.ndarray, risk_free_rate_daily: float = 0.0) -> float | None:
+    """Compute the annualised Sharpe ratio from daily excess returns.
+
+    Args:
+        returns: Array of daily portfolio returns.
+        risk_free_rate_daily: Daily risk-free rate to subtract from returns.
+
+    Returns:
+        Annualised Sharpe ratio, or None when the series is too short or
+        standard deviation is effectively zero.
+    """
     if len(returns) < 5:
         return None
     excess = returns - risk_free_rate_daily
@@ -110,7 +153,17 @@ def compute_portfolio_risk(
     price_series: list[list[float]],
     confidence: float = 0.95,
 ) -> dict:
-    """Aggregate portfolio risk given weights and per-asset close series."""
+    """Aggregate portfolio-level risk metrics across a weighted basket of assets.
+
+    Args:
+        weights: Per-asset portfolio weights (must sum to 1.0).
+        price_series: List of per-asset daily closing price sequences.
+        confidence: VaR and ES confidence level (default 0.95).
+
+    Returns:
+        Dict with value_at_risk, expected_shortfall, portfolio_volatility,
+        sharpe_ratio, max_drawdown, and correlation_avg.
+    """
     returns_matrix = []
     for prices in price_series:
         r = compute_returns(prices)
