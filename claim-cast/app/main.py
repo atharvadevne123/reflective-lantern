@@ -66,7 +66,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 
 @app.get("/api/v1/health", response_model=HealthResponse, tags=["Operations"])
-def health(db: Session = Depends(get_db)):
+def health(db: Session = Depends(get_db)) -> HealthResponse:
     """Liveness and readiness probe."""
     db_ok = True
     try:
@@ -79,7 +79,7 @@ def health(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/predict", response_model=ClaimResponse, tags=["Prediction"])
-def predict_claim(request: ClaimRequest, db: Session = Depends(get_db)):
+def predict_claim(request: ClaimRequest, db: Session = Depends(get_db)) -> ClaimResponse:
     """Predict claim severity and triage priority for a single insurance claim."""
     import pandas as pd
 
@@ -114,7 +114,7 @@ def predict_claim(request: ClaimRequest, db: Session = Depends(get_db)):
 
 
 @app.get("/api/v1/metrics", response_model=MetricsResponse, tags=["Operations"])
-def metrics(db: Session = Depends(get_db)):
+def metrics(db: Session = Depends(get_db)) -> MetricsResponse:
     """Return model performance metrics and prediction statistics."""
     from app.database import ClaimPrediction, DriftLog
 
@@ -137,7 +137,7 @@ def metrics(db: Session = Depends(get_db)):
 
 
 @app.get("/api/v1/drift", response_model=DriftResponse, tags=["Monitoring"])
-def drift_check(db: Session = Depends(get_db)):
+def drift_check(db: Session = Depends(get_db)) -> DriftResponse:
     """Run KS-test drift detection on recent vs reference severity scores."""
 
     recent = get_recent_scores(db, limit=100)
@@ -167,7 +167,7 @@ def drift_check(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/premium", response_model=PremiumResponse, tags=["Actuarial"])
-def adjust_premium(request: PremiumRequest):
+def adjust_premium(request: PremiumRequest) -> PremiumResponse:
     """Calculate risk-adjusted premium recommendation based on claim triage."""
     multipliers = {1: 1.5, 2: 1.25, 3: 1.1, 4: 1.0}
     label_bump = {"critical": 0.2, "high": 0.1, "medium": 0.05, "low": 0.0}
@@ -193,7 +193,7 @@ def adjust_premium(request: PremiumRequest):
 
 
 @app.get("/api/v1/triage/{triage_priority}", tags=["Prediction"])
-def triage_summary(triage_priority: int = FPath(..., ge=1, le=4)):
+def triage_summary(triage_priority: int = FPath(..., ge=1, le=4)) -> dict:
     """Return description and SLA for a triage priority level."""
     slas = {
         1: {
@@ -209,7 +209,7 @@ def triage_summary(triage_priority: int = FPath(..., ge=1, le=4)):
 
 
 @app.get("/api/v1/claims/stats", tags=["Prediction"])
-def claim_stats(db: Session = Depends(get_db)):
+def claim_stats(db: Session = Depends(get_db)) -> dict:
     """Return aggregate statistics for all predictions in the database.
 
     Returns:
@@ -233,7 +233,7 @@ def claim_stats(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/predict/batch", tags=["Prediction"])
-def predict_batch(requests_list: list[ClaimRequest], db: Session = Depends(get_db)):
+def predict_batch(requests_list: list[ClaimRequest], db: Session = Depends(get_db)) -> list:
     """Predict severity for a batch of insurance claims (max 50 per call).
 
     Args:
@@ -277,7 +277,7 @@ def predict_batch(requests_list: list[ClaimRequest], db: Session = Depends(get_d
 
 
 @app.get("/api/v1/feature-importance", tags=["Prediction"])
-def feature_importance():
+def feature_importance() -> dict:
     """Return feature importance scores from the trained XGBoost model.
 
     Returns:
@@ -294,7 +294,7 @@ def feature_importance():
 
 
 @app.post("/api/v1/retrain", tags=["Operations"])
-def trigger_retrain(background_tasks: BackgroundTasks):
+def trigger_retrain(background_tasks: BackgroundTasks) -> dict:
     """Trigger model retraining in a background task.
 
     Returns:
