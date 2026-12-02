@@ -39,6 +39,7 @@ class Settings:
     )
 
     def __post_init__(self) -> None:
+        """Configure root logging after all fields are initialised."""
         logging.basicConfig(level=getattr(logging, self.log_level.upper(), logging.INFO))
         logger.info(
             "Settings loaded: env=%s db=%s",
