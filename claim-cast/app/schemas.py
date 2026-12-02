@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class ClaimRequest(BaseModel):
+    """Request schema for claim severity prediction endpoint."""
+
     claim_id: str = Field(..., description="Unique claim identifier")
     claim_age_days: float = Field(
         0.0, ge=0, le=36500, description="Days since incident to report date"
@@ -31,6 +33,7 @@ class ClaimRequest(BaseModel):
     @field_validator("policy_type")
     @classmethod
     def validate_policy_type(cls, v: str) -> str:
+        """Validate that policy_type is one of the allowed values."""
         allowed = {"home", "auto", "life", "commercial"}
         if v.lower() not in allowed:
             raise ValueError(f"policy_type must be one of {allowed}")
@@ -39,6 +42,7 @@ class ClaimRequest(BaseModel):
     @field_validator("claimed_amount")
     @classmethod
     def claimed_le_limit(cls, v: float, info: Any) -> float:
+        """Validate that claimed_amount does not exceed 1.5× policy_limit."""
         limit = info.data.get("policy_limit", 10_000_000)
         if v > limit * 1.5:
             raise ValueError("claimed_amount cannot exceed 1.5x policy_limit")
@@ -46,6 +50,8 @@ class ClaimRequest(BaseModel):
 
 
 class ClaimResponse(BaseModel):
+    """Response schema returned by the /predict endpoint."""
+
     claim_id: str
     severity_class: int
     severity_label: str
@@ -57,6 +63,8 @@ class ClaimResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    """Response schema for the /health liveness endpoint."""
+
     status: str
     model_loaded: bool
     db_connected: bool
@@ -64,6 +72,8 @@ class HealthResponse(BaseModel):
 
 
 class MetricsResponse(BaseModel):
+    """Response schema for the /metrics model-performance endpoint."""
+
     f1_macro_mean: float | None
     f1_macro_std: float | None
     n_features: int | None
@@ -74,6 +84,8 @@ class MetricsResponse(BaseModel):
 
 
 class DriftResponse(BaseModel):
+    """Response schema for the /drift endpoint."""
+
     feature: str
     ks_statistic: float | None
     p_value: float | None
@@ -83,6 +95,8 @@ class DriftResponse(BaseModel):
 
 
 class PremiumRequest(BaseModel):
+    """Request schema for the /premium-adjustment endpoint."""
+
     base_premium: float = Field(..., gt=0, description="Current annual premium in USD")
     triage_priority: int = Field(..., ge=1, le=4, description="Claim triage priority 1–4")
     severity_label: str = Field(..., description="Predicted claim severity label")
@@ -90,6 +104,8 @@ class PremiumRequest(BaseModel):
 
 
 class PremiumResponse(BaseModel):
+    """Response schema for the /premium-adjustment endpoint."""
+
     base_premium: float
     risk_multiplier: float
     adjusted_premium: float
