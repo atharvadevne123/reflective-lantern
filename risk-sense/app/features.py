@@ -35,9 +35,18 @@ class LogIncomeTransformer(BaseEstimator, TransformerMixin):
     """
 
     def fit(self, X: Any, y: Any = None) -> "LogIncomeTransformer":
+        """No-op fit for sklearn pipeline compatibility."""
         return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
+        """Apply log1p to column 6 (annual_income) in-place on a copy.
+
+        Args:
+            X: Feature matrix with annual_income at column index 6.
+
+        Returns:
+            Copy of X with column 6 log-transformed.
+        """
         result = X.copy()
         result[:, 6] = np.log1p(np.clip(result[:, 6], 0, None))
         return result
@@ -54,9 +63,18 @@ class InteractionFeatureTransformer(BaseEstimator, TransformerMixin):
     """
 
     def fit(self, X: Any, y: Any = None) -> "InteractionFeatureTransformer":
+        """No-op fit for sklearn pipeline compatibility."""
         return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
+        """Append utilization_x_derogatory and income_per_account interaction columns.
+
+        Args:
+            X: Feature matrix with at least 7 columns.
+
+        Returns:
+            Matrix with two additional interaction feature columns appended.
+        """
         result = X.copy()
         utilization = result[:, 2]
         derogatory = result[:, 5]
@@ -71,17 +89,40 @@ class ClipOutlierTransformer(BaseEstimator, TransformerMixin):
     """Clip extreme values to percentile bounds fitted on training data."""
 
     def __init__(self, lower_pct: float = 1.0, upper_pct: float = 99.0) -> None:
+        """Initialise with percentile bounds for clipping.
+
+        Args:
+            lower_pct: Lower percentile (0-100) below which values are clipped.
+            upper_pct: Upper percentile (0-100) above which values are clipped.
+        """
         self.lower_pct = lower_pct
         self.upper_pct = upper_pct
         self.lower_: np.ndarray | None = None
         self.upper_: np.ndarray | None = None
 
     def fit(self, X: np.ndarray, y: Any = None) -> "ClipOutlierTransformer":
+        """Compute percentile bounds from training data.
+
+        Args:
+            X: Training feature matrix.
+            y: Ignored.
+
+        Returns:
+            self with lower_ and upper_ fitted.
+        """
         self.lower_ = np.percentile(X, self.lower_pct, axis=0)
         self.upper_ = np.percentile(X, self.upper_pct, axis=0)
         return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
+        """Clip feature values to fitted percentile bounds.
+
+        Args:
+            X: Feature matrix to transform.
+
+        Returns:
+            Matrix with values clipped to [lower_, upper_].
+        """
         return np.clip(X, self.lower_, self.upper_)
 
 
