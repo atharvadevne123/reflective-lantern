@@ -13,7 +13,15 @@ PSI_MODERATE_THRESHOLD: float = 0.25
 
 
 def _drift_level(psi: float) -> str:
-    """Map a PSI value to a human-readable drift level."""
+    """Map a PSI value to a human-readable drift level string.
+
+    Args:
+        psi: Population Stability Index value (non-negative float).
+
+    Returns:
+        'stable' when psi < PSI_STABLE_THRESHOLD, 'moderate' when
+        psi < PSI_MODERATE_THRESHOLD, 'significant' otherwise.
+    """
     if psi < PSI_STABLE_THRESHOLD:
         return "stable"
     if psi < PSI_MODERATE_THRESHOLD:
