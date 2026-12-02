@@ -19,7 +19,18 @@ RATE_WINDOW = 60.0
 
 
 class CorrelationIDMiddleware(BaseHTTPMiddleware):
+    """Middleware that injects a correlation ID into every request/response."""
+
     async def dispatch(self, request: Request, call_next) -> Response:
+        """Attach a correlation ID header and bind it to the structlog context.
+
+        Args:
+            request: Incoming HTTP request.
+            call_next: Next middleware or route handler.
+
+        Returns:
+            HTTP response with X-Correlation-ID header set.
+        """
         correlation_id = request.headers.get("X-Correlation-ID", str(uuid.uuid4()))
         request.state.correlation_id = correlation_id
         structlog.contextvars.bind_contextvars(correlation_id=correlation_id)
@@ -32,7 +43,18 @@ class CorrelationIDMiddleware(BaseHTTPMiddleware):
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
+    """Middleware that enforces per-IP rate limiting (60 req/min by default)."""
+
     async def dispatch(self, request: Request, call_next) -> Response:
+        """Allow or reject request based on per-IP sliding-window rate limit.
+
+        Args:
+            request: Incoming HTTP request.
+            call_next: Next middleware or route handler.
+
+        Returns:
+            HTTP response, or 429 JSON if the rate limit is exceeded.
+        """
         client_ip = request.client.host if request.client else "unknown"
         now = time.time()
         window_start = now - RATE_WINDOW
