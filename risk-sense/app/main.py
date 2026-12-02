@@ -44,6 +44,12 @@ _pipeline: Any = None
 
 @app.on_event("startup")
 async def startup_event() -> None:
+    """Initialise database tables and load or bootstrap the ML model on startup.
+
+    Attempts to load a pre-trained model from disk.  If none is found, trains
+    a fresh ensemble on 2 000 synthetic samples so the service is immediately
+    usable without a separate training step.
+    """
     global _model, _pipeline
     create_tables()
     try:
@@ -61,6 +67,12 @@ async def startup_event() -> None:
 
 
 class CreditApplicationRequest(BaseModel):
+    """Input schema for the /api/v1/score endpoint.
+
+    All financial ratios are range-validated so the upstream feature pipeline
+    never receives out-of-domain values.
+    """
+
     applicant_id: str = Field(default_factory=lambda: str(uuid.uuid4()), description="Unique applicant identifier")
     debt_to_income: float = Field(..., ge=0.0, le=10.0, description="Debt-to-income ratio (0-10)")
     payment_history_score: float = Field(..., ge=0.0, le=1.0, description="Payment history score (0=poor, 1=perfect)")
@@ -73,12 +85,25 @@ class CreditApplicationRequest(BaseModel):
     @field_validator("debt_to_income")
     @classmethod
     def validate_dti(cls, v: float) -> float:
+        """Reject negative debt-to-income values that bypass Pydantic's ge=0 guard.
+
+        Args:
+            v: Raw debt_to_income value from the request body.
+
+        Returns:
+            The validated value unchanged.
+
+        Raises:
+            ValueError: If *v* is negative.
+        """
         if v < 0:
             raise ValueError("debt_to_income must be non-negative")
         return v
 
 
 class CreditScoreResponse(BaseModel):
+    """Scoring response returned by /api/v1/score."""
+
     applicant_id: str
     risk_score: float = Field(..., description="Risk score (0=low risk, 1=high risk)")
     risk_category: str = Field(..., description="Risk category: low, medium, high, very_high")
@@ -87,12 +112,16 @@ class CreditScoreResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    """Response schema for /api/v1/health."""
+
     status: str
     model_loaded: bool
     version: str
 
 
 class MetricsResponse(BaseModel):
+    """Aggregate metrics returned by /api/v1/metrics."""
+
     total_predictions: int
     avg_default_probability: float
     high_risk_rate: float
