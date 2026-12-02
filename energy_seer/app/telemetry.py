@@ -8,22 +8,42 @@ _counters: dict[str, int] = defaultdict(int)
 
 
 def increment(name: str, amount: int = 1) -> None:
-    """Increment counter *name* by *amount* (default 1)."""
+    """Increment counter *name* by *amount*.
+
+    Args:
+        name: Counter identifier.
+        amount: Value to add (default 1).
+    """
     _counters[name] += amount
 
 
 def get(name: str) -> int:
-    """Return the current value of counter *name* (0 if never set)."""
+    """Return the current value of counter *name*.
+
+    Args:
+        name: Counter identifier.
+
+    Returns:
+        Current counter value, or 0 if the counter has never been set.
+    """
     return _counters[name]
 
 
 def snapshot() -> dict[str, int]:
-    """Return a point-in-time copy of all counters."""
+    """Return a point-in-time copy of all counters.
+
+    Returns:
+        A new dict mapping each counter name to its current value.
+    """
     return dict(_counters)
 
 
 def reset(name: str | None = None) -> None:
-    """Reset counter *name* to 0, or clear all counters if *name* is None."""
+    """Reset a counter to zero, or clear all counters.
+
+    Args:
+        name: Counter to reset; pass None to clear every counter.
+    """
     if name:
         _counters[name] = 0
     else:
@@ -70,7 +90,14 @@ def top_n(n: int = 5) -> list[tuple[str, int]]:
 
 
 def counter_exists(name: str) -> bool:
-    """Return True if *name* has been incremented at least once."""
+    """Return True if counter *name* has been set at least once.
+
+    Args:
+        name: Counter identifier.
+
+    Returns:
+        True when the counter key exists in the internal store.
+    """
     return name in _counters
 
 
