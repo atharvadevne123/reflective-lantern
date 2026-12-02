@@ -74,6 +74,15 @@ class NetworkFeatureEngineer(BaseEstimator, TransformerMixin):
     """Transforms raw network flow dicts into a numeric feature matrix."""
 
     def fit(self, X: Any, y: Any = None) -> "NetworkFeatureEngineer":
+        """No-op fit for sklearn pipeline compatibility.
+
+        Args:
+            X: Input data (ignored).
+            y: Target labels (ignored).
+
+        Returns:
+            self
+        """
         return self
 
     def transform(self, X: Any) -> np.ndarray:
@@ -93,6 +102,14 @@ class NetworkFeatureEngineer(BaseEstimator, TransformerMixin):
         return np.array(rows, dtype=np.float32)
 
     def _engineer_one(self, flow: dict[str, Any]) -> list[float]:
+        """Engineer a feature vector from a single network flow dictionary.
+
+        Args:
+            flow: Raw network flow attributes as a flat dict.
+
+        Returns:
+            Ordered list of float feature values matching FEATURE_NAMES.
+        """
         duration = float(flow.get("duration", 0.0))
         src_bytes = float(flow.get("src_bytes", 0.0))
         dst_bytes = float(flow.get("dst_bytes", 0.0))
