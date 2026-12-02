@@ -74,7 +74,17 @@ def sla_summary(
     customer_tier: str,
     ticket_age_minutes: float,
 ) -> dict[str, Any]:
-    """Return a structured SLA summary dict."""
+    """Return a structured SLA summary dict for a ticket.
+
+    Args:
+        priority: Ticket priority (P1-P4).
+        customer_tier: Customer tier affecting the SLA window.
+        ticket_age_minutes: Minutes elapsed since the ticket was opened.
+
+    Returns:
+        Dict with priority, customer_tier, sla_window_hours, minutes_remaining,
+        and a breached flag.
+    """
     remaining = time_to_breach(priority, customer_tier, ticket_age_minutes)
     return {
         "priority": priority,
