@@ -40,6 +40,19 @@ def find_optimal_threshold(
 
 
 def _metric_score(y_true: np.ndarray, y_pred: np.ndarray, metric: str) -> float:
+    """Compute a binary classification metric from confusion matrix components.
+
+    Args:
+        y_true: Ground-truth binary labels (0 or 1).
+        y_pred: Predicted binary labels (0 or 1).
+        metric: One of 'f1', 'precision', 'recall', or 'accuracy'.
+
+    Returns:
+        Metric value in [0, 1].
+
+    Raises:
+        ValueError: If *metric* is not one of the supported strings.
+    """
     tp = int(((y_pred == 1) & (y_true == 1)).sum())
     fp = int(((y_pred == 1) & (y_true == 0)).sum())
     fn = int(((y_pred == 0) & (y_true == 1)).sum())
