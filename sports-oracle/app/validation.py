@@ -6,28 +6,72 @@ from typing import Any
 
 
 def validate_probability(value: float, name: str) -> float:
-    """Validate a probability value is in [0, 1]."""
+    """Validate a probability value is in [0, 1].
+
+    Args:
+        value: Numeric value to check.
+        name: Field name used in the error message.
+
+    Returns:
+        The value cast to float.
+
+    Raises:
+        ValueError: If value is outside [0, 1].
+    """
     if not 0.0 <= value <= 1.0:
         raise ValueError(f"{name} must be between 0 and 1, got {value}")
     return float(value)
 
 
 def validate_positive(value: float, name: str) -> float:
-    """Validate a value is strictly positive."""
+    """Validate a value is strictly positive.
+
+    Args:
+        value: Numeric value to check.
+        name: Field name used in the error message.
+
+    Returns:
+        The value cast to float.
+
+    Raises:
+        ValueError: If value is not greater than zero.
+    """
     if value <= 0:
         raise ValueError(f"{name} must be positive, got {value}")
     return float(value)
 
 
 def validate_non_negative_int(value: int, name: str) -> int:
-    """Validate an integer is non-negative."""
+    """Validate an integer is non-negative.
+
+    Args:
+        value: Integer to check.
+        name: Field name used in the error message.
+
+    Returns:
+        The value cast to int.
+
+    Raises:
+        ValueError: If value is negative.
+    """
     if value < 0:
         raise ValueError(f"{name} must be non-negative, got {value}")
     return int(value)
 
 
 def validate_match_features(features: dict[str, Any]) -> dict[str, Any]:
-    """Validate a complete set of match feature values."""
+    """Validate and coerce a complete set of match feature values.
+
+    Args:
+        features: Raw feature dict from an incoming prediction request.
+
+    Returns:
+        A new dict with validated and type-coerced values merged over the
+        originals.
+
+    Raises:
+        ValueError: If any field fails its individual validation rule.
+    """
     validated: dict[str, Any] = {}
 
     for field in ("home_form", "away_form"):
