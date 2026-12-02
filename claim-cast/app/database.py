@@ -19,7 +19,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    pass
+    """Declarative base class for all SQLAlchemy ORM models."""
 
 
 class ClaimPrediction(Base):
@@ -51,6 +51,11 @@ class DriftLog(Base):
 
 
 def get_db():
+    """FastAPI dependency that yields a database session and closes it on exit.
+
+    Yields:
+        SQLAlchemy Session for use within a request lifecycle.
+    """
     db = SessionLocal()
     try:
         yield db
@@ -59,6 +64,7 @@ def get_db():
 
 
 def init_db() -> None:
+    """Create all database tables if they do not already exist."""
     Base.metadata.create_all(bind=engine)
 
 
