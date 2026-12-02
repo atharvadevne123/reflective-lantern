@@ -16,10 +16,12 @@ def lru_cached(maxsize: int = 128) -> Callable[[F], F]:
     """Decorator: wrap a pure function with functools.lru_cache and log cache stats."""
 
     def decorator(fn: F) -> F:
+        """Wrap fn with lru_cache and return the instrumented callable."""
         cached = functools.lru_cache(maxsize=maxsize)(fn)
 
         @functools.wraps(fn)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
+            """Call the cached function and log cache hit/miss stats."""
             result = cached(*args, **kwargs)
             info = cached.cache_info()
             logger.debug(
