@@ -9,7 +9,16 @@ logger = logging.getLogger(__name__)
 
 
 def upload_model(local_path: Path, bucket: str, key: str) -> bool:
-    """Upload model artifact to S3 (stub: logs intent, no actual upload)."""
+    """Upload a model artifact to S3 when boto3 is available.
+
+    Args:
+        local_path: Filesystem path of the artifact to upload.
+        bucket: Destination S3 bucket name.
+        key: S3 object key (path within the bucket).
+
+    Returns:
+        True on success, False when boto3 is absent or the upload fails.
+    """
     try:
         import boto3  # type: ignore[import-untyped]
 
@@ -26,7 +35,16 @@ def upload_model(local_path: Path, bucket: str, key: str) -> bool:
 
 
 def download_model(bucket: str, key: str, local_path: Path) -> bool:
-    """Download model artifact from S3 (stub)."""
+    """Download a model artifact from S3 when boto3 is available.
+
+    Args:
+        bucket: Source S3 bucket name.
+        key: S3 object key (path within the bucket).
+        local_path: Destination filesystem path.
+
+    Returns:
+        True on success, False when boto3 is absent or the download fails.
+    """
     try:
         import boto3  # type: ignore[import-untyped]
 
