@@ -36,7 +36,15 @@ class VehicleEmission:
 def co2_kg(
     emission: VehicleEmission, grid_intensity: float = ELECTRICITY_EMISSION_KG_PER_KWH
 ) -> float:
-    """Return CO2 emissions in kg for a vehicle emission record."""
+    """Return total CO2 emissions in kg for a single vehicle emission record.
+
+    Args:
+        emission: Vehicle consumption data including fuel type and quantities.
+        grid_intensity: Electricity grid carbon intensity in kg CO2/kWh.
+
+    Returns:
+        Combined CO2 from combustion fuel and electricity consumption.
+    """
     factor = EMISSION_FACTORS_KG_PER_LITRE.get(emission.fuel_type, 0.0)
     combustion_co2 = emission.fuel_consumed_litres * factor
     electric_co2 = emission.electricity_consumed_kwh * grid_intensity
@@ -44,19 +52,42 @@ def co2_kg(
 
 
 def fleet_co2_kg(emissions: list[VehicleEmission]) -> float:
-    """Return total fleet CO2 in kg."""
+    """Return total fleet CO2 emissions in kilograms.
+
+    Args:
+        emissions: Per-vehicle emission records.
+
+    Returns:
+        Sum of CO2 (kg) across all vehicles.
+    """
     return sum(co2_kg(e) for e in emissions)
 
 
 def emissions_per_km(total_co2_kg: float, total_km: float) -> float:
-    """Return grams of CO2 per km (standard reporting unit)."""
+    """Return CO2 intensity in grams per kilometre.
+
+    Args:
+        total_co2_kg: Total CO2 mass in kilograms.
+        total_km: Total distance travelled in kilometres.
+
+    Returns:
+        gCO2/km, or 0.0 when total_km is not positive.
+    """
     if total_km <= 0:
         return 0.0
     return (total_co2_kg / total_km) * 1000.0
 
 
 def carbon_intensity_tier(gco2_per_km: float) -> str:
-    """Classify gCO2/km into tier."""
+    """Classify a gCO2/km value into a letter tier (A–E).
+
+    Args:
+        gco2_per_km: Carbon intensity in grams of CO2 per kilometre.
+
+    Returns:
+        'A' for < 50, 'B' for 50–99, 'C' for 100–149,
+        'D' for 150–199, 'E' for >= 200.
+    """
     if gco2_per_km < 50:
         return "A"
     if gco2_per_km < 100:
