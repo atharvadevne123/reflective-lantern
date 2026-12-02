@@ -21,6 +21,7 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
     """Attach a unique correlation ID to every request and log it."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        """Inject X-Correlation-ID header and log method, path, status, and duration."""
         correlation_id = request.headers.get("X-Correlation-ID", str(uuid.uuid4()))
         request.state.correlation_id = correlation_id
 
@@ -44,6 +45,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     """Reject requests that exceed RATE_LIMIT_REQUESTS per RATE_LIMIT_WINDOW seconds per IP."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        """Allow or reject request based on per-IP sliding-window rate limit."""
         client_ip = request.client.host if request.client else "unknown"
         now = time.time()
         window_start = now - RATE_LIMIT_WINDOW
