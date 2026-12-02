@@ -13,7 +13,15 @@ FAISS_INDEX_PATH = Path("faiss_index.bin")
 
 
 def build_index(embeddings: np.ndarray, persist: bool = False) -> object:
-    """Build a FAISS IndexFlatL2 from a 2D array of embeddings."""
+    """Build a FAISS IndexFlatL2 from a 2D array of embeddings.
+
+    Args:
+        embeddings: (n, d) float array of match feature vectors.
+        persist: When True, write the index to FAISS_INDEX_PATH.
+
+    Returns:
+        A faiss.IndexFlatL2 instance, or None when FAISS is not installed.
+    """
     try:
         import faiss  # type: ignore[import-untyped]
 
@@ -34,7 +42,19 @@ def search_similar(
     k: int = 5,
     embeddings: np.ndarray | None = None,
 ) -> list[int]:
-    """Return indices of k most similar rows."""
+    """Return the row indices of the k most similar embeddings to *query*.
+
+    Args:
+        index: FAISS index built by build_index (None triggers brute-force).
+        query: (d,) query vector to search against.
+        k: Number of nearest neighbours to return.
+        embeddings: Full embedding matrix used for brute-force fallback.
+
+    Returns:
+        List of integer row indices ordered by ascending L2 distance.
+        Returns an empty list when no index and no fallback embeddings are
+        available.
+    """
     try:
         if index is None:
             raise ImportError
