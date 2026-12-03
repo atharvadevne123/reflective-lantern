@@ -80,7 +80,7 @@ class DriftNotification:
 
     def for_channel(self, channel: str) -> str:
         """Return the body for the given channel."""
-        mapping = {
+        mapping: dict[str, str] = {
             NotificationChannel.PLAIN: self.plain,
             NotificationChannel.HTML: self.html,
             NotificationChannel.MARKDOWN: self.markdown,
@@ -101,7 +101,7 @@ class SummaryNotification:
 
     def for_channel(self, channel: str) -> str:
         """Return the body for the given channel."""
-        mapping = {
+        mapping: dict[str, str] = {
             NotificationChannel.PLAIN: self.plain,
             NotificationChannel.HTML: self.html,
             NotificationChannel.MARKDOWN: self.markdown,
