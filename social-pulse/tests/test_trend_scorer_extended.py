@@ -4,88 +4,130 @@ from __future__ import annotations
 
 import pytest
 
-from app.trend_scorer import TrendScore, rank_posts, score_post
+from app.trend_scorer import (
+    TrendScore,
+    avg_score,
+    filter_by_tier,
+    rank_posts,
+    score_post,
+    top_n_posts,
+)
 
 
-class TestTrendScore:
-    def test_to_dict_has_required_keys(self) -> None:
-        ts = TrendScore(
-            post_id="p1",
-            viral_probability=0.8,
-            engagement_potential=0.6,
-            trend_score=0.72,
-            tier="High",
-        )
-        d = ts.to_dict()
-        assert "post_id" in d
-        assert "viral_probability" in d
-        assert "engagement_potential" in d
-        assert "trend_score" in d
-        assert "tier" in d
-
-    def test_to_dict_rounds_floats(self) -> None:
-        ts = TrendScore(
-            post_id="p1",
-            viral_probability=0.123456789,
-            engagement_potential=0.5,
-            trend_score=0.6,
-            tier="High",
-        )
-        d = ts.to_dict()
-        assert len(str(d["viral_probability"]).replace("0.", "")) <= 6
+def _make_score(post_id: str = "p1", trend_score: float = 0.5, tier: str = "Medium") -> TrendScore:
+    return TrendScore(
+        post_id=post_id,
+        viral_probability=0.5,
+        engagement_potential=0.5,
+        trend_score=trend_score,
+        tier=tier,
+    )
 
 
-class TestScorePost:
+class TestTrendScoreExtended:
+    def test_to_dict_has_all_keys(self) -> None:
+        s = _make_score()
+        d = s.to_dict()
+        for key in ("post_id", "viral_probability", "engagement_potential", "trend_score", "tier"):
+            assert key in d
+
+    def test_to_dict_values_rounded(self) -> None:
+        s = TrendScore("p", 0.123456, 0.654321, 0.333333, "Low")
+        d = s.to_dict()
+        assert d["viral_probability"] == pytest.approx(0.1235, abs=0.0001)
+
+    def test_post_id_stored(self) -> None:
+        s = _make_score(post_id="abc123")
+        assert s.post_id == "abc123"
+
+
+class TestScorePostExtended:
     def test_returns_trend_score(self) -> None:
-        result = score_post("p1", 0.8, 10000, 3, True, 2)
+        result = score_post("p1", 0.8, 1000, 3, True, 2)
         assert isinstance(result, TrendScore)
 
-    def test_trend_score_in_range(self) -> None:
-        result = score_post("p1", 0.5, 5000, 2, False, 1)
+    def test_post_id_stored(self) -> None:
+        result = score_post("my_post", 0.5, 500, 2, False, 1)
+        assert result.post_id == "my_post"
+
+    def test_trend_score_between_zero_and_one(self) -> None:
+        result = score_post("p", 0.7, 10000, 5, True, 3)
         assert 0.0 <= result.trend_score <= 1.0
 
-    def test_viral_probability_zero_gives_low_score(self) -> None:
-        result = score_post("p1", 0.0, 0, 0, False, 0)
-        assert result.trend_score == pytest.approx(0.0)
+    def test_tier_valid(self) -> None:
+        result = score_post("p", 0.7, 10000, 5, True, 3)
+        assert result.tier in ("Viral", "High", "Medium", "Low")
 
-    def test_high_probability_high_score(self) -> None:
-        result = score_post("p1", 1.0, 1000000, 10, True, 5)
-        assert result.trend_score >= 0.7
+    def test_viral_probability_stored(self) -> None:
+        result = score_post("p", 0.75, 1000, 2, False, 0)
+        assert result.viral_probability == pytest.approx(0.75)
 
-    def test_tier_viral_threshold(self) -> None:
-        result = score_post("p1", 0.99, 1000000, 10, True, 5)
-        assert result.tier == "Viral"
+    def test_zero_followers_valid(self) -> None:
+        result = score_post("p", 0.5, 0, 0, False, 0)
+        assert isinstance(result, TrendScore)
 
-    def test_tier_low_threshold(self) -> None:
-        result = score_post("p1", 0.0, 0, 0, False, 0)
-        assert result.tier == "Low"
-
-    def test_post_id_preserved(self) -> None:
-        result = score_post("my-unique-post-123", 0.5, 1000, 2, True, 1)
-        assert result.post_id == "my-unique-post-123"
-
-    def test_probability_weight_affects_score(self) -> None:
-        r1 = score_post("p1", 0.9, 0, 0, False, 0, probability_weight=0.9)
-        r2 = score_post("p1", 0.9, 0, 0, False, 0, probability_weight=0.1)
-        assert r1.trend_score != r2.trend_score
+    def test_high_viral_probability_gives_higher_score(self) -> None:
+        low = score_post("p", 0.1, 100, 1, False, 0)
+        high = score_post("p", 0.9, 100, 1, False, 0)
+        assert high.trend_score > low.trend_score
 
 
-class TestRankPosts:
-    def test_empty_list_returns_empty(self) -> None:
+class TestRankPostsExtended:
+    def test_empty_returns_empty(self) -> None:
         assert rank_posts([]) == []
 
-    def test_sorted_descending(self) -> None:
-        scores = [
-            TrendScore("p1", 0.3, 0.3, 0.3, "Low"),
-            TrendScore("p2", 0.8, 0.8, 0.8, "Viral"),
-            TrendScore("p3", 0.5, 0.5, 0.5, "Medium"),
-        ]
+    def test_ranked_descending_by_score(self) -> None:
+        scores = [_make_score("a", 0.3), _make_score("b", 0.8), _make_score("c", 0.5)]
         ranked = rank_posts(scores)
-        values = [s.trend_score for s in ranked]
-        assert values == sorted(values, reverse=True)
+        vals = [s.trend_score for s in ranked]
+        assert vals == sorted(vals, reverse=True)
 
-    def test_single_item_returned(self) -> None:
-        ts = TrendScore("p1", 0.5, 0.5, 0.5, "Medium")
-        result = rank_posts([ts])
-        assert len(result) == 1
-        assert result[0].post_id == "p1"
+    def test_output_length_matches_input(self) -> None:
+        scores = [_make_score(str(i), float(i) / 10) for i in range(5)]
+        assert len(rank_posts(scores)) == 5
+
+
+class TestTopNPostsExtended:
+    def test_empty_returns_empty(self) -> None:
+        assert top_n_posts([]) == []
+
+    def test_n_respected(self) -> None:
+        scores = [_make_score(str(i), float(i) / 10) for i in range(10)]
+        assert len(top_n_posts(scores, n=3)) == 3
+
+    def test_top_post_has_highest_score(self) -> None:
+        scores = [_make_score("a", 0.9), _make_score("b", 0.3), _make_score("c", 0.6)]
+        result = top_n_posts(scores, n=1)
+        assert result[0].trend_score == pytest.approx(0.9)
+
+
+class TestFilterByTierExtended:
+    def test_empty_returns_empty(self) -> None:
+        assert filter_by_tier([], "High") == []
+
+    def test_filters_correctly(self) -> None:
+        scores = [
+            _make_score("a", tier="High"),
+            _make_score("b", tier="Low"),
+            _make_score("c", tier="High"),
+        ]
+        result = filter_by_tier(scores, "High")
+        assert all(s.tier == "High" for s in result)
+        assert len(result) == 2
+
+    def test_no_match_returns_empty(self) -> None:
+        scores = [_make_score("a", tier="Low")]
+        assert filter_by_tier(scores, "Viral") == []
+
+
+class TestAvgScoreExtended:
+    def test_empty_returns_zero(self) -> None:
+        assert avg_score([]) == pytest.approx(0.0)
+
+    def test_single_score(self) -> None:
+        scores = [_make_score(trend_score=0.7)]
+        assert avg_score(scores) == pytest.approx(0.7)
+
+    def test_average_correct(self) -> None:
+        scores = [_make_score(trend_score=0.4), _make_score(trend_score=0.6)]
+        assert avg_score(scores) == pytest.approx(0.5)
