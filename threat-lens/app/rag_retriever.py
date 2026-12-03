@@ -143,3 +143,15 @@ class ThreatIntelRetriever:
             }
             for i in top_idx
         ]
+
+    def retrieve(self, query: str, top_k: int = 3) -> list[dict[str, Any]]:
+        """Alias for :meth:`search` for API compatibility.
+
+        Args:
+            query: Free-text query (attack class, CVE ID, technique name).
+            top_k: Number of results to return.
+
+        Returns:
+            List of dicts with id, text, and similarity score.
+        """
+        return self.search(query, top_k=top_k)
