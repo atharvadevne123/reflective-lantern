@@ -38,6 +38,14 @@ _FEATURE_COLS = USER_COLS + ITEM_COLS + INTERACTION_COLS
 @pytest.fixture(scope="session")
 def client() -> None:
     with TestClient(app) as c:
+        # Ensure model is loaded even if lifespan didn't fire (older Starlette)
+        from app.main import _state
+        from app.model import load_faiss_index, load_model
+
+        if _state.get("model") is None:
+            _state["model"] = load_model()
+        if _state.get("index") is None:
+            _state["index"], _state["item_ids"] = load_faiss_index()
         yield c
 
 
