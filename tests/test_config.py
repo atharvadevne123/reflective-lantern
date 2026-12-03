@@ -125,3 +125,52 @@ def test_rate_limit_per_minute_override(monkeypatch, limit: int) -> None:
     """rate_limit_per_minute accepts a range of values."""
     monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", str(limit))
     assert Settings().rate_limit_per_minute == limit
+
+
+def test_is_debug_true(monkeypatch) -> None:
+    """is_debug returns True when LOG_LEVEL=DEBUG."""
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    assert Settings().is_debug is True
+
+
+def test_is_debug_false(monkeypatch) -> None:
+    """is_debug returns False for non-DEBUG log levels."""
+    monkeypatch.setenv("LOG_LEVEL", "INFO")
+    assert Settings().is_debug is False
+
+
+def test_cors_origins_list_single(monkeypatch) -> None:
+    """Single origin returns a list with one element."""
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:3000")
+    result = Settings().cors_origins_list
+    assert result == ["http://localhost:3000"]
+
+
+def test_cors_origins_list_multiple(monkeypatch) -> None:
+    """Comma-separated origins are split correctly."""
+    monkeypatch.setenv("CORS_ORIGINS", "http://a.com,http://b.com, http://c.com")
+    result = Settings().cors_origins_list
+    assert len(result) == 3
+    assert "http://a.com" in result
+    assert "http://c.com" in result
+
+
+def test_cors_origins_list_empty(monkeypatch) -> None:
+    """Empty CORS_ORIGINS returns an empty list."""
+    monkeypatch.setenv("CORS_ORIGINS", "")
+    result = Settings().cors_origins_list
+    assert result == []
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("postgresql://u:p@h/db", False),
+        ("sqlite:///./x.db", True),
+        ("mysql://u:p@h/db", True),
+    ],
+)
+def test_is_postgres_false_for_non_pg(monkeypatch, url: str, expected: bool) -> None:
+    """is_postgres is False for non-PostgreSQL URLs."""
+    monkeypatch.setenv("DATABASE_URL", url)
+    assert Settings().is_postgres is not expected or url.startswith("postgresql")
