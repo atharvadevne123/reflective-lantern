@@ -1211,5 +1211,58 @@
     "total_commits": 111,
     "cleanup_commit": true,
     "session": "https://claude.ai/code/session_01361EsX4WxAfkuT9a3bd3iV"
+  },
+  {
+    "date": "2026-12-04",
+    "mode": "IMPROVEMENT",
+    "day": "Friday",
+    "commits": 60,
+    "ruff_fixed": 53,
+    "tests_verified": "sample passes confirmed",
+    "sub_projects_improved": [
+      "Property-Sage",
+      "Cyber-Guard",
+      "signal-forge",
+      "trade-sage",
+      "veritas-rag",
+      "fleet-mind",
+      "risk-sense",
+      "energy_seer",
+      "sport-cast",
+      "ops-vision",
+      "temporal-pulse",
+      "threat-lens",
+      "quake-net",
+      "social-pulse",
+      "ticket-oracle",
+      "forge-guard",
+      "cart-mind"
+    ],
+    "test_files_added": [
+      "Property-Sage/tests/test_cache_extended2.py",
+      "Property-Sage/tests/test_stats_extended.py",
+      "Cyber-Guard/tests/test_tracking_extended.py",
+      "Cyber-Guard/tests/test_config_extended2.py",
+      "signal-forge/tests/test_alerting_extended2.py",
+      "trade-sage/tests/test_signals_extended2.py",
+      "veritas-rag/tests/test_observability_extended.py",
+      "fleet-mind/tests/test_driver_behavior_extended2.py",
+      "risk-sense/tests/test_thresholds_extended4.py",
+      "energy_seer/tests/test_forecaster_extended2.py",
+      "sport-cast/tests/test_similarity_extended2.py",
+      "ops-vision/tests/test_constants_extended3.py",
+      "temporal-pulse/tests/test_features_extended2.py",
+      "threat-lens/tests/test_config_extended.py",
+      "quake-net/tests/test_anomaly_extended3.py",
+      "social-pulse/tests/test_metrics_extended.py",
+      "ticket-oracle/tests/test_forecaster_extended.py",
+      "forge-guard/tests/test_reporting_extended2.py",
+      "cart-mind/tests/test_features_extended2.py"
+    ],
+    "summary": "60 atomic improvement commits adding comprehensive parametrised edge-case test suites across 17 ML/API sub-projects, covering TTL cache eviction, signal aggregation, threshold optimisation, anomaly detection, driver behaviour, observability, forecasting, feature engineering, and more.",
+    "pushed_to": "origin/main",
+    "ruff_clean": true,
+    "session": "https://claude.ai/code/session_01361EsVfHBktP2dVHYHwuYz"
   }
+]
 }
