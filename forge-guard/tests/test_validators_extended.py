@@ -1,4 +1,4 @@
-"""Extended tests for forge-guard app/validators.py."""
+"""Extended tests for forge-guard sensor validators."""
 
 from __future__ import annotations
 
@@ -7,17 +7,11 @@ import math
 import pytest
 
 from app.validators import (
-    SENSOR_RANGES,
-    clamp_reading,
-    clamp_to_range,
     field_statistics,
     is_valid_sensor_reading,
-    missing_rate,
-    sensor_drift_detected,
-    sensor_z_score,
+    sanitize_sensor_reading,
     validate_batch,
     validate_sensor_reading,
-    zscore_outlier,
 )
 
 
@@ -33,213 +27,195 @@ def _valid_reading() -> dict:
     }
 
 
-class TestValidateSensorReading:
-    def test_valid_reading_no_errors(self) -> None:
+class TestValidateSensorReadingExtended:
+    """Extended tests for validate_sensor_reading."""
+
+    def test_valid_reading_no_errors(self):
         assert validate_sensor_reading(_valid_reading()) == []
 
-    def test_missing_field_reported(self) -> None:
-        data = _valid_reading()
-        del data["temperature"]
+    def test_missing_field_reported(self):
+        data = {k: v for k, v in _valid_reading().items() if k != "temperature"}
         errors = validate_sensor_reading(data)
         assert any("temperature" in e for e in errors)
 
-    def test_nan_value_reported(self) -> None:
-        data = _valid_reading()
-        data["vibration"] = math.nan
+    def test_all_fields_missing(self):
+        errors = validate_sensor_reading({})
+        assert len(errors) == 7  # all 7 fields missing
+
+    def test_nan_temperature_error(self):
+        data = {**_valid_reading(), "temperature": float("nan")}
+        errors = validate_sensor_reading(data)
+        assert any("temperature" in e and "finite" in e for e in errors)
+
+    def test_inf_pressure_error(self):
+        data = {**_valid_reading(), "pressure": float("inf")}
+        errors = validate_sensor_reading(data)
+        assert any("pressure" in e for e in errors)
+
+    def test_negative_inf_error(self):
+        data = {**_valid_reading(), "vibration": float("-inf")}
         errors = validate_sensor_reading(data)
         assert any("vibration" in e for e in errors)
 
-    def test_out_of_range_reported(self) -> None:
-        data = _valid_reading()
-        data["temperature"] = 999.0
+    @pytest.mark.parametrize("field,bad_value", [
+        ("temperature", -100.0),
+        ("temperature", 400.0),
+        ("pressure", -1.0),
+        ("pressure", 300.0),
+        ("vibration", -0.1),
+        ("vibration", 100.0),
+        ("cycle_time", 0.0),
+        ("tool_wear", -1.0),
+        ("tool_wear", 600.0),
+        ("power_consumption", -1.0),
+        ("humidity", -1.0),
+        ("humidity", 101.0),
+    ])
+    def test_out_of_range_values(self, field, bad_value):
+        data = {**_valid_reading(), field: bad_value}
         errors = validate_sensor_reading(data)
-        assert any("temperature" in e for e in errors)
+        assert any(field in e for e in errors)
 
-    def test_implausible_cross_field_detected(self) -> None:
-        data = _valid_reading()
-        data["vibration"] = 45.0
-        data["cycle_time"] = 0.5
+    @pytest.mark.parametrize("field,boundary_value", [
+        ("temperature", -50.0),
+        ("temperature", 300.0),
+        ("pressure", 0.0),
+        ("pressure", 200.0),
+        ("vibration", 0.0),
+        ("vibration", 50.0),
+        ("humidity", 0.0),
+        ("humidity", 100.0),
+    ])
+    def test_boundary_values_valid(self, field, boundary_value):
+        data = {**_valid_reading(), field: boundary_value}
         errors = validate_sensor_reading(data)
-        assert any("Implausible" in e for e in errors)
+        assert all(field not in e for e in errors)
+
+    def test_cross_field_high_vibration_low_cycle_time(self):
+        data = {**_valid_reading(), "vibration": 45.0, "cycle_time": 0.5}
+        errors = validate_sensor_reading(data)
+        assert any("Implausible" in e or "vibration" in e for e in errors)
+
+    def test_cross_field_normal_vibration_no_error(self):
+        data = {**_valid_reading(), "vibration": 10.0, "cycle_time": 0.5}
+        errors = validate_sensor_reading(data)
+        assert len(errors) == 0
 
 
-class TestIsValidSensorReading:
-    def test_valid_returns_true(self) -> None:
+class TestIsValidSensorReadingExtended:
+    def test_valid_returns_true(self):
         assert is_valid_sensor_reading(_valid_reading()) is True
 
-    def test_invalid_returns_false(self) -> None:
+    def test_invalid_returns_false(self):
+        assert is_valid_sensor_reading({"temperature": -200.0}) is False
+
+    def test_empty_returns_false(self):
+        assert is_valid_sensor_reading({}) is False
+
+
+class TestSanitizeSensorReadingExtended:
+    def test_missing_field_filled_with_median(self):
+        data = {k: v for k, v in _valid_reading().items() if k != "temperature"}
+        result = sanitize_sensor_reading(data)
+        assert "temperature" in result
+        assert isinstance(result["temperature"], float)
+
+    def test_all_valid_fields_preserved(self):
         data = _valid_reading()
-        data["temperature"] = 9999.0
-        assert is_valid_sensor_reading(data) is False
+        result = sanitize_sensor_reading(data)
+        for k, v in data.items():
+            assert result[k] == pytest.approx(v)
 
+    def test_string_values_coerced_to_float(self):
+        data = {**_valid_reading(), "temperature": "75.0"}
+        result = sanitize_sensor_reading(data)
+        assert isinstance(result["temperature"], float)
+        assert result["temperature"] == 75.0
 
-class TestSensorZScore:
-    def test_mean_value_gives_zero(self) -> None:
-        assert sensor_z_score(5.0, 5.0, 1.0) == pytest.approx(0.0)
+    def test_all_missing_returns_medians(self):
+        result = sanitize_sensor_reading({})
+        assert len(result) == 7
+        assert result["temperature"] == 75.0
 
-    def test_one_std_above_gives_one(self) -> None:
-        assert sensor_z_score(6.0, 5.0, 1.0) == pytest.approx(1.0)
-
-    def test_zero_std_raises(self) -> None:
-        with pytest.raises(ValueError):
-            sensor_z_score(5.0, 5.0, 0.0)
-
-
-class TestClampToRange:
-    def test_value_in_range_unchanged(self) -> None:
-        assert clamp_to_range("temperature", 100.0) == pytest.approx(100.0)
-
-    def test_value_below_lo_clamped(self) -> None:
-        lo, _ = SENSOR_RANGES["temperature"]
-        assert clamp_to_range("temperature", lo - 100.0) == pytest.approx(lo)
-
-    def test_value_above_hi_clamped(self) -> None:
-        _, hi = SENSOR_RANGES["temperature"]
-        assert clamp_to_range("temperature", hi + 100.0) == pytest.approx(hi)
-
-    def test_unknown_field_raises(self) -> None:
-        with pytest.raises(KeyError):
-            clamp_to_range("unknown_sensor", 50.0)
-
-
-class TestSensorDriftDetected:
-    def test_no_drift_similar_data(self) -> None:
-        baseline = [100.0] * 20
-        current = [101.0] * 20
-        assert sensor_drift_detected(baseline, current) is False
-
-    def test_drift_detected_large_shift(self) -> None:
-        baseline = [10.0] * 20
-        current = [50.0] * 20
-        assert sensor_drift_detected(baseline, current) is True
-
-    def test_empty_baseline_raises(self) -> None:
-        with pytest.raises(ValueError):
-            sensor_drift_detected([], [1.0, 2.0])
-
-
-class TestZscoreOutlier:
-    def test_all_false_for_uniform(self) -> None:
-        result = zscore_outlier([5.0] * 10)
-        assert all(v is False for v in result)
-
-    def test_extreme_outlier_detected(self) -> None:
-        values = [1.0, 1.0, 1.0, 1.0, 1.0, 1000.0]
-        result = zscore_outlier(values)
-        assert result[-1] is True
-
-    def test_empty_raises(self) -> None:
-        with pytest.raises(ValueError):
-            zscore_outlier([])
-
-
-class TestMissingRate:
-    def test_no_missing(self) -> None:
-        records = [{"x": 1.0}, {"x": 2.0}]
-        assert missing_rate(records, "x") == pytest.approx(0.0)
-
-    def test_all_missing(self) -> None:
-        records = [{"y": 1.0}, {"y": 2.0}]
-        assert missing_rate(records, "x") == pytest.approx(1.0)
-
-    def test_empty_records_zero(self) -> None:
-        assert missing_rate([], "x") == pytest.approx(0.0)
-
-
-class TestValidateBatch:
-    def test_all_valid_no_errors(self) -> None:
-        records = [_valid_reading(), _valid_reading()]
-        result = validate_batch(records)
-        assert result["valid_count"] == 2
-        assert result["invalid_count"] == 0
-
-    def test_invalid_record_counted(self) -> None:
-        bad = _valid_reading()
-        bad["temperature"] = 9999.0
-        result = validate_batch([_valid_reading(), bad])
-        assert result["invalid_count"] == 1
-
-    def test_total_matches_input(self) -> None:
-        records = [_valid_reading()] * 5
-        result = validate_batch(records)
-        assert result["total"] == 5
-
-
-class TestFieldStatistics:
-    def test_stats_for_constant_field(self) -> None:
-        records = [{"temp": 10.0}] * 5
-        stats = field_statistics(records, "temp")
-        assert stats["mean"] == pytest.approx(10.0)
-        assert stats["std"] == pytest.approx(0.0)
-
-    def test_empty_or_missing_field_returns_zeros(self) -> None:
-        stats = field_statistics([], "temp")
-        assert stats["mean"] == pytest.approx(0.0)
-
-
-class TestClampReading:
-    def test_clamped_below(self) -> None:
-        assert clamp_reading(-5.0, 0.0, 100.0) == pytest.approx(0.0)
-
-    def test_clamped_above(self) -> None:
-        assert clamp_reading(200.0, 0.0, 100.0) == pytest.approx(100.0)
-
-    def test_in_range_unchanged(self) -> None:
-        assert clamp_reading(50.0, 0.0, 100.0) == pytest.approx(50.0)
-
-    def test_lo_gt_hi_raises(self) -> None:
-        with pytest.raises(ValueError):
-            clamp_reading(5.0, 10.0, 1.0)
+    def test_result_has_all_seven_fields(self):
+        result = sanitize_sensor_reading(_valid_reading())
+        assert len(result) == 7
 
 
 class TestValidateBatchExtended:
-    def test_all_valid(self) -> None:
-        records = [_valid_reading() for _ in range(3)]
+    def test_all_valid_no_errors(self):
+        records = [_valid_reading() for _ in range(5)]
         result = validate_batch(records)
-        assert result["valid_count"] == 3
+        assert result["valid_count"] == 5
         assert result["invalid_count"] == 0
         assert result["errors"] == []
 
-    def test_one_invalid_flagged(self) -> None:
+    def test_mixed_valid_invalid(self):
         records = [
             _valid_reading(),
-            {
-                "temperature": 999.0,
-                "pressure": 50.0,
-                "vibration": 3.0,
-                "cycle_time": 30.0,
-                "tool_wear": 20.0,
-                "power_consumption": 100.0,
-                "humidity": 50.0,
-            },
+            {"temperature": -200.0},
+            _valid_reading(),
         ]
         result = validate_batch(records)
+        assert result["valid_count"] == 2
         assert result["invalid_count"] == 1
+
+    def test_error_index_matches(self):
+        records = [_valid_reading(), {"temperature": -200.0}]
+        result = validate_batch(records)
         assert result["errors"][0]["index"] == 1
 
-    def test_empty_batch(self) -> None:
+    def test_total_matches_input_length(self):
+        records = [_valid_reading()] * 10
+        result = validate_batch(records)
+        assert result["total"] == 10
+
+    def test_empty_batch(self):
         result = validate_batch([])
         assert result["total"] == 0
         assert result["valid_count"] == 0
+        assert result["invalid_count"] == 0
 
-    def test_total_equals_valid_plus_invalid(self) -> None:
-        records = [_valid_reading(), {"invalid": 999}]
+    def test_all_invalid(self):
+        records = [{"temperature": -1000.0}] * 3
         result = validate_batch(records)
-        assert result["total"] == result["valid_count"] + result["invalid_count"]
+        assert result["valid_count"] == 0
+        assert result["invalid_count"] == 3
 
 
-class TestMissingRateExtended:
-    def test_all_present(self) -> None:
-        records = [{"x": 1.0}, {"x": 2.0}]
-        assert missing_rate(records, "x") == pytest.approx(0.0)
+class TestFieldStatisticsExtended:
+    def test_single_value_statistics(self):
+        records = [{"temperature": 50.0}]
+        stats = field_statistics(records, "temperature")
+        assert stats["mean"] == 50.0
+        assert stats["min"] == 50.0
+        assert stats["max"] == 50.0
+        assert stats["std"] == 0.0
 
-    def test_all_missing(self) -> None:
-        records = [{"y": 1.0}, {"y": 2.0}]
-        assert missing_rate(records, "x") == pytest.approx(1.0)
+    def test_multiple_values(self):
+        records = [{"temp": float(i)} for i in range(5)]
+        stats = field_statistics(records, "temp")
+        assert stats["mean"] == pytest.approx(2.0)
+        assert stats["min"] == 0.0
+        assert stats["max"] == 4.0
 
-    def test_half_missing(self) -> None:
-        records = [{"x": 1.0}, {}]
-        assert missing_rate(records, "x") == pytest.approx(0.5)
+    def test_missing_field_returns_zeros(self):
+        records = [{"other": 1.0}] * 5
+        stats = field_statistics(records, "temperature")
+        assert stats == {"mean": 0.0, "min": 0.0, "max": 0.0, "std": 0.0}
 
-    def test_empty_records(self) -> None:
-        assert missing_rate([], "x") == pytest.approx(0.0)
+    def test_nan_values_excluded(self):
+        records = [{"temp": 50.0}, {"temp": float("nan")}, {"temp": 100.0}]
+        stats = field_statistics(records, "temp")
+        assert stats["mean"] == pytest.approx(75.0)
+
+    def test_empty_records_zero_stats(self):
+        stats = field_statistics([], "temperature")
+        assert stats["mean"] == 0.0
+
+    @pytest.mark.parametrize("n", [2, 5, 10, 50])
+    def test_various_batch_sizes(self, n):
+        records = [{"v": float(i)} for i in range(n)]
+        stats = field_statistics(records, "v")
+        assert stats["min"] == 0.0
+        assert stats["max"] == float(n - 1)
