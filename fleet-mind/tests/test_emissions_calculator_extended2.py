@@ -1,12 +1,12 @@
-"""Extended tests for fleet-mind app/emissions_calculator.py (batch 2)."""
+"""Second extended tests for fleet-mind emissions calculator."""
 
 from __future__ import annotations
 
 import pytest
 
 from app.emissions_calculator import (
-    ELECTRICITY_EMISSION_KG_PER_KWH,
     EMISSION_FACTORS_KG_PER_LITRE,
+    ELECTRICITY_EMISSION_KG_PER_KWH,
     FuelType,
     VehicleEmission,
     carbon_intensity_tier,
@@ -16,120 +16,114 @@ from app.emissions_calculator import (
 )
 
 
-def _emission(
-    fuel_type: FuelType = FuelType.PETROL,
-    fuel_litres: float = 10.0,
-    electricity_kwh: float = 0.0,
-) -> VehicleEmission:
-    return VehicleEmission(
-        vehicle_id="V1",
-        fuel_type=fuel_type,
-        fuel_consumed_litres=fuel_litres,
-        electricity_consumed_kwh=electricity_kwh,
-    )
+class TestCo2Kg:
+    def test_petrol_emission(self):
+        e = VehicleEmission("v1", FuelType.PETROL, fuel_consumed_litres=10.0)
+        result = co2_kg(e)
+        assert result == pytest.approx(23.1)
 
+    def test_diesel_emission(self):
+        e = VehicleEmission("v1", FuelType.DIESEL, fuel_consumed_litres=10.0)
+        result = co2_kg(e)
+        assert result == pytest.approx(26.8)
 
-class TestCo2KgExtended:
-    def test_petrol_co2(self) -> None:
-        e = _emission(FuelType.PETROL, 10.0)
-        assert co2_kg(e) == pytest.approx(23.1)
+    def test_electric_zero_combustion(self):
+        e = VehicleEmission("v1", FuelType.ELECTRIC, electricity_consumed_kwh=100.0)
+        result = co2_kg(e)
+        assert result == pytest.approx(100.0 * ELECTRICITY_EMISSION_KG_PER_KWH)
 
-    def test_diesel_co2(self) -> None:
-        e = _emission(FuelType.DIESEL, 10.0)
-        assert co2_kg(e) == pytest.approx(26.8)
+    def test_electric_zero_fuel(self):
+        e = VehicleEmission("v1", FuelType.ELECTRIC, fuel_consumed_litres=10.0)
+        result = co2_kg(e)
+        assert result == pytest.approx(0.0)
 
-    def test_lpg_co2(self) -> None:
-        e = _emission(FuelType.LPG, 10.0)
-        assert co2_kg(e) == pytest.approx(15.1)
-
-    def test_electric_combustion_zero(self) -> None:
-        e = _emission(FuelType.ELECTRIC, 0.0, electricity_kwh=100.0)
-        assert e.fuel_consumed_litres == 0.0
-
-    def test_electric_co2_from_grid(self) -> None:
-        e = _emission(FuelType.ELECTRIC, 0.0, electricity_kwh=100.0)
-        expected = 100.0 * ELECTRICITY_EMISSION_KG_PER_KWH
-        assert co2_kg(e) == pytest.approx(expected)
-
-    def test_zero_fuel_zero_combustion(self) -> None:
-        e = _emission(FuelType.PETROL, 0.0)
+    def test_zero_consumption(self):
+        e = VehicleEmission("v1", FuelType.PETROL)
         assert co2_kg(e) == pytest.approx(0.0)
 
-    def test_custom_grid_intensity(self) -> None:
-        e = _emission(FuelType.ELECTRIC, 0.0, electricity_kwh=10.0)
-        assert co2_kg(e, grid_intensity=0.5) == pytest.approx(5.0)
+    def test_custom_grid_intensity(self):
+        e = VehicleEmission("v1", FuelType.ELECTRIC, electricity_consumed_kwh=10.0)
+        result = co2_kg(e, grid_intensity=0.5)
+        assert result == pytest.approx(5.0)
+
+    @pytest.mark.parametrize("fuel_type", [FuelType.PETROL, FuelType.DIESEL, FuelType.LPG, FuelType.CNG])
+    def test_all_combustion_fuels_positive(self, fuel_type):
+        e = VehicleEmission("v1", fuel_type, fuel_consumed_litres=10.0)
+        assert co2_kg(e) > 0.0
 
 
-class TestFleetCo2KgExtended:
-    def test_empty_returns_zero(self) -> None:
-        assert fleet_co2_kg([]) == pytest.approx(0.0)
+class TestFleetCo2Kg:
+    def test_empty_fleet(self):
+        assert fleet_co2_kg([]) == 0.0
 
-    def test_single_vehicle(self) -> None:
-        e = _emission(FuelType.PETROL, 10.0)
+    def test_single_vehicle(self):
+        e = VehicleEmission("v1", FuelType.PETROL, fuel_consumed_litres=10.0)
         assert fleet_co2_kg([e]) == pytest.approx(co2_kg(e))
 
-    def test_sum_of_multiple(self) -> None:
-        e1 = _emission(FuelType.PETROL, 10.0)
-        e2 = _emission(FuelType.DIESEL, 10.0)
-        expected = co2_kg(e1) + co2_kg(e2)
-        assert fleet_co2_kg([e1, e2]) == pytest.approx(expected)
+    def test_sum_multiple_vehicles(self):
+        emissions = [
+            VehicleEmission("v1", FuelType.PETROL, fuel_consumed_litres=10.0),
+            VehicleEmission("v2", FuelType.DIESEL, fuel_consumed_litres=10.0),
+        ]
+        result = fleet_co2_kg(emissions)
+        assert result == pytest.approx(23.1 + 26.8)
 
 
-class TestEmissionsPerKmExtended:
-    def test_zero_km_returns_zero(self) -> None:
-        assert emissions_per_km(100.0, 0.0) == pytest.approx(0.0)
+class TestEmissionsPerKm:
+    def test_basic(self):
+        result = emissions_per_km(23.1, 100.0)
+        assert result == pytest.approx(231.0)
 
-    def test_negative_km_returns_zero(self) -> None:
-        assert emissions_per_km(100.0, -50.0) == pytest.approx(0.0)
+    def test_zero_distance_returns_zero(self):
+        assert emissions_per_km(10.0, 0.0) == 0.0
 
-    def test_simple_calculation(self) -> None:
-        assert emissions_per_km(1.0, 10.0) == pytest.approx(100.0)
+    def test_negative_distance_returns_zero(self):
+        assert emissions_per_km(10.0, -50.0) == 0.0
 
-    def test_zero_co2_returns_zero(self) -> None:
-        assert emissions_per_km(0.0, 100.0) == pytest.approx(0.0)
+    def test_proportional(self):
+        r1 = emissions_per_km(10.0, 100.0)
+        r2 = emissions_per_km(20.0, 100.0)
+        assert r2 == pytest.approx(2 * r1)
 
 
-class TestCarbonIntensityTierExtended:
-    def test_very_low_is_A(self) -> None:
-        assert carbon_intensity_tier(0.0) == "A"
-
-    def test_below_50_is_A(self) -> None:
+class TestCarbonIntensityTier:
+    def test_tier_a_below_50(self):
         assert carbon_intensity_tier(49.9) == "A"
 
-    def test_50_is_B(self) -> None:
-        assert carbon_intensity_tier(50.0) == "B"
+    def test_tier_b(self):
+        assert carbon_intensity_tier(75.0) == "B"
 
-    def test_below_100_is_B(self) -> None:
-        assert carbon_intensity_tier(99.9) == "B"
+    def test_tier_c(self):
+        assert carbon_intensity_tier(120.0) == "C"
 
-    def test_100_is_C(self) -> None:
-        assert carbon_intensity_tier(100.0) == "C"
+    def test_tier_d(self):
+        assert carbon_intensity_tier(175.0) == "D"
 
-    def test_150_is_D(self) -> None:
-        assert carbon_intensity_tier(150.0) == "D"
-
-    def test_200_is_E(self) -> None:
+    def test_tier_e_at_200(self):
         assert carbon_intensity_tier(200.0) == "E"
 
-    def test_high_emissions_is_E(self) -> None:
+    def test_tier_e_above_200(self):
         assert carbon_intensity_tier(999.0) == "E"
 
+    def test_exact_boundary_50_is_b(self):
+        assert carbon_intensity_tier(50.0) == "B"
+
     @pytest.mark.parametrize("gco2,expected_tier", [
-        (0.0, "A"), (25.0, "A"), (50.0, "B"), (75.0, "B"),
-        (100.0, "C"), (125.0, "C"), (150.0, "D"), (175.0, "D"),
-        (200.0, "E"), (500.0, "E"),
+        (0.0, "A"), (49.9, "A"), (50.0, "B"), (99.9, "B"),
+        (100.0, "C"), (149.9, "C"), (150.0, "D"), (199.9, "D"),
+        (200.0, "E"),
     ])
-    def test_tier_mapping(self, gco2: float, expected_tier: str) -> None:
+    def test_tier_boundaries(self, gco2, expected_tier):
         assert carbon_intensity_tier(gco2) == expected_tier
 
 
-class TestEmissionFactorsExtended:
-    def test_all_fuel_types_have_factors(self) -> None:
-        for ft in FuelType:
-            assert ft in EMISSION_FACTORS_KG_PER_LITRE
+class TestEmissionFactors:
+    def test_all_fuel_types_have_factors(self):
+        for fuel in [FuelType.PETROL, FuelType.DIESEL, FuelType.LPG, FuelType.CNG, FuelType.ELECTRIC]:
+            assert fuel in EMISSION_FACTORS_KG_PER_LITRE
 
-    def test_electric_factor_is_zero(self) -> None:
-        assert EMISSION_FACTORS_KG_PER_LITRE[FuelType.ELECTRIC] == pytest.approx(0.0)
+    def test_electric_factor_zero(self):
+        assert EMISSION_FACTORS_KG_PER_LITRE[FuelType.ELECTRIC] == 0.0
 
-    def test_diesel_higher_than_petrol(self) -> None:
+    def test_diesel_higher_than_petrol(self):
         assert EMISSION_FACTORS_KG_PER_LITRE[FuelType.DIESEL] > EMISSION_FACTORS_KG_PER_LITRE[FuelType.PETROL]
