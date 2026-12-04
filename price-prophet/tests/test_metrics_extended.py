@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from app.evaluation.metrics import mae, mape, r_squared, revenue_uplift, rmse

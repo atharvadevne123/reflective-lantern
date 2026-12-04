@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.database import Base, ClaimPrediction, DriftLog
+from app.database import Base, ClaimPrediction
 from app.monitoring import (
     compute_drift,
     drift_summary,

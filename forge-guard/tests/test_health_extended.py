@@ -2,12 +2,6 @@
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
-from unittest.mock import patch
-
-import pytest
-
 from app.health import check_database_reachable, check_model_loaded, composite_health
 
 

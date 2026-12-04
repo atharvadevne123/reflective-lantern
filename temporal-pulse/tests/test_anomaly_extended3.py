@@ -10,7 +10,6 @@ from app.anomaly import (
     anomaly_density,
     anomaly_score_summary,
     consecutive_anomaly_lengths,
-    explain_anomaly,
     flag_recurring_anomalies,
     normalise_scores,
     score_percentile_threshold,

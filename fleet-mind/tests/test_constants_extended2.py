@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from app.constants import (
     BATTERY_VOLTAGE_CRITICAL_V,
     BATTERY_VOLTAGE_LOW_V,

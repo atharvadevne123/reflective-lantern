@@ -10,7 +10,6 @@ from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, ClaimPrediction, DriftLog, get_db
 
-
 TEST_DB = "sqlite:///./test_database_ext.db"
 _engine = create_engine(TEST_DB, connect_args={"check_same_thread": False})
 _Session = sessionmaker(bind=_engine)

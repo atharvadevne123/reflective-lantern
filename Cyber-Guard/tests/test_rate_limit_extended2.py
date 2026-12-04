@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import deque
+
 import pytest
 
 from app.rate_limit import (
@@ -10,7 +12,6 @@ from app.rate_limit import (
     _prune,
     reset_rate_limit_state,
 )
-from collections import deque
 
 
 @pytest.fixture(autouse=True)
@@ -111,8 +112,9 @@ class TestWindowSeconds:
 
 class TestResetRateLimitState:
     def test_reset_clears_all(self):
-        from app.rate_limit import _HITS
         import time
+
+        from app.rate_limit import _HITS
         _HITS["some-ip"].append(time.time())
         reset_rate_limit_state()
         assert len(_HITS) == 0

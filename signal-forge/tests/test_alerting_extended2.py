@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 from app.alerting import (
-    HIGH_RISK_THRESHOLD,
     CRITICAL_RISK_THRESHOLD,
+    HIGH_RISK_THRESHOLD,
     Alert,
     check_drift_alert,
     check_risk_alert,

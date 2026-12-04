@@ -8,7 +8,6 @@ from app.demand_spike import (
     consecutive_spike_run,
     demand_trend,
     demand_variability,
-    detect_spike,
     normalise_demand,
     rolling_spike_count,
     spike_ratio,

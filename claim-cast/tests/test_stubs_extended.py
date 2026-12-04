@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -155,6 +153,7 @@ class TestS3StubExtended:
         f = tmp_path / "artifact.pkl"
         f.write_bytes(b"data")
         import importlib
+
         import app.s3_stub as s3_mod
         importlib.reload(s3_mod)
         uri = s3_mod.upload_artifact(str(f))

@@ -7,8 +7,6 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.sla_config import (
-    SLA_HOURS,
-    TIER_MULTIPLIERS,
     sla_deadline,
     sla_summary,
     time_to_breach,

@@ -2,17 +2,13 @@
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
-
 import pytest
 
 from app.storage import (
-    is_s3_enabled,
+    S3_PREFIX,
+    download_artifact,
     s3_key_for,
     upload_artifact,
-    download_artifact,
-    S3_PREFIX,
 )
 
 

@@ -9,8 +9,8 @@ import pytest
 from app.geospatial_utils import (
     EARTH_RADIUS_KM,
     Coordinate,
-    bounding_box,
     bearing_degrees,
+    bounding_box,
     haversine_km,
     midpoint,
     route_distance_km,

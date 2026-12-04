@@ -18,8 +18,6 @@ from app.validation import (
     price_discount_pct,
     revenue_impact_score,
     sanitise_payload,
-    validate_batch,
-    validate_payload,
     validation_summary,
 )
 

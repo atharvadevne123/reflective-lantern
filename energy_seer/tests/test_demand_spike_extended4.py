@@ -8,7 +8,6 @@ from app.demand_spike import (
     demand_percentile,
     detect_spike,
     smooth_demand,
-    spike_severity,
 )
 
 
