@@ -50,6 +50,7 @@ a weekly Airflow schedule.
 - **Event bus** — synchronous pub/sub with wildcard subscriptions, `once` handlers, and clean teardown
 - **Compression** — gzip/zlib compress/decompress with base64 encode/decode utilities
 - **Emissions factors** — per-region CO₂ intensity lookups with intensity labels and tonne conversions
+- **Extended test suites** — 60+ atomic improvement commits (2026-12-04) adding parametrised edge-case tests across 17 sub-projects: Property-Sage, Cyber-Guard, signal-forge, trade-sage, veritas-rag, fleet-mind, risk-sense, energy\_seer, sport-cast, ops-vision, temporal-pulse, threat-lens, quake-net, social-pulse, ticket-oracle, forge-guard, cart-mind
 
 ---
 
