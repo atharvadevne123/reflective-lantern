@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from app.math_utils import (
@@ -12,6 +14,8 @@ from app.math_utils import (
     percent_change,
     round_to_decimals,
     safe_divide,
+    stddev,
+    variance,
 )
 
 
@@ -399,3 +403,35 @@ class TestMathUtilsEdgeCases:
         from app.math_utils import safe_sqrt
 
         assert safe_sqrt(-1.0) == 0.0
+
+
+class TestVariance:
+    def test_population_variance_uniform(self) -> None:
+        assert variance([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]) == pytest.approx(4.0)
+
+    def test_sample_variance_two_values(self) -> None:
+        assert variance([3.0, 7.0], population=False) == pytest.approx(8.0)
+
+    def test_variance_single_value_population(self) -> None:
+        assert variance([42.0]) == pytest.approx(0.0)
+
+    def test_variance_empty_raises(self) -> None:
+        with pytest.raises(ValueError):
+            variance([])
+
+    def test_variance_sample_too_few_raises(self) -> None:
+        with pytest.raises(ValueError):
+            variance([1.0], population=False)
+
+
+class TestStddev:
+    def test_stddev_population(self) -> None:
+        assert stddev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]) == pytest.approx(2.0)
+
+    def test_stddev_matches_sqrt_variance(self) -> None:
+        values = [1.0, 2.0, 3.0, 4.0, 5.0]
+        assert stddev(values) == pytest.approx(math.sqrt(variance(values)))
+
+    def test_stddev_empty_raises(self) -> None:
+        with pytest.raises(ValueError):
+            stddev([])
