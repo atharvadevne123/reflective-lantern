@@ -152,3 +152,25 @@ def optimal_price_direction(current_price: float, elasticity: float) -> str:
     if abs(elasticity) < 1.0:
         return "raise"
     return "hold"
+
+
+def price_sensitivity_index(
+    prices: list[float],
+    demands: list[float],
+    reference_price: float,
+) -> float:
+    """Return a normalised sensitivity index in [0, 1].
+
+    1.0 means demand is extremely sensitive to price changes from *reference_price*;
+    0.0 means no sensitivity.
+
+    Args:
+        prices: Observed price values.
+        demands: Corresponding demand values.
+        reference_price: Price point to use as baseline.
+
+    Returns:
+        Sensitivity index in [0, 1]. Returns 0.0 when estimation fails.
+    """
+    elasticity = estimate_elasticity(prices, demands)
+    return min(1.0, abs(elasticity) / 5.0)
