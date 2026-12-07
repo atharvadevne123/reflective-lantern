@@ -7,8 +7,10 @@ import pytest
 from app.collection_utils import (
     chunk,
     deep_merge,
+    first_or_default,
     flatten,
     frequency_map,
+    last_or_default,
     unique_ordered,
 )
 
@@ -467,3 +469,25 @@ def test_zip_with_index_empty_list() -> None:
     from app.collection_utils import zip_with_index
 
     assert zip_with_index([]) == []
+
+
+class TestFirstOrDefault:
+    def test_returns_first_element(self) -> None:
+        assert first_or_default([10, 20, 30]) == 10
+
+    def test_returns_default_on_empty(self) -> None:
+        assert first_or_default([], default=99) == 99
+
+    def test_returns_none_on_empty_no_default(self) -> None:
+        assert first_or_default([]) is None
+
+
+class TestLastOrDefault:
+    def test_returns_last_element(self) -> None:
+        assert last_or_default([10, 20, 30]) == 30
+
+    def test_returns_default_on_empty(self) -> None:
+        assert last_or_default([], default="x") == "x"
+
+    def test_returns_none_on_empty_no_default(self) -> None:
+        assert last_or_default([]) is None
