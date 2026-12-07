@@ -209,6 +209,26 @@ def score_to_color(score: float) -> str:
     return "green" if grade in ("A", "B") else ("amber" if grade == "C" else "red")
 
 
+def improvement_potential(
+    score: float,
+    target_grade: str = "A",
+) -> float:
+    """Return the score gap between *score* and the minimum threshold for *target_grade*.
+
+    Args:
+        score: Current efficiency score in [0, 100].
+        target_grade: Target grade to reach. Defaults to "A".
+
+    Returns:
+        Score points needed to reach *target_grade*; 0.0 if already at or above it.
+
+    Raises:
+        KeyError: If *target_grade* is not in GRADE_THRESHOLDS.
+    """
+    threshold = GRADE_THRESHOLDS[target_grade]
+    return max(0.0, threshold - score)
+
+
 __all__ = [
     "BUILDING_BENCHMARKS",
     "GRADE_THRESHOLDS",
@@ -217,6 +237,7 @@ __all__ = [
     "efficiency_delta",
     "efficiency_percentile",
     "efficiency_trend",
+    "improvement_potential",
     "normalised_efficiency_index",
     "score_to_color",
 ]
