@@ -264,10 +264,37 @@ def field_statistics(records: list[dict[str, float]], field: str) -> dict[str, f
     }
 
 
+def is_outlier_reading(data: dict[str, float], z_threshold: float = 3.0) -> bool:
+    """Return True if any sensor value in *data* is a statistical outlier.
+
+    Uses the SENSOR_RANGES midpoints and half-ranges as a population estimate.
+    A value is an outlier when its z-score (relative to the sensor's midpoint
+    and half-range as std) exceeds *z_threshold*.
+
+    Args:
+        data: Sensor reading dict.
+        z_threshold: Absolute z-score threshold (default 3.0).
+
+    Returns:
+        True when at least one field's reading is an outlier.
+    """
+    for field, (lo, hi) in SENSOR_RANGES.items():
+        if field not in data:
+            continue
+        mid = (lo + hi) / 2.0
+        half_range = (hi - lo) / 2.0
+        if half_range == 0.0:
+            continue
+        if abs((data[field] - mid) / half_range) > z_threshold:
+            return True
+    return False
+
+
 __all__ = [
     "clamp_reading",
     "clamp_to_range",
     "field_statistics",
+    "is_outlier_reading",
     "is_valid_sensor_reading",
     "missing_rate",
     "sanitize_sensor_reading",
