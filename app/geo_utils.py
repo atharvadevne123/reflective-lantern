@@ -231,6 +231,7 @@ __all__ = [
     "bearing",
     "bounding_box_of",
     "coordinate_to_dms",
+    "coordinates_in_bounding_box",
     "distance_km",
     "dms_to_decimal",
     "format_coordinate",
@@ -314,3 +315,25 @@ def format_coordinate(coord: Coordinate, precision: int = 4) -> str:
     lat_dir = "N" if coord.lat >= 0 else "S"
     lon_dir = "E" if coord.lon >= 0 else "W"
     return f"{abs(coord.lat):.{precision}f}°{lat_dir}, {abs(coord.lon):.{precision}f}°{lon_dir}"
+
+
+def coordinates_in_bounding_box(
+    coord: Coordinate,
+    min_lat: float,
+    max_lat: float,
+    min_lon: float,
+    max_lon: float,
+) -> bool:
+    """Return True if *coord* lies within the given bounding box.
+
+    Args:
+        coord: Coordinate to test.
+        min_lat: Southern boundary (minimum latitude).
+        max_lat: Northern boundary (maximum latitude).
+        min_lon: Western boundary (minimum longitude).
+        max_lon: Eastern boundary (maximum longitude).
+
+    Returns:
+        True if the coordinate is inside (or on the edge of) the bounding box.
+    """
+    return min_lat <= coord.lat <= max_lat and min_lon <= coord.lon <= max_lon
