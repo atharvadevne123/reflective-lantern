@@ -91,6 +91,20 @@ def fleet_average_efficiency(metrics: list[FuelMetrics]) -> float:
     return (total_fuel / total_distance) * 100.0
 
 
+def mpg_to_l_per_100km(mpg: float) -> float:
+    """Convert fuel economy from miles per gallon (UK) to litres per 100 km.
+
+    Args:
+        mpg: Fuel economy in UK miles per gallon.
+
+    Returns:
+        Equivalent consumption in L/100 km, or 0.0 when *mpg* is not positive.
+    """
+    if mpg <= 0:
+        return 0.0
+    return 282.481 / mpg
+
+
 def co2_kg_from_litres(fuel_litres: float, emission_factor: float = 2.31) -> float:
     """Convert a fuel volume to CO2 equivalent mass.
 
