@@ -57,6 +57,20 @@ class NeighborhoodPriceIndex:
         """
         return sorted(self._data.keys())
 
+    def get_stddev(self, neighborhood: str) -> float | None:
+        """Return the population standard deviation of prices for a neighbourhood.
+
+        Args:
+            neighborhood: Neighbourhood to query.
+
+        Returns:
+            Standard deviation, or None if fewer than 2 samples exist.
+        """
+        prices = self._data.get(neighborhood)
+        if not prices or len(prices) < 2:
+            return None
+        return statistics.stdev(prices)
+
     def index_summary(self) -> dict[str, Any]:
         """Return a summary of all indexed neighbourhoods with statistics.
 
