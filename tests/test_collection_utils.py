@@ -447,3 +447,23 @@ def test_flatten_list_basic() -> None:
 
     result = flatten_list([[1, 2], [3, 4], [5]])
     assert result == [1, 2, 3, 4, 5]
+
+
+def test_zip_with_index_default_start() -> None:
+    from app.collection_utils import zip_with_index
+
+    result = zip_with_index(["a", "b", "c"])
+    assert result == [(0, "a"), (1, "b"), (2, "c")]
+
+
+def test_zip_with_index_custom_start() -> None:
+    from app.collection_utils import zip_with_index
+
+    result = zip_with_index(["x", "y"], start=10)
+    assert result == [(10, "x"), (11, "y")]
+
+
+def test_zip_with_index_empty_list() -> None:
+    from app.collection_utils import zip_with_index
+
+    assert zip_with_index([]) == []
