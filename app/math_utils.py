@@ -17,6 +17,8 @@ __all__ = [
     "round_to_decimals",
     "safe_divide",
     "safe_sqrt",
+    "variance",
+    "stddev",
     "weighted_average",
 ]
 
@@ -250,6 +252,46 @@ def log_base(value: float, base: float = 10.0) -> float:
     return math.log(value) / math.log(base)
 
 
+def variance(values: list[float], population: bool = True) -> float:
+    """Return the variance of *values*.
+
+    Args:
+        values: Non-empty list of numeric values.
+        population: If True (default) compute population variance; otherwise sample variance.
+
+    Returns:
+        Variance as a float.
+
+    Raises:
+        ValueError: If *values* is empty, or sample variance requested with fewer than 2 items.
+    """
+    if not values:
+        raise ValueError("values must not be empty")
+    n = len(values)
+    if not population and n < 2:
+        raise ValueError("sample variance requires at least 2 values")
+    mean = sum(values) / n
+    total = sum((v - mean) ** 2 for v in values)
+    divisor = n if population else n - 1
+    return total / divisor
+
+
+def stddev(values: list[float], population: bool = True) -> float:
+    """Return the standard deviation of *values*.
+
+    Args:
+        values: Non-empty list of numeric values.
+        population: If True (default) compute population std; otherwise sample std.
+
+    Returns:
+        Standard deviation as a float.
+
+    Raises:
+        ValueError: If *values* is empty, or sample std requested with fewer than 2 items.
+    """
+    return math.sqrt(variance(values, population=population))
+
+
 def weighted_average(values: list[float], weights: list[float]) -> float:
     """Return the weighted average of *values* using *weights*.
 
@@ -270,4 +312,4 @@ def weighted_average(values: list[float], weights: list[float]) -> float:
     total_weight = sum(weights)
     if total_weight == 0:
         raise ValueError("weights must not sum to zero")
-    return sum(v * w for v, w in zip(values, weights)) / total_weight
+    return sum(v * w for v, w in zip(values, weights, strict=True)) / total_weight
