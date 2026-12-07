@@ -49,7 +49,7 @@ def _prune(bucket: deque[float], now: float) -> None:
         now: Current monotonic-ish timestamp.
     """
     cutoff = now - WINDOW_SECONDS
-    while bucket and bucket[0] < cutoff:
+    while bucket and bucket[0] <= cutoff:
         bucket.popleft()
 
 
