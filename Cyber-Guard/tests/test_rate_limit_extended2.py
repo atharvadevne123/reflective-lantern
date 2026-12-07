@@ -61,13 +61,14 @@ class TestPrune:
 class TestClientKey:
     def test_forwarded_for_first_hop(self):
         class FakeRequest:
-            class headers:
+            class Headers:
                 @staticmethod
                 def get(name, default=None):
                     if name == "X-Forwarded-For":
                         return "10.0.0.1, 192.168.1.1"
                     return default
 
+            headers = Headers
             client = None
 
         req = FakeRequest()
@@ -75,24 +76,29 @@ class TestClientKey:
 
     def test_no_forwarded_uses_client(self):
         class FakeRequest:
-            class headers:
+            class Headers:
                 @staticmethod
                 def get(name, default=None):
                     return default
 
-            class client:
+            headers = Headers
+
+            class Client:
                 host = "1.2.3.4"
+
+            client = Client
 
         req = FakeRequest()
         assert _client_key(req) == "1.2.3.4"
 
     def test_no_client_returns_unknown(self):
         class FakeRequest:
-            class headers:
+            class Headers:
                 @staticmethod
                 def get(name, default=None):
                     return default
 
+            headers = Headers
             client = None
 
         req = FakeRequest()
@@ -100,13 +106,14 @@ class TestClientKey:
 
     def test_forwarded_stripped(self):
         class FakeRequest:
-            class headers:
+            class Headers:
                 @staticmethod
                 def get(name, default=None):
                     if name == "X-Forwarded-For":
                         return "  192.168.0.1  , 10.0.0.1"
                     return default
 
+            headers = Headers
             client = None
 
         req = FakeRequest()
