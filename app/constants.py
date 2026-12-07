@@ -82,11 +82,35 @@ MAX_DISTANCE_KM: float = 5_000.0
 MAX_WEIGHT_KG: float = 10_000.0
 
 # ── Model Metadata ────────────────────────────────────────────────────────────
-MODEL_VERSION: str = "1.0.0"
+MODEL_VERSION: str = "1.1.0"
 CONFIDENCE_SCORE_DEFAULT: float = 0.5
 
+# ── Retry Policy ─────────────────────────────────────────────────────────────
+DEFAULT_RETRY_MAX_ATTEMPTS: int = 3
+DEFAULT_RETRY_BACKOFF_SECONDS: float = 1.0
+DEFAULT_RETRY_BACKOFF_MULTIPLIER: float = 2.0
+
+# ── Monitoring / Alerting ─────────────────────────────────────────────────────
+ALERT_LATENCY_THRESHOLD_MS: float = 500.0
+ALERT_ERROR_RATE_THRESHOLD: float = 0.05
+ALERT_DRIFT_SCORE_THRESHOLD: float = 0.7
+
+# ── Feature Engineering ──────────────────────────────────────────────────────
+MAX_LAG_FEATURES: int = 24
+ROLLING_WINDOW_SIZES: tuple[int, ...] = (3, 6, 12, 24)
+FOURIER_HARMONICS: int = 4
+
 __all__ = [
+    "ALERT_DRIFT_SCORE_THRESHOLD",
+    "ALERT_ERROR_RATE_THRESHOLD",
+    "ALERT_LATENCY_THRESHOLD_MS",
     "CONFIDENCE_SCORE_DEFAULT",
+    "DEFAULT_RETRY_BACKOFF_MULTIPLIER",
+    "DEFAULT_RETRY_BACKOFF_SECONDS",
+    "DEFAULT_RETRY_MAX_ATTEMPTS",
+    "FOURIER_HARMONICS",
+    "MAX_LAG_FEATURES",
+    "ROLLING_WINDOW_SIZES",
     "DEFAULT_CACHE_MAX_SIZE",
     "DEFAULT_CACHE_TTL_SECONDS",
     "DEFAULT_CB_FAILURE_THRESHOLD",
