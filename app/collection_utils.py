@@ -19,6 +19,7 @@ __all__ = [
     "sliding_window",
     "unique_ordered",
     "unique_sorted",
+    "zip_with_index",
 ]
 
 
@@ -198,3 +199,16 @@ def unique_sorted(items: list[T]) -> list[T]:
         Sorted list with duplicate values removed.
     """
     return sorted(set(items))  # type: ignore[type-var]
+
+
+def zip_with_index(items: list[T], start: int = 0) -> list[tuple[int, T]]:
+    """Return a list of (index, item) pairs starting from *start*.
+
+    Args:
+        items: Input list.
+        start: Starting index value. Defaults to 0.
+
+    Returns:
+        List of ``(index, item)`` tuples.
+    """
+    return [(start + i, item) for i, item in enumerate(items)]
