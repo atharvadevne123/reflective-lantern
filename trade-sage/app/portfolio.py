@@ -121,6 +121,21 @@ def compute_sharpe(returns: np.ndarray, risk_free_rate_daily: float = 0.0) -> fl
     return float((np.mean(excess) / std) * np.sqrt(252))
 
 
+def compute_volatility(returns: np.ndarray, trading_days: int = 252) -> float:
+    """Return annualised volatility (standard deviation of returns).
+
+    Args:
+        returns: Array of daily portfolio returns.
+        trading_days: Number of trading days per year for annualisation.
+
+    Returns:
+        Annualised volatility as a float, or 0.0 when fewer than 2 returns.
+    """
+    if len(returns) < 2:
+        return 0.0
+    return float(np.std(returns, ddof=1) * np.sqrt(trading_days))
+
+
 def compute_sortino_ratio(
     returns: np.ndarray,
     risk_free_rate_daily: float = 0.0,
