@@ -58,6 +58,22 @@ def reset_rate_limit_state() -> None:
     _HITS.clear()
 
 
+def get_hit_count(key: str) -> int:
+    """Return the current non-expired hit count for *key*.
+
+    Args:
+        key: Rate-limit bucket key (e.g. client IP).
+
+    Returns:
+        Number of hits in the current sliding window.
+    """
+    bucket = _HITS.get(key)
+    if bucket is None:
+        return 0
+    _prune(bucket, time.time())
+    return len(bucket)
+
+
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """Reject callers exceeding ``limit_per_minute`` requests in a 60s window."""
 
