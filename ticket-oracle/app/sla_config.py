@@ -69,6 +69,27 @@ def time_to_breach(
     return round(window_minutes - ticket_age_minutes, 2)
 
 
+def is_critical_breach(
+    priority: str,
+    customer_tier: str,
+    ticket_age_minutes: float,
+    critical_priorities: tuple[str, ...] = ("P1", "P2"),
+) -> bool:
+    """Return True when the ticket has breached its SLA and is a critical priority.
+
+    Args:
+        priority: Ticket priority (P1-P4).
+        customer_tier: Customer tier affecting the SLA window.
+        ticket_age_minutes: Minutes elapsed since the ticket was opened.
+        critical_priorities: Priorities considered critical (default P1 and P2).
+
+    Returns:
+        True when the SLA is breached and priority is in *critical_priorities*.
+    """
+    remaining = time_to_breach(priority, customer_tier, ticket_age_minutes)
+    return remaining < 0 and priority in critical_priorities
+
+
 def sla_summary(
     priority: str,
     customer_tier: str,
