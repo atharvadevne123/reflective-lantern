@@ -516,3 +516,29 @@ class TestFormatCoordinate:
         c = Coordinate(51.5074, 0.1278)
         result = format_coordinate(c, precision=2)
         assert "51.51" in result or "51.50" in result
+
+
+class TestCoordinatesInBoundingBox:
+    def test_inside_box(self) -> None:
+        from app.geo_utils import Coordinate, coordinates_in_bounding_box
+
+        c = Coordinate(40.0, -74.0)
+        assert coordinates_in_bounding_box(c, 35.0, 45.0, -80.0, -70.0) is True
+
+    def test_outside_box_latitude(self) -> None:
+        from app.geo_utils import Coordinate, coordinates_in_bounding_box
+
+        c = Coordinate(50.0, -74.0)
+        assert coordinates_in_bounding_box(c, 35.0, 45.0, -80.0, -70.0) is False
+
+    def test_outside_box_longitude(self) -> None:
+        from app.geo_utils import Coordinate, coordinates_in_bounding_box
+
+        c = Coordinate(40.0, -60.0)
+        assert coordinates_in_bounding_box(c, 35.0, 45.0, -80.0, -70.0) is False
+
+    def test_on_boundary(self) -> None:
+        from app.geo_utils import Coordinate, coordinates_in_bounding_box
+
+        c = Coordinate(35.0, -80.0)
+        assert coordinates_in_bounding_box(c, 35.0, 45.0, -80.0, -70.0) is True
