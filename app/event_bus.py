@@ -18,7 +18,7 @@ Example::
     from app.event_bus import get_bus
 
     bus = get_bus()
-    bus.subscribe("order.shipped", lambda e, p: print(f"Shipped: {p}"))
+    bus.subscribe("order.shipped", lambda e, p: logger.info("Shipped: %s", p))
     bus.publish("order.shipped", {"order_id": "ORD-001"})
 """
 

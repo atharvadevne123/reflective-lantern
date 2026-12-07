@@ -24,7 +24,7 @@ Example::
 
     q = TaskQueue(workers=4)
     q.start()
-    q.submit(lambda: print("hello"), priority=1)
+    q.submit(lambda: logger.info("hello"), priority=1)
     q.stop()
 """
 
