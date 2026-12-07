@@ -11,9 +11,11 @@ __all__ = [
     "format_bytes",
     "format_number",
     "is_palindrome",
+    "join_non_empty",
     "mask_sensitive",
     "pad_left",
     "pad_right",
+    "pluralize",
     "remove_whitespace",
     "sanitize_identifier",
     "slugify",
@@ -256,6 +258,35 @@ def mask_sensitive(text: str, visible_chars: int = 4, mask_char: str = "*") -> s
         return mask_char * len(text)
     hidden = len(text) - visible_chars
     return mask_char * hidden + text[-visible_chars:]
+
+
+def join_non_empty(parts: list[str], sep: str = ", ") -> str:
+    """Join *parts* with *sep*, skipping blank strings.
+
+    Args:
+        parts: List of strings to join.
+        sep: Separator between non-empty items. Defaults to ``", "``.
+
+    Returns:
+        Joined string with empty strings omitted.
+    """
+    return sep.join(p for p in parts if p)
+
+
+def pluralize(word: str, count: int, plural: str | None = None) -> str:
+    """Return the singular or plural form of *word* based on *count*.
+
+    Args:
+        word: Singular form of the word.
+        count: Quantity to test (0 and > 1 → plural).
+        plural: Explicit plural form. Defaults to appending ``"s"``.
+
+    Returns:
+        Singular when count == 1; plural otherwise.
+    """
+    if count == 1:
+        return word
+    return plural if plural is not None else word + "s"
 
 
 def wrap_lines(text: str, width: int = 80) -> str:
