@@ -163,3 +163,35 @@ def interval_coverage(
         return 0.0
     covered = sum(1 for a, lo, hi in zip(actual, lower, upper, strict=False) if lo <= a <= hi)
     return round(covered / len(actual), 4)
+
+
+def trend_direction(series: list[float]) -> str:
+    """Classify the linear trend direction of a time series.
+
+    Fits a least-squares line and returns "rising", "falling", or "flat"
+    based on the slope sign relative to the mean absolute value.
+
+    Args:
+        series: Ordered sequence of numeric observations.
+
+    Returns:
+        "rising", "falling", or "flat".
+
+    Raises:
+        ValueError: If *series* has fewer than 2 observations.
+    """
+    if len(series) < 2:
+        raise ValueError("series must have at least 2 observations")
+    n = len(series)
+    x_mean = (n - 1) / 2.0
+    y_mean = sum(series) / n
+    num = sum((i - x_mean) * (v - y_mean) for i, v in enumerate(series))
+    den = sum((i - x_mean) ** 2 for i in range(n))
+    slope = num / den if den != 0 else 0.0
+    scale = abs(y_mean) if y_mean != 0 else 1.0
+    relative_slope = slope / scale
+    if relative_slope > 0.01:
+        return "rising"
+    if relative_slope < -0.01:
+        return "falling"
+    return "flat"
