@@ -324,6 +324,32 @@ def normalise_payload(
     return result
 
 
+def session_quality_score(payload: dict[str, Any]) -> float:
+    """Return a 0–1 quality score for a user session based on engagement signals.
+
+    Higher scores indicate sessions with richer engagement context and therefore
+    more reliable model inputs. Useful for weighting batch predictions.
+
+    Args:
+        payload: Raw request payload as a mapping.
+
+    Returns:
+        Score in [0.0, 1.0].
+    """
+    score = 0.0
+    if payload.get("view_count", 0) > 0:
+        score += 0.2
+    if payload.get("click_count", 0) > 0:
+        score += 0.2
+    if payload.get("cart_item_count", 0) > 0:
+        score += 0.2
+    if payload.get("purchase_count", 0) > 0:
+        score += 0.2
+    if payload.get("avg_order_value", 0.0) > 0:
+        score += 0.2
+    return round(min(1.0, score), 4)
+
+
 def check_quantity_coherence(payload: dict[str, Any]) -> list[str]:
     """Check that quantity-related fields are mutually consistent.
 
@@ -367,6 +393,7 @@ __all__ = [
     "price_discount_pct",
     "revenue_impact_score",
     "sanitise_payload",
+    "session_quality_score",
     "validate_batch",
     "validate_payload",
     "validation_summary",
