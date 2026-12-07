@@ -171,6 +171,25 @@ def filter_by_tier(scores: list[TrendScore], tier: str) -> list[TrendScore]:
     return [s for s in scores if s.tier == target]
 
 
+def median_score(scores: list[TrendScore]) -> float:
+    """Return the median trend_score across all *scores*.
+
+    Args:
+        scores: List of TrendScore instances.
+
+    Returns:
+        Median trend_score, or 0.0 if the list is empty.
+    """
+    if not scores:
+        return 0.0
+    sorted_scores = sorted(s.trend_score for s in scores)
+    n = len(sorted_scores)
+    mid = n // 2
+    if n % 2 == 1:
+        return sorted_scores[mid]
+    return (sorted_scores[mid - 1] + sorted_scores[mid]) / 2.0
+
+
 def avg_score(scores: list[TrendScore]) -> float:
     """Return the mean trend_score across all *scores*.
 
