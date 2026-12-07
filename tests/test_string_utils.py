@@ -488,3 +488,44 @@ def test_format_bytes_unit(size: int, expected_unit: str) -> None:
 
     result = format_bytes(size)
     assert expected_unit in result
+
+
+def test_mask_sensitive_long_string() -> None:
+    from app.string_utils import mask_sensitive
+
+    result = mask_sensitive("sk-proj-abcdef1234", visible_chars=4)
+    assert result.endswith("1234")
+    assert "*" in result
+    assert "sk-proj" not in result
+
+
+def test_mask_sensitive_short_string() -> None:
+    from app.string_utils import mask_sensitive
+
+    result = mask_sensitive("abc", visible_chars=4)
+    assert result == "***"
+
+
+def test_mask_sensitive_custom_char() -> None:
+    from app.string_utils import mask_sensitive
+
+    result = mask_sensitive("secret1234", visible_chars=4, mask_char="#")
+    assert result == "######1234"
+
+
+def test_wrap_lines_respects_width() -> None:
+    from app.string_utils import wrap_lines
+
+    text = "This is a long sentence that should be wrapped at a specific width."
+    result = wrap_lines(text, width=20)
+    for line in result.split("\n"):
+        assert len(line) <= 20
+
+
+def test_wrap_lines_preserves_content() -> None:
+    from app.string_utils import wrap_lines
+
+    text = "Hello world foo bar"
+    result = wrap_lines(text, width=80)
+    assert "Hello" in result
+    assert "world" in result
