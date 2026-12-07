@@ -110,7 +110,7 @@ def test_model_file_size_reported_correctly(tmp_path, monkeypatch, size_bytes: i
 
 
 def test_composite_health_ok_when_all_healthy(tmp_path, monkeypatch) -> None:
-    """composite_health returns 'ok' when model and DB are both healthy."""
+    """composite_health returns 'healthy' when model and DB are both healthy."""
     model_file = tmp_path / "model.joblib"
     model_file.write_bytes(b"content")
     monkeypatch.setenv("MODEL_PATH", str(model_file))
@@ -118,4 +118,4 @@ def test_composite_health_ok_when_all_healthy(tmp_path, monkeypatch) -> None:
     from app import health
 
     result = health.composite_health()
-    assert result["status"] == "ok"
+    assert result["status"] == "healthy"
