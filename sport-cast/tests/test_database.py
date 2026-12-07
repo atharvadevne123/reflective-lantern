@@ -57,7 +57,7 @@ class TestPredictionLog:
     def test_insert(self, db_session: Session) -> None:
         log = PredictionLog(
             match_id="m1",
-            predicted_winner="TeamA",
+            predicted_outcome="home_win",
             confidence=0.75,
             model_version="1.0.0",
         )
