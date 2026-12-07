@@ -660,3 +660,43 @@ def test_retry_does_not_suppress_unregistered_exception() -> None:
 
     with pytest.raises(TypeError):
         wrong_error()
+
+
+def test_retry_with_fallback_returns_fallback_on_failure() -> None:
+    """retry_with_fallback returns the fallback value when all attempts fail."""
+    from app.retry import retry_with_fallback
+
+    calls = [0]
+
+    def always_fails() -> int:
+        calls[0] += 1
+        raise RuntimeError("boom")
+
+    result = retry_with_fallback(always_fails, fallback=-1, max_attempts=2)
+    assert result == -1
+    assert calls[0] == 2
+
+
+def test_retry_with_fallback_returns_result_on_success() -> None:
+    """retry_with_fallback returns the function's result when it succeeds."""
+    from app.retry import retry_with_fallback
+
+    def succeeds() -> str:
+        return "ok"
+
+    result = retry_with_fallback(succeeds, fallback="fallback")
+    assert result == "ok"
+
+
+def test_is_transient_classifies_connection_error() -> None:
+    """is_transient returns True for ConnectionError."""
+    from app.retry import is_transient
+
+    assert is_transient(ConnectionError("refused")) is True
+
+
+def test_is_transient_returns_false_for_value_error() -> None:
+    """is_transient returns False for ValueError."""
+    from app.retry import is_transient
+
+    assert is_transient(ValueError("bad value")) is False
