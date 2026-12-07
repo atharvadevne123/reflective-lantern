@@ -11,10 +11,12 @@ T = TypeVar("T")
 __all__ = [
     "chunk",
     "deep_merge",
+    "first_or_default",
     "flatten",
     "flatten_list",
     "frequency_map",
     "group_by",
+    "last_or_default",
     "partition",
     "sliding_window",
     "unique_ordered",
@@ -199,6 +201,32 @@ def unique_sorted(items: list[T]) -> list[T]:
         Sorted list with duplicate values removed.
     """
     return sorted(set(items))  # type: ignore[type-var]
+
+
+def first_or_default(items: list[T], default: T | None = None) -> T | None:
+    """Return the first element of *items*, or *default* if the list is empty.
+
+    Args:
+        items: Input list.
+        default: Value returned when *items* is empty. Defaults to None.
+
+    Returns:
+        First element, or *default*.
+    """
+    return items[0] if items else default
+
+
+def last_or_default(items: list[T], default: T | None = None) -> T | None:
+    """Return the last element of *items*, or *default* if the list is empty.
+
+    Args:
+        items: Input list.
+        default: Value returned when *items* is empty. Defaults to None.
+
+    Returns:
+        Last element, or *default*.
+    """
+    return items[-1] if items else default
 
 
 def zip_with_index(items: list[T], start: int = 0) -> list[tuple[int, T]]:
