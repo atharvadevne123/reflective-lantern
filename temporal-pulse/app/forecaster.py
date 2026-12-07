@@ -84,6 +84,7 @@ def forecast_with_confidence(
 
     return {
         "point": point_preds,
+        "point_forecast": point_preds,
         "lower": [t[0] for t in tree_preds],
         "upper": [t[1] for t in tree_preds],
     }

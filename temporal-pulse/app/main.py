@@ -123,6 +123,7 @@ async def correlation_id_middleware(request: Request, call_next: Any) -> Respons
     return response
 
 
+@app.get("/health", response_model=HealthResponse, tags=["ops"], include_in_schema=False)
 @app.get("/api/v1/health", response_model=HealthResponse, tags=["ops"])
 async def health_check(db: Session = Depends(get_db)) -> HealthResponse:
     """Liveness and readiness check."""
@@ -141,12 +142,14 @@ async def health_check(db: Session = Depends(get_db)) -> HealthResponse:
     )
 
 
+@app.get("/version", response_model=VersionResponse, tags=["ops"], include_in_schema=False)
 @app.get("/api/v1/version", response_model=VersionResponse, tags=["ops"])
 async def version() -> VersionResponse:
     """Return current API and model versions."""
     return VersionResponse(api_version=API_VERSION, model_version=get_model_version())
 
 
+@app.get("/metrics", response_model=MetricsResponse, tags=["ops"], include_in_schema=False)
 @app.get("/api/v1/metrics", response_model=MetricsResponse, tags=["ops"])
 async def metrics() -> MetricsResponse:
     """Return aggregated prediction and latency metrics."""

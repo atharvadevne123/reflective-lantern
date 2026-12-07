@@ -150,11 +150,11 @@ def test_train_anomaly_detector_various_sizes(n: int) -> None:
             "humidity": rng.uniform(30, 60, n),
         }
     )
-    model = train_anomaly_detector(data)
-    assert model is not None
-    sample = data.iloc[0].to_dict()
-    score = score_anomaly(model, sample)
-    assert isinstance(score, float)
+    if_model, scaler = train_anomaly_detector(data)
+    assert if_model is not None
+    sample = data.values[:1]
+    scores = score_anomaly(sample, if_model, scaler)
+    assert isinstance(float(scores[0]), float)
 
 
 def test_get_model_version_returns_string() -> None:

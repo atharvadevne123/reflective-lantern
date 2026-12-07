@@ -135,11 +135,13 @@ class TestSensorReadingEdgeCases:
         r = SensorReading(sensor_id=sensor_id, timestamp="2026-01-01T00:00:00", values={"t": 1.0})
         assert r.sensor_id == sensor_id
 
-    def test_empty_values_accepted(self) -> None:
+    def test_empty_values_rejected(self) -> None:
+        from pydantic import ValidationError
+
         from app.schemas import SensorReading
 
-        r = SensorReading(sensor_id="s1", timestamp="2026-01-01T00:00:00", values={})
-        assert r.values == {}
+        with pytest.raises(ValidationError):
+            SensorReading(sensor_id="s1", timestamp="2026-01-01T00:00:00", values={})
 
     def test_multiple_channels_in_values(self) -> None:
         from app.schemas import SensorReading

@@ -5,9 +5,12 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+if TYPE_CHECKING:
+    import pandas as pd
 from sklearn.ensemble import IsolationForest, RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.model_selection import cross_val_score
@@ -25,13 +28,16 @@ _MODEL_VERSION: str = "untrained"
 
 
 def train_anomaly_detector(
-    X: np.ndarray,
+    X: np.ndarray | "pd.DataFrame",
     contamination: float = 0.05,
     n_estimators: int = 100,
     random_state: int = 42,
 ) -> tuple[IsolationForest, RobustScaler]:
     """Train Isolation Forest anomaly detector with robust scaling."""
     global _IF_MODEL, _SCALER, _MODEL_VERSION
+
+    if hasattr(X, "values"):
+        X = X.values
 
     scaler = RobustScaler()
     X_scaled = scaler.fit_transform(X)
