@@ -141,4 +141,36 @@ def is_transient(exc: Exception) -> bool:
     return isinstance(exc, (ConnectionError, TimeoutError, urllib.error.URLError, OSError))
 
 
-__all__ = ["is_transient", "retry", "retry_on_network_error", "with_retry"]
+def retry_with_fallback(
+    func: Callable,
+    fallback: Any,
+    *args: Any,
+    max_attempts: int = 3,
+    **kwargs: Any,
+) -> Any:
+    """Call *func* and return *fallback* if all attempts fail.
+
+    Args:
+        func: Callable to invoke.
+        fallback: Value returned when all attempts raise an exception.
+        *args: Positional arguments forwarded to func.
+        max_attempts: Maximum number of total attempts.
+        **kwargs: Keyword arguments forwarded to func.
+
+    Returns:
+        Result of func on success, or fallback on exhausted retries.
+    """
+    try:
+        return with_retry(func, *args, max_attempts=max_attempts, **kwargs)
+    except Exception as exc:
+        logger.warning("All %d attempts failed (%s), returning fallback", max_attempts, exc)
+        return fallback
+
+
+__all__ = [
+    "is_transient",
+    "retry",
+    "retry_on_network_error",
+    "retry_with_fallback",
+    "with_retry",
+]
