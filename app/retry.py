@@ -167,9 +167,36 @@ def retry_with_fallback(
         return fallback
 
 
+def retry_count(func: Callable, *args: Any, exceptions: tuple[type[Exception], ...] = (Exception,), max_attempts: int = 3, **kwargs: Any) -> tuple[Any, int]:
+    """Call *func* and return both the result and the number of attempts made.
+
+    Args:
+        func: Callable to invoke.
+        *args: Positional arguments forwarded to func.
+        exceptions: Exception types that trigger a retry.
+        max_attempts: Maximum number of total attempts.
+        **kwargs: Keyword arguments forwarded to func.
+
+    Returns:
+        Tuple of (result, attempts_used) where attempts_used is 1 on first success.
+
+    Raises:
+        Exception: Last exception raised after all attempts are exhausted.
+    """
+    last_exc: Exception | None = None
+    for attempts in range(1, max_attempts + 1):
+        try:
+            result = func(*args, **kwargs)
+            return result, attempts
+        except exceptions as exc:  # type: ignore[misc]
+            last_exc = exc
+    raise last_exc  # type: ignore[misc]
+
+
 __all__ = [
     "is_transient",
     "retry",
+    "retry_count",
     "retry_on_network_error",
     "retry_with_fallback",
     "with_retry",
