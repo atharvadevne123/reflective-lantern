@@ -35,7 +35,7 @@ class TestIncrementExtended:
         assert snap["counters"]["b"] == 7
 
     def test_accumulates_across_calls(self) -> None:
-        for i in range(10):
+        for _i in range(10):
             mc.increment("sum_me")
         assert mc.snapshot()["counters"]["sum_me"] == 10
 
