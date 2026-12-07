@@ -50,14 +50,10 @@ class TestKmPerLitreExtended:
         assert km_per_litre(100.0, -5.0) == pytest.approx(0.0)
 
     def test_proportional_to_distance(self) -> None:
-        assert km_per_litre(200.0, 10.0) == pytest.approx(
-            2 * km_per_litre(100.0, 10.0), rel=1e-6
-        )
+        assert km_per_litre(200.0, 10.0) == pytest.approx(2 * km_per_litre(100.0, 10.0), rel=1e-6)
 
     def test_inversely_proportional_to_fuel(self) -> None:
-        assert km_per_litre(100.0, 5.0) == pytest.approx(
-            2 * km_per_litre(100.0, 10.0), rel=1e-6
-        )
+        assert km_per_litre(100.0, 5.0) == pytest.approx(2 * km_per_litre(100.0, 10.0), rel=1e-6)
 
 
 class TestEfficiencyScoreExtended:

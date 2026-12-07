@@ -81,6 +81,7 @@ class TestComputeDriftExtended:
     @pytest.mark.parametrize("n", [10, 25, 100, 500])
     def test_various_sample_sizes(self, n):
         import random
+
         random.seed(42)
         ref = [random.random() for _ in range(n)]
         cur = [random.random() for _ in range(n)]
@@ -112,9 +113,9 @@ class TestLogPredictionExtended:
     def test_log_multiple_predictions(self, db):
         for i in range(5):
             log_prediction(db, f"CLM-MULTI-{i}", 0.1 * i, "low", 4)
-        count = db.query(ClaimPrediction).filter(
-            ClaimPrediction.claim_id.like("CLM-MULTI-%")
-        ).count()
+        count = (
+            db.query(ClaimPrediction).filter(ClaimPrediction.claim_id.like("CLM-MULTI-%")).count()
+        )
         assert count >= 5
 
     def test_log_prediction_triage_stored(self, db):

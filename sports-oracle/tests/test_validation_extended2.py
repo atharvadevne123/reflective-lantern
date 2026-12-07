@@ -165,8 +165,7 @@ class TestValidateMatchFeaturesExtended:
             assert result["home_rest_days"] == days
 
     def test_missing_optional_field_no_error(self):
-        features = {k: v for k, v in self._base_features().items()
-                    if k != "h2h_draws"}
+        features = {k: v for k, v in self._base_features().items() if k != "h2h_draws"}
         result = validate_match_features(features)
         assert "h2h_draws" not in result
 

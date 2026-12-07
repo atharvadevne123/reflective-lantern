@@ -41,8 +41,15 @@ class TestBuildSignatureMatrixExtended:
         assert matrix.dtype == np.float32
 
     def test_values_are_log1p_transformed(self) -> None:
-        records = [{"depth_km": 0.0, "p_wave_amplitude": 0.0, "s_wave_amplitude": 0.0,
-                    "epicentral_distance_km": 0.0, "station_count": 0.0}]
+        records = [
+            {
+                "depth_km": 0.0,
+                "p_wave_amplitude": 0.0,
+                "s_wave_amplitude": 0.0,
+                "epicentral_distance_km": 0.0,
+                "station_count": 0.0,
+            }
+        ]
         matrix = build_signature_matrix(records)
         assert matrix[0, 0] == pytest.approx(np.log1p(0.0))
 

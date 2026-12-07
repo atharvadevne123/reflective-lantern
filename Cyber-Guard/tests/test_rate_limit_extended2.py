@@ -29,6 +29,7 @@ class TestPrune:
 
     def test_keeps_recent_timestamps(self):
         import time
+
         now = time.time()
         bucket = deque([now - 10, now - 5, now])
         _prune(bucket, now)
@@ -36,6 +37,7 @@ class TestPrune:
 
     def test_mixed_timestamps(self):
         import time
+
         now = time.time()
         bucket = deque([0.0, now - 10])
         _prune(bucket, now)
@@ -48,6 +50,7 @@ class TestPrune:
 
     def test_window_boundary(self):
         import time
+
         now = time.time()
         cutoff = now - WINDOW_SECONDS
         bucket = deque([cutoff - 1, cutoff, cutoff + 1])
@@ -64,7 +67,9 @@ class TestClientKey:
                     if name == "X-Forwarded-For":
                         return "10.0.0.1, 192.168.1.1"
                     return default
+
             client = None
+
         req = FakeRequest()
         assert _client_key(req) == "10.0.0.1"
 
@@ -74,8 +79,10 @@ class TestClientKey:
                 @staticmethod
                 def get(name, default=None):
                     return default
+
             class client:
                 host = "1.2.3.4"
+
         req = FakeRequest()
         assert _client_key(req) == "1.2.3.4"
 
@@ -85,7 +92,9 @@ class TestClientKey:
                 @staticmethod
                 def get(name, default=None):
                     return default
+
             client = None
+
         req = FakeRequest()
         assert _client_key(req) == "unknown"
 
@@ -97,7 +106,9 @@ class TestClientKey:
                     if name == "X-Forwarded-For":
                         return "  192.168.0.1  , 10.0.0.1"
                     return default
+
             client = None
+
         req = FakeRequest()
         assert _client_key(req) == "192.168.0.1"
 
@@ -115,6 +126,7 @@ class TestResetRateLimitState:
         import time
 
         from app.rate_limit import _HITS
+
         _HITS["some-ip"].append(time.time())
         reset_rate_limit_state()
         assert len(_HITS) == 0
@@ -123,4 +135,5 @@ class TestResetRateLimitState:
         reset_rate_limit_state()
         reset_rate_limit_state()
         from app.rate_limit import _HITS
+
         assert len(_HITS) == 0

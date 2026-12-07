@@ -51,26 +51,46 @@ class TestComponentScoresExtended:
         assert set(c.keys()) == {"anomaly", "overdue_maintenance", "age", "mileage"}
 
     def test_anomaly_clamped_above_one(self) -> None:
-        inp = RiskInput("v", anomaly_score=5.0, days_maintenance_overdue=0,
-                        vehicle_age_years=0.0, odometer_km=0.0)
+        inp = RiskInput(
+            "v",
+            anomaly_score=5.0,
+            days_maintenance_overdue=0,
+            vehicle_age_years=0.0,
+            odometer_km=0.0,
+        )
         c = component_scores(inp)
         assert c["anomaly"] == pytest.approx(1.0)
 
     def test_anomaly_clamped_below_zero(self) -> None:
-        inp = RiskInput("v", anomaly_score=-1.0, days_maintenance_overdue=0,
-                        vehicle_age_years=0.0, odometer_km=0.0)
+        inp = RiskInput(
+            "v",
+            anomaly_score=-1.0,
+            days_maintenance_overdue=0,
+            vehicle_age_years=0.0,
+            odometer_km=0.0,
+        )
         c = component_scores(inp)
         assert c["anomaly"] == pytest.approx(0.0)
 
     def test_overdue_90_days_gives_one(self) -> None:
-        inp = RiskInput("v", anomaly_score=0.0, days_maintenance_overdue=90,
-                        vehicle_age_years=0.0, odometer_km=0.0)
+        inp = RiskInput(
+            "v",
+            anomaly_score=0.0,
+            days_maintenance_overdue=90,
+            vehicle_age_years=0.0,
+            odometer_km=0.0,
+        )
         c = component_scores(inp)
         assert c["overdue_maintenance"] == pytest.approx(1.0)
 
     def test_overdue_45_days_gives_half(self) -> None:
-        inp = RiskInput("v", anomaly_score=0.0, days_maintenance_overdue=45,
-                        vehicle_age_years=0.0, odometer_km=0.0)
+        inp = RiskInput(
+            "v",
+            anomaly_score=0.0,
+            days_maintenance_overdue=45,
+            vehicle_age_years=0.0,
+            odometer_km=0.0,
+        )
         c = component_scores(inp)
         assert c["overdue_maintenance"] == pytest.approx(0.5, abs=0.01)
 
@@ -97,10 +117,20 @@ class TestCompositeRiskScoreExtended:
             assert 0.0 <= score <= 1.0
 
     def test_higher_anomaly_increases_score(self) -> None:
-        low = RiskInput("v", anomaly_score=0.0, days_maintenance_overdue=0,
-                        vehicle_age_years=5.0, odometer_km=100_000.0)
-        high = RiskInput("v", anomaly_score=1.0, days_maintenance_overdue=0,
-                         vehicle_age_years=5.0, odometer_km=100_000.0)
+        low = RiskInput(
+            "v",
+            anomaly_score=0.0,
+            days_maintenance_overdue=0,
+            vehicle_age_years=5.0,
+            odometer_km=100_000.0,
+        )
+        high = RiskInput(
+            "v",
+            anomaly_score=1.0,
+            days_maintenance_overdue=0,
+            vehicle_age_years=5.0,
+            odometer_km=100_000.0,
+        )
         assert composite_risk_score(high) > composite_risk_score(low)
 
 

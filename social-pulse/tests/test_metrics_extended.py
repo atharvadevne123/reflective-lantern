@@ -26,8 +26,13 @@ class TestPredictionMetricsToDict:
         m = _make_metrics()
         d = m.to_dict()
         expected = {
-            "total_predictions", "viral_count", "viral_rate",
-            "avg_confidence", "avg_latency_ms", "model_version", "drifted_features",
+            "total_predictions",
+            "viral_count",
+            "viral_rate",
+            "avg_confidence",
+            "avg_latency_ms",
+            "model_version",
+            "drifted_features",
         }
         assert set(d.keys()) == expected
 

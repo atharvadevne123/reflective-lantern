@@ -14,7 +14,14 @@ from app.stats import (
 class TestNeighborhoodPriceStats:
     def test_empty_returns_zeros(self):
         result = neighborhood_price_stats([])
-        assert result == {"mean": 0.0, "median": 0.0, "std_dev": 0.0, "min": 0.0, "max": 0.0, "count": 0}
+        assert result == {
+            "mean": 0.0,
+            "median": 0.0,
+            "std_dev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "count": 0,
+        }
 
     def test_single_value(self):
         result = neighborhood_price_stats([500000.0])
@@ -49,9 +56,14 @@ class TestNeighborhoodPriceStats:
         result = neighborhood_price_stats([1.0, 2.0])
         assert set(result.keys()) == {"mean", "median", "std_dev", "min", "max", "count"}
 
-    @pytest.mark.parametrize("prices", [
-        [100.0], [100.0, 200.0], [1.0, 2.0, 3.0, 4.0, 5.0],
-    ])
+    @pytest.mark.parametrize(
+        "prices",
+        [
+            [100.0],
+            [100.0, 200.0],
+            [1.0, 2.0, 3.0, 4.0, 5.0],
+        ],
+    )
     def test_various_inputs(self, prices):
         result = neighborhood_price_stats(prices)
         assert result["count"] == len(prices)
@@ -115,11 +127,14 @@ class TestPropertyInvestmentScore:
         above_market = property_investment_score(0.05, 400.0, 300.0, 0.06)
         assert below_market > above_market
 
-    @pytest.mark.parametrize("cap,sqft,market,yield_", [
-        (0.05, 300.0, 300.0, 0.06),
-        (0.08, 200.0, 300.0, 0.08),
-        (0.03, 400.0, 300.0, 0.04),
-    ])
+    @pytest.mark.parametrize(
+        "cap,sqft,market,yield_",
+        [
+            (0.05, 300.0, 300.0, 0.06),
+            (0.08, 200.0, 300.0, 0.08),
+            (0.03, 400.0, 300.0, 0.04),
+        ],
+    )
     def test_various_inputs_in_range(self, cap, sqft, market, yield_):
         result = property_investment_score(cap, sqft, market, yield_)
         assert 0.0 <= result <= 10.0

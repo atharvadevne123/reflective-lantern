@@ -32,19 +32,19 @@ class TestValidateWinLossDrawsExtended:
             validate_win_loss_draws(3, 2, 2)
 
     @pytest.mark.parametrize(
-        ("w", "d", "l"),
+        ("w", "d", "losses"),
         [(1, 0, 0), (0, 1, 0), (0, 0, 1), (2, 2, 1), (5, 0, 0)],
     )
-    def test_valid_combinations(self, w: int, d: int, l: int) -> None:
-        validate_win_loss_draws(w, d, l)
+    def test_valid_combinations(self, w: int, d: int, losses: int) -> None:
+        validate_win_loss_draws(w, d, losses)
 
     @pytest.mark.parametrize(
-        ("w", "d", "l"),
+        ("w", "d", "losses"),
         [(3, 2, 2), (5, 1, 0), (0, 0, 10)],
     )
-    def test_invalid_combinations(self, w: int, d: int, l: int) -> None:
+    def test_invalid_combinations(self, w: int, d: int, losses: int) -> None:
         with pytest.raises(ValueError):
-            validate_win_loss_draws(w, d, l)
+            validate_win_loss_draws(w, d, losses)
 
 
 class TestValidateProbabilityBoundsExtended:

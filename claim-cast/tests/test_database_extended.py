@@ -72,12 +72,14 @@ class TestClaimPredictionModel:
         assert record.created_at is not None
 
     def test_query_by_claim_id(self, db):
-        db.add(ClaimPrediction(
-            claim_id="CLM-QUERY-001",
-            severity_score=0.7,
-            severity_label="high",
-            triage_priority=1,
-        ))
+        db.add(
+            ClaimPrediction(
+                claim_id="CLM-QUERY-001",
+                severity_score=0.7,
+                severity_label="high",
+                triage_priority=1,
+            )
+        )
         db.commit()
         result = db.query(ClaimPrediction).filter_by(claim_id="CLM-QUERY-001").first()
         assert result is not None
@@ -85,12 +87,14 @@ class TestClaimPredictionModel:
 
     def test_multiple_predictions_same_claim(self, db):
         for i in range(3):
-            db.add(ClaimPrediction(
-                claim_id="CLM-MULTI-QUERY",
-                severity_score=0.1 * (i + 1),
-                severity_label="low",
-                triage_priority=4,
-            ))
+            db.add(
+                ClaimPrediction(
+                    claim_id="CLM-MULTI-QUERY",
+                    severity_score=0.1 * (i + 1),
+                    severity_label="low",
+                    triage_priority=4,
+                )
+            )
         db.commit()
         count = db.query(ClaimPrediction).filter_by(claim_id="CLM-MULTI-QUERY").count()
         assert count >= 3
@@ -107,12 +111,15 @@ class TestClaimPredictionModel:
         db.refresh(record)
         assert isinstance(record.severity_score, float)
 
-    @pytest.mark.parametrize("label,priority", [
-        ("low", 4),
-        ("medium", 3),
-        ("high", 2),
-        ("critical", 1),
-    ])
+    @pytest.mark.parametrize(
+        "label,priority",
+        [
+            ("low", 4),
+            ("medium", 3),
+            ("high", 2),
+            ("critical", 1),
+        ],
+    )
     def test_all_severity_labels(self, db, label, priority):
         record = ClaimPrediction(
             claim_id=f"CLM-SEV-{label}",
@@ -171,13 +178,15 @@ class TestDriftLogModel:
         assert record.created_at is not None
 
     def test_query_drifted_features(self, db):
-        db.add(DriftLog(
-            feature_name="geo_risk_tier",
-            ks_statistic=0.9,
-            p_value=0.001,
-            drift_detected=1,
-            sample_size=200,
-        ))
+        db.add(
+            DriftLog(
+                feature_name="geo_risk_tier",
+                ks_statistic=0.9,
+                p_value=0.001,
+                drift_detected=1,
+                sample_size=200,
+            )
+        )
         db.commit()
         drifted = db.query(DriftLog).filter(DriftLog.drift_detected == 1).all()
         assert len(drifted) >= 1
@@ -185,13 +194,15 @@ class TestDriftLogModel:
 
     def test_count_drift_logs(self, db):
         before = db.query(DriftLog).count()
-        db.add(DriftLog(
-            feature_name="new_feature",
-            ks_statistic=0.2,
-            p_value=0.3,
-            drift_detected=0,
-            sample_size=50,
-        ))
+        db.add(
+            DriftLog(
+                feature_name="new_feature",
+                ks_statistic=0.2,
+                p_value=0.3,
+                drift_detected=0,
+                sample_size=50,
+            )
+        )
         db.commit()
         after = db.query(DriftLog).count()
         assert after == before + 1

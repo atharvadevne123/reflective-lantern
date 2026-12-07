@@ -40,38 +40,50 @@ class TestApplyPriorityRulesExtended:
 
     def test_gold_tier_outage_forces_p1(self):
         pred = self._base_prediction("P2")
-        result = apply_priority_rules(pred, {
-            "description": "slow system",
-            "customer_tier": "Gold",
-            "incident_type": "outage",
-        })
+        result = apply_priority_rules(
+            pred,
+            {
+                "description": "slow system",
+                "customer_tier": "Gold",
+                "incident_type": "outage",
+            },
+        )
         assert result["priority"] == "P1"
 
     def test_gold_tier_data_loss_forces_p1(self):
         pred = self._base_prediction("P2")
-        result = apply_priority_rules(pred, {
-            "description": "some issue",
-            "customer_tier": "Gold",
-            "incident_type": "data_loss",
-        })
+        result = apply_priority_rules(
+            pred,
+            {
+                "description": "some issue",
+                "customer_tier": "Gold",
+                "incident_type": "data_loss",
+            },
+        )
         assert result["priority"] == "P1"
 
     def test_gold_tier_non_p1_incident_no_override(self):
         pred = self._base_prediction("P3")
-        result = apply_priority_rules(pred, {
-            "description": "slow query",
-            "customer_tier": "Gold",
-            "incident_type": "performance",
-        })
+        result = apply_priority_rules(
+            pred,
+            {
+                "description": "slow query",
+                "customer_tier": "Gold",
+                "incident_type": "performance",
+            },
+        )
         assert result["priority"] == "P3"
 
     def test_silver_tier_outage_no_override(self):
         pred = self._base_prediction("P3")
-        result = apply_priority_rules(pred, {
-            "description": "slow query",
-            "customer_tier": "Silver",
-            "incident_type": "outage",
-        })
+        result = apply_priority_rules(
+            pred,
+            {
+                "description": "slow query",
+                "customer_tier": "Silver",
+                "incident_type": "outage",
+            },
+        )
         assert result["priority"] == "P3"
 
     def test_already_p1_no_redundant_override(self):
@@ -123,15 +135,18 @@ class TestApplyPriorityRulesExtended:
 
 
 class TestSeverityLabelExtended:
-    @pytest.mark.parametrize("priority,expected", [
-        ("P1", "Critical"),
-        ("P2", "High"),
-        ("P3", "Medium"),
-        ("P4", "Low"),
-        ("P5", "Unknown"),
-        ("", "Unknown"),
-        ("unknown", "Unknown"),
-    ])
+    @pytest.mark.parametrize(
+        "priority,expected",
+        [
+            ("P1", "Critical"),
+            ("P2", "High"),
+            ("P3", "Medium"),
+            ("P4", "Low"),
+            ("P5", "Unknown"),
+            ("", "Unknown"),
+            ("unknown", "Unknown"),
+        ],
+    )
     def test_all_priorities(self, priority, expected):
         assert severity_label(priority) == expected
 

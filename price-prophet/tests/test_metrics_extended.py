@@ -102,7 +102,9 @@ class TestRSquaredExtended:
     def test_bad_fit_negative_r2(self) -> None:
         actual = [1.0, 2.0, 3.0]
         pred = [3.0, 2.0, 1.0]
-        assert r_squared(actual, pred) < 0.0 or r_squared(actual, pred) == pytest.approx(0.0, abs=0.5)
+        assert r_squared(actual, pred) < 0.0 or r_squared(actual, pred) == pytest.approx(
+            0.0, abs=0.5
+        )
 
 
 class TestRevenueUpliftExtended:

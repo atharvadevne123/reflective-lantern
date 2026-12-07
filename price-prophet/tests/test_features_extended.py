@@ -29,11 +29,14 @@ class TestPriceRatioExtended:
     def test_zero_price_gives_zero(self) -> None:
         assert price_ratio(0.0, 100.0) == pytest.approx(0.0)
 
-    @pytest.mark.parametrize("price,ref,expected", [
-        (100.0, 100.0, 1.0),
-        (150.0, 100.0, 1.5),
-        (75.0, 100.0, 0.75),
-    ])
+    @pytest.mark.parametrize(
+        "price,ref,expected",
+        [
+            (100.0, 100.0, 1.0),
+            (150.0, 100.0, 1.5),
+            (75.0, 100.0, 0.75),
+        ],
+    )
     def test_various_values(self, price: float, ref: float, expected: float) -> None:
         assert price_ratio(price, ref) == pytest.approx(expected)
 

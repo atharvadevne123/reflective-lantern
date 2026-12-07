@@ -15,6 +15,7 @@ from app.tracking import (
 class TestIsTrackingEnabled:
     def test_disabled_without_uri(self):
         import app.tracking as t
+
         original = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -30,6 +31,7 @@ class TestIsTrackingEnabled:
 class TestTrackRun:
     def test_no_op_when_tracking_disabled(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -42,6 +44,7 @@ class TestTrackRun:
 
     def test_context_manager_completes(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -52,6 +55,7 @@ class TestTrackRun:
 
     def test_exception_propagates(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -65,6 +69,7 @@ class TestTrackRun:
 class TestLogMetrics:
     def test_no_op_when_disabled(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -74,6 +79,7 @@ class TestLogMetrics:
 
     def test_accepts_int_values(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -83,6 +89,7 @@ class TestLogMetrics:
 
     def test_ignores_non_numeric_values(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -94,6 +101,7 @@ class TestLogMetrics:
 class TestLogParams:
     def test_no_op_when_disabled(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:
@@ -103,6 +111,7 @@ class TestLogParams:
 
     def test_empty_dict_no_error(self):
         import app.tracking as t
+
         original_uri = t.MLFLOW_TRACKING_URI
         t.MLFLOW_TRACKING_URI = ""
         try:

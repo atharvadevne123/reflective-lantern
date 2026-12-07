@@ -85,6 +85,7 @@ class TestBuildIndex:
 class TestSearchSimilarMatches:
     def test_no_index_returns_empty(self):
         import app.similarity as sim
+
         original = sim._INDEX
         sim._INDEX = None
         try:

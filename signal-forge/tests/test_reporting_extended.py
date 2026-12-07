@@ -26,73 +26,104 @@ def _report(**overrides) -> dict:
 class TestFormatPredictionReportExtended:
     def test_has_ticker(self) -> None:
         result = format_prediction_report(
-            ticker="TSLA", regime="bearish", confidence=0.6, risk_score=0.7,
-            features={}, similar_periods=[]
+            ticker="TSLA",
+            regime="bearish",
+            confidence=0.6,
+            risk_score=0.7,
+            features={},
+            similar_periods=[],
         )
         assert result["ticker"] == "TSLA"
 
     def test_has_regime(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="neutral", confidence=0.5, risk_score=0.5,
-            features={}, similar_periods=[]
+            ticker="X",
+            regime="neutral",
+            confidence=0.5,
+            risk_score=0.5,
+            features={},
+            similar_periods=[],
         )
         assert result["regime"] == "neutral"
 
     def test_confidence_rounded(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.123456, risk_score=0.5,
-            features={}, similar_periods=[]
+            ticker="X",
+            regime="X",
+            confidence=0.123456,
+            risk_score=0.5,
+            features={},
+            similar_periods=[],
         )
         assert result["confidence"] == pytest.approx(0.1235, abs=0.0001)
 
     def test_risk_score_rounded(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.123456,
-            features={}, similar_periods=[]
+            ticker="X",
+            regime="X",
+            confidence=0.5,
+            risk_score=0.123456,
+            features={},
+            similar_periods=[],
         )
         assert result["risk_score"] == pytest.approx(0.1235, abs=0.0001)
 
     def test_has_risk_tier(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.5,
-            features={}, similar_periods=[]
+            ticker="X", regime="X", confidence=0.5, risk_score=0.5, features={}, similar_periods=[]
         )
         assert "risk_tier" in result
 
     def test_similar_periods_count(self) -> None:
         periods = [{"p": i} for i in range(5)]
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.5,
-            features={}, similar_periods=periods
+            ticker="X",
+            regime="X",
+            confidence=0.5,
+            risk_score=0.5,
+            features={},
+            similar_periods=periods,
         )
         assert result["similar_periods_count"] == 5
 
     def test_similar_periods_capped_at_three(self) -> None:
         periods = [{"p": i} for i in range(5)]
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.5,
-            features={}, similar_periods=periods
+            ticker="X",
+            regime="X",
+            confidence=0.5,
+            risk_score=0.5,
+            features={},
+            similar_periods=periods,
         )
         assert len(result["similar_periods"]) <= 3
 
     def test_model_version_stored(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.5,
-            features={}, similar_periods=[], model_version="2.0.0"
+            ticker="X",
+            regime="X",
+            confidence=0.5,
+            risk_score=0.5,
+            features={},
+            similar_periods=[],
+            model_version="2.0.0",
         )
         assert result["model_version"] == "2.0.0"
 
     def test_has_generated_at(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.5,
-            features={}, similar_periods=[]
+            ticker="X", regime="X", confidence=0.5, risk_score=0.5, features={}, similar_periods=[]
         )
         assert "generated_at" in result
 
     def test_features_rounded(self) -> None:
         result = format_prediction_report(
-            ticker="X", regime="X", confidence=0.5, risk_score=0.5,
-            features={"v": 0.123456}, similar_periods=[]
+            ticker="X",
+            regime="X",
+            confidence=0.5,
+            risk_score=0.5,
+            features={"v": 0.123456},
+            similar_periods=[],
         )
         assert result["features"]["v"] == pytest.approx(0.1235, abs=0.0001)
 

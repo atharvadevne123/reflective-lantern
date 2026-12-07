@@ -16,8 +16,11 @@ from app.similarity import SIGNATURE_COLUMNS
 
 def _make_df(n: int = 50) -> pd.DataFrame:
     import numpy as np
+
     rng = np.random.default_rng(42)
-    return pd.DataFrame(rng.uniform(0.1, 10.0, (n, len(SIGNATURE_COLUMNS))), columns=SIGNATURE_COLUMNS)
+    return pd.DataFrame(
+        rng.uniform(0.1, 10.0, (n, len(SIGNATURE_COLUMNS))), columns=SIGNATURE_COLUMNS
+    )
 
 
 class TestContamination:

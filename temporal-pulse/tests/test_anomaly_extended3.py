@@ -67,11 +67,14 @@ class TestNormaliseScores:
         result = normalise_scores([7.0])
         assert result == [0.0]
 
-    @pytest.mark.parametrize("scores", [
-        [0.0, 1.0, 2.0],
-        [100.0, 200.0, 300.0],
-        [-1.0, 0.0, 1.0],
-    ])
+    @pytest.mark.parametrize(
+        "scores",
+        [
+            [0.0, 1.0, 2.0],
+            [100.0, 200.0, 300.0],
+            [-1.0, 0.0, 1.0],
+        ],
+    )
     def test_normalised_in_0_1(self, scores):
         result = normalise_scores(scores)
         assert all(0.0 <= v <= 1.0 for v in result)

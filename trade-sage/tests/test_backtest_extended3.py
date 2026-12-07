@@ -102,8 +102,15 @@ class TestSummariseBacktest:
 
     def test_has_expected_keys(self):
         summary = summarise_backtest(self._base_result())
-        expected = {"total_return_pct", "annualised_return_pct", "max_drawdown_pct",
-                    "sharpe_ratio", "n_trades", "win_rate_pct", "equity_curve_length"}
+        expected = {
+            "total_return_pct",
+            "annualised_return_pct",
+            "max_drawdown_pct",
+            "sharpe_ratio",
+            "n_trades",
+            "win_rate_pct",
+            "equity_curve_length",
+        }
         assert set(summary.keys()) == expected
 
     def test_total_return_pct_scaled(self):

@@ -143,14 +143,17 @@ class TestIsHighRiskClaimExtended:
         result = is_high_risk_claim(100000.0, 100000.0, 0)
         assert result is True
 
-    @pytest.mark.parametrize("claimed,limit,prior,expected", [
-        (70000, 100000, 1, True),
-        (40000, 100000, 5, True),
-        (10000, 100000, 1, False),
-        (60001, 100000, 0, True),
-        (1000, 50000, 0, False),
-        (0, 100000, 10, True),
-    ])
+    @pytest.mark.parametrize(
+        "claimed,limit,prior,expected",
+        [
+            (70000, 100000, 1, True),
+            (40000, 100000, 5, True),
+            (10000, 100000, 1, False),
+            (60001, 100000, 0, True),
+            (1000, 50000, 0, False),
+            (0, 100000, 10, True),
+        ],
+    )
     def test_parametrized_high_risk_cases(self, claimed, limit, prior, expected):
         result = is_high_risk_claim(float(claimed), float(limit), float(prior))
         assert result == expected

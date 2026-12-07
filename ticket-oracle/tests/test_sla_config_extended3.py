@@ -72,14 +72,17 @@ class TestSlaDeadlineExtended:
         result = sla_deadline("P2", "Gold")
         assert isinstance(result, datetime)
 
-    @pytest.mark.parametrize("priority,tier,expected_hours", [
-        ("P1", "Gold", 0.5),
-        ("P1", "Standard", 1.0),
-        ("P2", "Gold", 2.0),
-        ("P2", "Silver", 3.0),
-        ("P3", "Standard", 24.0),
-        ("P4", "Bronze", 90.0),
-    ])
+    @pytest.mark.parametrize(
+        "priority,tier,expected_hours",
+        [
+            ("P1", "Gold", 0.5),
+            ("P1", "Standard", 1.0),
+            ("P2", "Gold", 2.0),
+            ("P2", "Silver", 3.0),
+            ("P3", "Standard", 24.0),
+            ("P4", "Bronze", 90.0),
+        ],
+    )
     def test_all_priority_tier_combinations(self, priority, tier, expected_hours):
         base = datetime(2026, 6, 1, 0, 0, 0, tzinfo=UTC)
         result = sla_deadline(priority, tier, created_at=base)
@@ -120,12 +123,15 @@ class TestTimeToBreach:
         result = time_to_breach("P2", "Gold", 60.0)
         assert isinstance(result, float)
 
-    @pytest.mark.parametrize("priority,tier,age_minutes", [
-        ("P1", "Gold", 10.0),
-        ("P2", "Silver", 100.0),
-        ("P3", "Standard", 1000.0),
-        ("P4", "Bronze", 5000.0),
-    ])
+    @pytest.mark.parametrize(
+        "priority,tier,age_minutes",
+        [
+            ("P1", "Gold", 10.0),
+            ("P2", "Silver", 100.0),
+            ("P3", "Standard", 1000.0),
+            ("P4", "Bronze", 5000.0),
+        ],
+    )
     def test_various_combinations(self, priority, tier, age_minutes):
         result = time_to_breach(priority, tier, age_minutes)
         assert isinstance(result, float)
@@ -137,8 +143,11 @@ class TestSlaSummaryExtended:
     def test_has_all_required_keys(self):
         result = sla_summary("P2", "Gold", 60.0)
         required_keys = {
-            "priority", "customer_tier", "sla_window_hours",
-            "minutes_remaining", "breached"
+            "priority",
+            "customer_tier",
+            "sla_window_hours",
+            "minutes_remaining",
+            "breached",
         }
         assert required_keys.issubset(set(result.keys()))
 

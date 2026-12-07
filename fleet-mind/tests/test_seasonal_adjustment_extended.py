@@ -38,11 +38,23 @@ class TestSeasonForDateExtended:
     def test_november_is_autumn(self) -> None:
         assert season_for_date(date(2024, 11, 30)) == "autumn"
 
-    @pytest.mark.parametrize("month,expected", [
-        (1, "winter"), (2, "winter"), (3, "spring"), (4, "spring"),
-        (5, "spring"), (6, "summer"), (7, "summer"), (8, "summer"),
-        (9, "autumn"), (10, "autumn"), (11, "autumn"), (12, "winter"),
-    ])
+    @pytest.mark.parametrize(
+        "month,expected",
+        [
+            (1, "winter"),
+            (2, "winter"),
+            (3, "spring"),
+            (4, "spring"),
+            (5, "spring"),
+            (6, "summer"),
+            (7, "summer"),
+            (8, "summer"),
+            (9, "autumn"),
+            (10, "autumn"),
+            (11, "autumn"),
+            (12, "winter"),
+        ],
+    )
     def test_all_months(self, month: int, expected: str) -> None:
         d = date(2024, month, 15)
         assert season_for_date(d) == expected

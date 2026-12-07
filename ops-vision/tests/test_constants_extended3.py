@@ -102,12 +102,15 @@ class TestSeverityFromConfidence:
     def test_returns_string(self):
         assert isinstance(severity_from_confidence(0.5), str)
 
-    @pytest.mark.parametrize("conf,expected", [
-        (0.95, "critical"),
-        (0.80, "high"),
-        (0.60, "medium"),
-        (0.20, "low"),
-    ])
+    @pytest.mark.parametrize(
+        "conf,expected",
+        [
+            (0.95, "critical"),
+            (0.80, "high"),
+            (0.60, "medium"),
+            (0.20, "low"),
+        ],
+    )
     def test_various_confidences(self, conf, expected):
         assert severity_from_confidence(conf) == expected
 

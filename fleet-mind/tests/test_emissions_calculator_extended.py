@@ -50,7 +50,9 @@ class TestCo2KgExtended:
 
     @pytest.mark.parametrize("fuel_type", list(FuelType))
     def test_non_negative_co2_for_all_fuel_types(self, fuel_type: FuelType) -> None:
-        e = VehicleEmission("v1", fuel_type, fuel_consumed_litres=10.0, electricity_consumed_kwh=5.0)
+        e = VehicleEmission(
+            "v1", fuel_type, fuel_consumed_litres=10.0, electricity_consumed_kwh=5.0
+        )
         assert co2_kg(e) >= 0.0
 
 

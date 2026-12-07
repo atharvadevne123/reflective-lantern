@@ -30,11 +30,14 @@ class TestLitresPer100km:
         result = litres_per_100km(500.0, 40.0)
         assert result == pytest.approx(8.0)
 
-    @pytest.mark.parametrize("dist,fuel,expected", [
-        (100.0, 10.0, 10.0),
-        (200.0, 16.0, 8.0),
-        (50.0, 5.0, 10.0),
-    ])
+    @pytest.mark.parametrize(
+        "dist,fuel,expected",
+        [
+            (100.0, 10.0, 10.0),
+            (200.0, 16.0, 8.0),
+            (50.0, 5.0, 10.0),
+        ],
+    )
     def test_various_values(self, dist, fuel, expected):
         assert litres_per_100km(dist, fuel) == pytest.approx(expected)
 

@@ -78,11 +78,14 @@ class TestClassifySignal:
         sig = classify_signal(pred, 0.8, 5)
         assert sig.direction == direction
 
-    @pytest.mark.parametrize("conf,strength", [
-        (0.80, SignalStrength.STRONG),
-        (0.65, SignalStrength.MODERATE),
-        (0.50, SignalStrength.WEAK),
-    ])
+    @pytest.mark.parametrize(
+        "conf,strength",
+        [
+            (0.80, SignalStrength.STRONG),
+            (0.65, SignalStrength.MODERATE),
+            (0.50, SignalStrength.WEAK),
+        ],
+    )
     def test_strength_buckets(self, conf, strength):
         sig = classify_signal(1, conf, 5)
         assert sig.strength == strength

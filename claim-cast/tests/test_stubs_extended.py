@@ -60,6 +60,7 @@ class TestMLflowStubExtended:
         log_path = tmp_path / "mlflow_runs.jsonl"
         assert log_path.exists()
         import json
+
         lines = log_path.read_text().strip().split("\n")
         assert len(lines) >= 1
         data = json.loads(lines[-1])
@@ -143,10 +144,13 @@ class TestS3StubExtended:
         assert isinstance(uri, str)
         assert "s3://" in uri
 
-    @pytest.mark.parametrize("bucket_env,prefix_env", [
-        ("custom-bucket", "custom-prefix"),
-        ("prod-artifacts", "models/prod"),
-    ])
+    @pytest.mark.parametrize(
+        "bucket_env,prefix_env",
+        [
+            ("custom-bucket", "custom-prefix"),
+            ("prod-artifacts", "models/prod"),
+        ],
+    )
     def test_upload_respects_env_vars(self, tmp_path, monkeypatch, bucket_env, prefix_env):
         monkeypatch.setenv("S3_BUCKET", bucket_env)
         monkeypatch.setenv("S3_PREFIX", prefix_env)
@@ -155,6 +159,7 @@ class TestS3StubExtended:
         import importlib
 
         import app.s3_stub as s3_mod
+
         importlib.reload(s3_mod)
         uri = s3_mod.upload_artifact(str(f))
         assert bucket_env in uri

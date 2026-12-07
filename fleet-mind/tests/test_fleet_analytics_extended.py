@@ -53,7 +53,9 @@ class TestTotalMaintenanceCostExtended:
         assert total_maintenance_cost([]) == pytest.approx(0.0)
 
     def test_single_vehicle(self) -> None:
-        assert total_maintenance_cost([_summary(maintenance_cost_ytd=500.0)]) == pytest.approx(500.0)
+        assert total_maintenance_cost([_summary(maintenance_cost_ytd=500.0)]) == pytest.approx(
+            500.0
+        )
 
     def test_sum_of_multiple(self) -> None:
         summaries = [_summary(maintenance_cost_ytd=300.0), _summary(maintenance_cost_ytd=700.0)]
@@ -100,7 +102,10 @@ class TestTopAnomalyVehiclesExtended:
         assert counts == sorted(counts, reverse=True)
 
     def test_first_has_highest_anomaly_count(self) -> None:
-        summaries = [_summary(vehicle_id="A", anomaly_count=10), _summary(vehicle_id="B", anomaly_count=2)]
+        summaries = [
+            _summary(vehicle_id="A", anomaly_count=10),
+            _summary(vehicle_id="B", anomaly_count=2),
+        ]
         result = top_anomaly_vehicles(summaries, n=2)
         assert result[0].vehicle_id == "A"
 

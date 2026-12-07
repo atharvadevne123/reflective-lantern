@@ -16,6 +16,7 @@ class TestIsS3Enabled:
     def test_disabled_without_bucket(self, monkeypatch):
         monkeypatch.setenv("S3_BUCKET", "")
         import app.storage as st
+
         st.S3_BUCKET = ""
         assert st.is_s3_enabled() is False
 
@@ -47,6 +48,7 @@ class TestS3KeyFor:
 class TestUploadArtifact:
     def test_returns_none_when_s3_disabled(self, tmp_path):
         import app.storage as st
+
         original = st.S3_BUCKET
         st.S3_BUCKET = ""
         try:
@@ -59,6 +61,7 @@ class TestUploadArtifact:
 
     def test_returns_none_when_file_missing(self, tmp_path):
         import app.storage as st
+
         original = st.S3_BUCKET
         st.S3_BUCKET = "my-bucket"
         try:
@@ -71,6 +74,7 @@ class TestUploadArtifact:
 class TestDownloadArtifact:
     def test_returns_false_when_s3_disabled(self, tmp_path):
         import app.storage as st
+
         original = st.S3_BUCKET
         st.S3_BUCKET = ""
         try:

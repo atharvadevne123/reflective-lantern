@@ -20,7 +20,9 @@ def _event(
     severity: float = 0.5,
     speed_kmh: float = 80.0,
 ) -> DrivingEvent:
-    return DrivingEvent(driver_id=driver_id, event_type=event_type, severity=severity, speed_kmh=speed_kmh)
+    return DrivingEvent(
+        driver_id=driver_id, event_type=event_type, severity=severity, speed_kmh=speed_kmh
+    )
 
 
 class TestHarshEventRateExtended:
@@ -48,7 +50,11 @@ class TestHarshEventRateExtended:
         assert rate == pytest.approx(1.0)
 
     def test_mixed_events_only_harsh_counted(self) -> None:
-        events = [_event(event_type="harsh_brake"), _event(event_type="idle"), _event(event_type="harsh_accel")]
+        events = [
+            _event(event_type="harsh_brake"),
+            _event(event_type="idle"),
+            _event(event_type="harsh_accel"),
+        ]
         rate = harsh_event_rate(events, 100.0)
         assert rate == pytest.approx(2.0)
 

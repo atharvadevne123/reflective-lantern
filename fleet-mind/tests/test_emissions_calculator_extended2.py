@@ -46,7 +46,9 @@ class TestCo2Kg:
         result = co2_kg(e, grid_intensity=0.5)
         assert result == pytest.approx(5.0)
 
-    @pytest.mark.parametrize("fuel_type", [FuelType.PETROL, FuelType.DIESEL, FuelType.LPG, FuelType.CNG])
+    @pytest.mark.parametrize(
+        "fuel_type", [FuelType.PETROL, FuelType.DIESEL, FuelType.LPG, FuelType.CNG]
+    )
     def test_all_combustion_fuels_positive(self, fuel_type):
         e = VehicleEmission("v1", fuel_type, fuel_consumed_litres=10.0)
         assert co2_kg(e) > 0.0
@@ -108,22 +110,40 @@ class TestCarbonIntensityTier:
     def test_exact_boundary_50_is_b(self):
         assert carbon_intensity_tier(50.0) == "B"
 
-    @pytest.mark.parametrize("gco2,expected_tier", [
-        (0.0, "A"), (49.9, "A"), (50.0, "B"), (99.9, "B"),
-        (100.0, "C"), (149.9, "C"), (150.0, "D"), (199.9, "D"),
-        (200.0, "E"),
-    ])
+    @pytest.mark.parametrize(
+        "gco2,expected_tier",
+        [
+            (0.0, "A"),
+            (49.9, "A"),
+            (50.0, "B"),
+            (99.9, "B"),
+            (100.0, "C"),
+            (149.9, "C"),
+            (150.0, "D"),
+            (199.9, "D"),
+            (200.0, "E"),
+        ],
+    )
     def test_tier_boundaries(self, gco2, expected_tier):
         assert carbon_intensity_tier(gco2) == expected_tier
 
 
 class TestEmissionFactors:
     def test_all_fuel_types_have_factors(self):
-        for fuel in [FuelType.PETROL, FuelType.DIESEL, FuelType.LPG, FuelType.CNG, FuelType.ELECTRIC]:
+        for fuel in [
+            FuelType.PETROL,
+            FuelType.DIESEL,
+            FuelType.LPG,
+            FuelType.CNG,
+            FuelType.ELECTRIC,
+        ]:
             assert fuel in EMISSION_FACTORS_KG_PER_LITRE
 
     def test_electric_factor_zero(self):
         assert EMISSION_FACTORS_KG_PER_LITRE[FuelType.ELECTRIC] == 0.0
 
     def test_diesel_higher_than_petrol(self):
-        assert EMISSION_FACTORS_KG_PER_LITRE[FuelType.DIESEL] > EMISSION_FACTORS_KG_PER_LITRE[FuelType.PETROL]
+        assert (
+            EMISSION_FACTORS_KG_PER_LITRE[FuelType.DIESEL]
+            > EMISSION_FACTORS_KG_PER_LITRE[FuelType.PETROL]
+        )

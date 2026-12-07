@@ -65,7 +65,11 @@ class TestCountBySeverityExtended:
         assert result == {"critical": 3}
 
     def test_mixed_severity(self) -> None:
-        events = [_event(severity="critical"), _event(severity="warning"), _event(severity="critical")]
+        events = [
+            _event(severity="critical"),
+            _event(severity="warning"),
+            _event(severity="critical"),
+        ]
         result = count_by_severity(events)
         assert result["critical"] == 2
         assert result["warning"] == 1

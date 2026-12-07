@@ -85,9 +85,16 @@ class TestIsElastic:
     def test_positive_elastic(self):
         assert is_elastic(2.0) is True
 
-    @pytest.mark.parametrize("e,expected", [
-        (-2.0, True), (-1.5, True), (-1.0, False), (-0.5, False), (0.0, False),
-    ])
+    @pytest.mark.parametrize(
+        "e,expected",
+        [
+            (-2.0, True),
+            (-1.5, True),
+            (-1.0, False),
+            (-0.5, False),
+            (0.0, False),
+        ],
+    )
     def test_various_values(self, e, expected):
         assert is_elastic(e) is expected
 
@@ -125,8 +132,13 @@ class TestOptimalPriceDirection:
     def test_positive_elastic_lower(self):
         assert optimal_price_direction(10.0, 1.5) == "lower"
 
-    @pytest.mark.parametrize("elasticity,expected", [
-        (-2.0, "lower"), (-0.3, "raise"), (-1.0, "hold"),
-    ])
+    @pytest.mark.parametrize(
+        "elasticity,expected",
+        [
+            (-2.0, "lower"),
+            (-0.3, "raise"),
+            (-1.0, "hold"),
+        ],
+    )
     def test_various_elasticities(self, elasticity, expected):
         assert optimal_price_direction(10.0, elasticity) == expected

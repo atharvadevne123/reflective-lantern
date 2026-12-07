@@ -55,35 +55,41 @@ class TestValidateSensorReadingExtended:
         errors = validate_sensor_reading(data)
         assert any("vibration" in e for e in errors)
 
-    @pytest.mark.parametrize("field,bad_value", [
-        ("temperature", -100.0),
-        ("temperature", 400.0),
-        ("pressure", -1.0),
-        ("pressure", 300.0),
-        ("vibration", -0.1),
-        ("vibration", 100.0),
-        ("cycle_time", 0.0),
-        ("tool_wear", -1.0),
-        ("tool_wear", 600.0),
-        ("power_consumption", -1.0),
-        ("humidity", -1.0),
-        ("humidity", 101.0),
-    ])
+    @pytest.mark.parametrize(
+        "field,bad_value",
+        [
+            ("temperature", -100.0),
+            ("temperature", 400.0),
+            ("pressure", -1.0),
+            ("pressure", 300.0),
+            ("vibration", -0.1),
+            ("vibration", 100.0),
+            ("cycle_time", 0.0),
+            ("tool_wear", -1.0),
+            ("tool_wear", 600.0),
+            ("power_consumption", -1.0),
+            ("humidity", -1.0),
+            ("humidity", 101.0),
+        ],
+    )
     def test_out_of_range_values(self, field, bad_value):
         data = {**_valid_reading(), field: bad_value}
         errors = validate_sensor_reading(data)
         assert any(field in e for e in errors)
 
-    @pytest.mark.parametrize("field,boundary_value", [
-        ("temperature", -50.0),
-        ("temperature", 300.0),
-        ("pressure", 0.0),
-        ("pressure", 200.0),
-        ("vibration", 0.0),
-        ("vibration", 50.0),
-        ("humidity", 0.0),
-        ("humidity", 100.0),
-    ])
+    @pytest.mark.parametrize(
+        "field,boundary_value",
+        [
+            ("temperature", -50.0),
+            ("temperature", 300.0),
+            ("pressure", 0.0),
+            ("pressure", 200.0),
+            ("vibration", 0.0),
+            ("vibration", 50.0),
+            ("humidity", 0.0),
+            ("humidity", 100.0),
+        ],
+    )
     def test_boundary_values_valid(self, field, boundary_value):
         data = {**_valid_reading(), field: boundary_value}
         errors = validate_sensor_reading(data)

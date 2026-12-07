@@ -114,10 +114,13 @@ class TestDetectFormTrend:
             result = detect_form_trend(rates)
             assert result in ("improving", "declining", "stable")
 
-    @pytest.mark.parametrize("rates,expected", [
-        ([0.1, 0.5, 0.9], "improving"),
-        ([0.9, 0.5, 0.1], "declining"),
-        ([0.5, 0.51, 0.49], "stable"),
-    ])
+    @pytest.mark.parametrize(
+        "rates,expected",
+        [
+            ([0.1, 0.5, 0.9], "improving"),
+            ([0.9, 0.5, 0.1], "declining"),
+            ([0.5, 0.51, 0.49], "stable"),
+        ],
+    )
     def test_specific_patterns(self, rates, expected):
         assert detect_form_trend(rates) == expected

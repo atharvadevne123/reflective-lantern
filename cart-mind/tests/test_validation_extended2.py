@@ -46,17 +46,21 @@ class TestValidationIssue:
 
 class TestTemporalCoherenceExtended:
     def test_purchase_before_registration(self):
-        warnings = check_temporal_coherence({
-            "days_since_registration": 10,
-            "days_since_last_purchase": 20,
-        })
+        warnings = check_temporal_coherence(
+            {
+                "days_since_registration": 10,
+                "days_since_last_purchase": 20,
+            }
+        )
         assert len(warnings) == 1
 
     def test_equal_days_no_warning(self):
-        warnings = check_temporal_coherence({
-            "days_since_registration": 30,
-            "days_since_last_purchase": 30,
-        })
+        warnings = check_temporal_coherence(
+            {
+                "days_since_registration": 30,
+                "days_since_last_purchase": 30,
+            }
+        )
         assert len(warnings) == 0
 
     def test_missing_registration_no_warning(self):
@@ -64,17 +68,21 @@ class TestTemporalCoherenceExtended:
         assert len(warnings) == 0
 
     def test_old_purchase_with_positive_count(self):
-        warnings = check_temporal_coherence({
-            "purchase_count": 5,
-            "days_since_last_purchase": 4000,
-        })
+        warnings = check_temporal_coherence(
+            {
+                "purchase_count": 5,
+                "days_since_last_purchase": 4000,
+            }
+        )
         assert len(warnings) >= 1
 
     def test_no_purchase_with_old_date_no_warning(self):
-        warnings = check_temporal_coherence({
-            "purchase_count": 0,
-            "days_since_last_purchase": 4000,
-        })
+        warnings = check_temporal_coherence(
+            {
+                "purchase_count": 0,
+                "days_since_last_purchase": 4000,
+            }
+        )
         assert len(warnings) == 0
 
 
@@ -169,16 +177,19 @@ class TestRevenueImpactScore:
 
 
 class TestCartValueTier:
-    @pytest.mark.parametrize("value,tier", [
-        (0.0, "low"),
-        (24.99, "low"),
-        (25.0, "medium"),
-        (99.99, "medium"),
-        (100.0, "high"),
-        (499.99, "high"),
-        (500.0, "premium"),
-        (10000.0, "premium"),
-    ])
+    @pytest.mark.parametrize(
+        "value,tier",
+        [
+            (0.0, "low"),
+            (24.99, "low"),
+            (25.0, "medium"),
+            (99.99, "medium"),
+            (100.0, "high"),
+            (499.99, "high"),
+            (500.0, "premium"),
+            (10000.0, "premium"),
+        ],
+    )
     def test_tier_boundaries(self, value, tier):
         assert cart_value_tier(value) == tier
 

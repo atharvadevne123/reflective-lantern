@@ -34,14 +34,17 @@ class TestFormatDefectRatePct:
         assert len(parts) == 2
         assert len(parts[1]) == 2
 
-    @pytest.mark.parametrize("rate,expected", [
-        (0.0, "0.00%"),
-        (0.1, "10.00%"),
-        (0.25, "25.00%"),
-        (0.5, "50.00%"),
-        (0.75, "75.00%"),
-        (1.0, "100.00%"),
-    ])
+    @pytest.mark.parametrize(
+        "rate,expected",
+        [
+            (0.0, "0.00%"),
+            (0.1, "10.00%"),
+            (0.25, "25.00%"),
+            (0.5, "50.00%"),
+            (0.75, "75.00%"),
+            (1.0, "100.00%"),
+        ],
+    )
     def test_various_rates(self, rate, expected):
         assert format_defect_rate_pct(rate) == expected
 

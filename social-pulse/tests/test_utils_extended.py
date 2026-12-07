@@ -90,13 +90,16 @@ class TestContentHash:
 
 
 class TestClamp:
-    @pytest.mark.parametrize("value,lo,hi,expected", [
-        (5.0, 0.0, 10.0, 5.0),
-        (-5.0, 0.0, 10.0, 0.0),
-        (15.0, 0.0, 10.0, 10.0),
-        (0.0, 0.0, 1.0, 0.0),
-        (1.0, 0.0, 1.0, 1.0),
-    ])
+    @pytest.mark.parametrize(
+        "value,lo,hi,expected",
+        [
+            (5.0, 0.0, 10.0, 5.0),
+            (-5.0, 0.0, 10.0, 0.0),
+            (15.0, 0.0, 10.0, 10.0),
+            (0.0, 0.0, 1.0, 0.0),
+            (1.0, 0.0, 1.0, 1.0),
+        ],
+    )
     def test_various_values(self, value, lo, hi, expected):
         assert clamp(value, lo, hi) == expected
 

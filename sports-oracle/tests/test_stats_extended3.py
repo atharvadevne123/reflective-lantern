@@ -136,9 +136,9 @@ class TestMetricsCollectorExtended:
         snap = self.collector.snapshot()
         assert snap["predict_total"] == 0
 
-    @pytest.mark.parametrize("counter", [
-        "predict_total", "predict_errors", "health_checks", "drift_checks", "retrains"
-    ])
+    @pytest.mark.parametrize(
+        "counter", ["predict_total", "predict_errors", "health_checks", "drift_checks", "retrains"]
+    )
     def test_all_default_counters_present(self, counter):
         snap = self.collector.snapshot()
         assert counter in snap

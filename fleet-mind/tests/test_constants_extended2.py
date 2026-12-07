@@ -95,11 +95,20 @@ class TestOtherConstants:
 
     def test_all_are_numbers(self):
         values = [
-            BRAKE_PAD_NEW_MM, BRAKE_PAD_WORN_THRESHOLD_MM, BRAKE_PAD_CRITICAL_MM,
-            ENGINE_TEMP_NORMAL_MAX_C, ENGINE_TEMP_WARNING_C, ENGINE_TEMP_CRITICAL_C,
-            OIL_PRESSURE_MIN_BAR, OIL_PRESSURE_CRITICAL_BAR,
-            BATTERY_VOLTAGE_NOMINAL_V, BATTERY_VOLTAGE_LOW_V, BATTERY_VOLTAGE_CRITICAL_V,
-            TIRE_PRESSURE_NOMINAL_BAR, TIRE_PRESSURE_LOW_BAR, TIRE_PRESSURE_HIGH_BAR,
+            BRAKE_PAD_NEW_MM,
+            BRAKE_PAD_WORN_THRESHOLD_MM,
+            BRAKE_PAD_CRITICAL_MM,
+            ENGINE_TEMP_NORMAL_MAX_C,
+            ENGINE_TEMP_WARNING_C,
+            ENGINE_TEMP_CRITICAL_C,
+            OIL_PRESSURE_MIN_BAR,
+            OIL_PRESSURE_CRITICAL_BAR,
+            BATTERY_VOLTAGE_NOMINAL_V,
+            BATTERY_VOLTAGE_LOW_V,
+            BATTERY_VOLTAGE_CRITICAL_V,
+            TIRE_PRESSURE_NOMINAL_BAR,
+            TIRE_PRESSURE_LOW_BAR,
+            TIRE_PRESSURE_HIGH_BAR,
         ]
         for v in values:
             assert isinstance(v, (int, float))

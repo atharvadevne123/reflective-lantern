@@ -117,7 +117,9 @@ class TestNormalisedEfficiencyIndex:
         assert normalised_efficiency_index(100.0, "residential", 0.0) == pytest.approx(0.0)
 
     def test_zero_occupancy_hours_returns_zero(self) -> None:
-        assert normalised_efficiency_index(100.0, "residential", 100.0, occupancy_hours=0.0) == pytest.approx(0.0)
+        assert normalised_efficiency_index(
+            100.0, "residential", 100.0, occupancy_hours=0.0
+        ) == pytest.approx(0.0)
 
     def test_result_between_zero_and_one(self) -> None:
         result = normalised_efficiency_index(100.0, "commercial", 200.0, occupancy_hours=8.0)

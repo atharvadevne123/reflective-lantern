@@ -23,6 +23,7 @@ class TestExperimentTrackerExtended:
 
     def test_log_run_returns_bool(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -32,6 +33,7 @@ class TestExperimentTrackerExtended:
 
     def test_log_run_falls_back_to_local(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -41,6 +43,7 @@ class TestExperimentTrackerExtended:
 
     def test_log_run_writes_valid_jsonl(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -53,6 +56,7 @@ class TestExperimentTrackerExtended:
 
     def test_log_run_stores_experiment_name(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -63,6 +67,7 @@ class TestExperimentTrackerExtended:
 
     def test_log_run_stores_tags(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -73,6 +78,7 @@ class TestExperimentTrackerExtended:
 
     def test_log_run_empty_tags_when_none(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -83,6 +89,7 @@ class TestExperimentTrackerExtended:
 
     def test_multiple_runs_appended(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
@@ -100,6 +107,7 @@ class TestReadLocalRunsExtended:
 
     def test_reads_written_runs(self, tmp_path, monkeypatch) -> None:
         import app.experiment_tracker as et_mod
+
         log_path = tmp_path / "runs.jsonl"
         monkeypatch.setattr(et_mod, "LOCAL_RUNS_PATH", log_path)
         monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)

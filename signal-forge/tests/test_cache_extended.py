@@ -63,10 +63,16 @@ class TestGetRiskTierExtended:
     def test_returns_string(self) -> None:
         assert isinstance(get_risk_tier(0.5), str)
 
-    @pytest.mark.parametrize("score,expected", [
-        (0.0, "low"), (0.1, "low"), (0.3, "moderate"),
-        (0.6, "high"), (0.9, "critical"),
-    ])
+    @pytest.mark.parametrize(
+        "score,expected",
+        [
+            (0.0, "low"),
+            (0.1, "low"),
+            (0.3, "moderate"),
+            (0.6, "high"),
+            (0.9, "critical"),
+        ],
+    )
     def test_tier_mapping(self, score: float, expected: str) -> None:
         assert get_risk_tier(score) == expected
 

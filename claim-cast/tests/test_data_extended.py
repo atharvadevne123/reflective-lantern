@@ -52,9 +52,15 @@ class TestGenerateClaimsExtended:
 
     def test_numeric_columns_dtype(self):
         X, _ = generate_claims(n=50)
-        numeric_cols = ["claim_age_days", "policy_limit", "claimed_amount",
-                        "num_prior_claims", "policy_tenure_years",
-                        "geo_risk_tier", "days_since_last_claim"]
+        numeric_cols = [
+            "claim_age_days",
+            "policy_limit",
+            "claimed_amount",
+            "num_prior_claims",
+            "policy_tenure_years",
+            "geo_risk_tier",
+            "days_since_last_claim",
+        ]
         for col in numeric_cols:
             assert pd.api.types.is_numeric_dtype(X[col]), f"{col} should be numeric"
 
@@ -102,9 +108,15 @@ class TestGenerateClaimDictExtended:
     def test_required_keys(self):
         result = generate_claim_dict()
         expected_keys = {
-            "claim_id", "claim_age_days", "policy_limit", "claimed_amount",
-            "num_prior_claims", "policy_tenure_years", "geo_risk_tier",
-            "days_since_last_claim", "policy_type",
+            "claim_id",
+            "claim_age_days",
+            "policy_limit",
+            "claimed_amount",
+            "num_prior_claims",
+            "policy_tenure_years",
+            "geo_risk_tier",
+            "days_since_last_claim",
+            "policy_type",
         }
         assert expected_keys.issubset(set(result.keys()))
 
@@ -120,8 +132,12 @@ class TestGenerateClaimDictExtended:
     def test_numeric_fields_are_floats(self):
         result = generate_claim_dict()
         float_keys = [
-            "claim_age_days", "policy_limit", "claimed_amount",
-            "num_prior_claims", "policy_tenure_years", "geo_risk_tier",
+            "claim_age_days",
+            "policy_limit",
+            "claimed_amount",
+            "num_prior_claims",
+            "policy_tenure_years",
+            "geo_risk_tier",
             "days_since_last_claim",
         ]
         for k in float_keys:

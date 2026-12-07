@@ -32,8 +32,16 @@ class TestGenerateGridReportExtended:
 
     def test_has_all_expected_keys(self) -> None:
         result = generate_grid_report(_pred_stats(), _no_drift(), anomaly_count=0)
-        for key in ("status", "window_hours", "anomaly_count", "anomaly_rate_per_hour",
-                    "drifted_features", "alerts", "recommendations", "prediction_stats"):
+        for key in (
+            "status",
+            "window_hours",
+            "anomaly_count",
+            "anomaly_rate_per_hour",
+            "drifted_features",
+            "alerts",
+            "recommendations",
+            "prediction_stats",
+        ):
             assert key in result
 
     def test_drift_causes_warning(self) -> None:
@@ -112,6 +120,8 @@ class TestReportStatusCodeExtended:
         code = report_status_code({"status": "critical"})
         assert code != 200
 
-    @pytest.mark.parametrize("status,expected", [("healthy", 200), ("warning", 207), ("critical", 503)])
+    @pytest.mark.parametrize(
+        "status,expected", [("healthy", 200), ("warning", 207), ("critical", 503)]
+    )
     def test_status_to_code_mapping(self, status: str, expected: int) -> None:
         assert report_status_code({"status": status}) == expected
