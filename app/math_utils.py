@@ -17,6 +17,7 @@ __all__ = [
     "round_to_decimals",
     "safe_divide",
     "safe_sqrt",
+    "weighted_average",
 ]
 
 
@@ -247,3 +248,26 @@ def log_base(value: float, base: float = 10.0) -> float:
     if base <= 0 or base == 1:
         raise ValueError(f"base must be positive and != 1, got {base}")
     return math.log(value) / math.log(base)
+
+
+def weighted_average(values: list[float], weights: list[float]) -> float:
+    """Return the weighted average of *values* using *weights*.
+
+    Args:
+        values: Numeric values.
+        weights: Non-negative weights aligned with *values*.
+
+    Returns:
+        sum(v * w) / sum(w).
+
+    Raises:
+        ValueError: If lists differ in length, are empty, or weights sum to zero.
+    """
+    if len(values) != len(weights):
+        raise ValueError("values and weights must have equal length")
+    if not values:
+        raise ValueError("values must not be empty")
+    total_weight = sum(weights)
+    if total_weight == 0:
+        raise ValueError("weights must not sum to zero")
+    return sum(v * w for v, w in zip(values, weights)) / total_weight
