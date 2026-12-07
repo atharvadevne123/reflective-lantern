@@ -6,6 +6,8 @@ import pytest
 
 from app.string_utils import (
     camel_to_snake,
+    join_non_empty,
+    pluralize,
     sanitize_identifier,
     slugify,
     snake_to_camel,
@@ -529,3 +531,37 @@ def test_wrap_lines_preserves_content() -> None:
     result = wrap_lines(text, width=80)
     assert "Hello" in result
     assert "world" in result
+
+
+class TestJoinNonEmpty:
+    def test_joins_all_non_empty(self) -> None:
+        assert join_non_empty(["a", "b", "c"]) == "a, b, c"
+
+    def test_skips_empty_strings(self) -> None:
+        assert join_non_empty(["a", "", "c"]) == "a, c"
+
+    def test_custom_separator(self) -> None:
+        assert join_non_empty(["x", "y"], sep=" | ") == "x | y"
+
+    def test_all_empty_returns_empty_string(self) -> None:
+        assert join_non_empty(["", ""]) == ""
+
+    def test_empty_list(self) -> None:
+        assert join_non_empty([]) == ""
+
+
+class TestPluralize:
+    def test_singular_count_one(self) -> None:
+        assert pluralize("item", 1) == "item"
+
+    def test_plural_count_zero(self) -> None:
+        assert pluralize("item", 0) == "items"
+
+    def test_plural_count_many(self) -> None:
+        assert pluralize("cat", 3) == "cats"
+
+    def test_explicit_plural_form(self) -> None:
+        assert pluralize("child", 2, plural="children") == "children"
+
+    def test_explicit_plural_singular_still_singular(self) -> None:
+        assert pluralize("child", 1, plural="children") == "child"
