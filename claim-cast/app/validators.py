@@ -39,6 +39,21 @@ def validate_claim_data(data: dict[str, Any]) -> list[str]:
     return errors
 
 
+def severity_ratio(claimed_amount: float, policy_limit: float) -> float:
+    """Return the ratio of *claimed_amount* to *policy_limit* clamped to [0, 1].
+
+    Args:
+        claimed_amount: Amount claimed in USD.
+        policy_limit: Policy coverage limit in USD.
+
+    Returns:
+        Severity ratio in [0, 1]; returns 0.0 when *policy_limit* is not positive.
+    """
+    if policy_limit <= 0:
+        return 0.0
+    return min(1.0, claimed_amount / policy_limit)
+
+
 def is_high_risk_claim(claimed_amount: float, policy_limit: float, num_prior_claims: float) -> bool:
     """Quick heuristic check for obviously high-risk claims.
 
