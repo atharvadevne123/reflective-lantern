@@ -56,10 +56,24 @@ class RunbookIndexError(OpsVisionError):
         super().__init__(f"Runbook index error: {reason}")
 
 
+class PredictionTimeoutError(OpsVisionError):
+    """Raised when a prediction request exceeds the configured timeout."""
+
+    def __init__(self, timeout_seconds: float) -> None:
+        """Store the timeout value and format the exception message.
+
+        Args:
+            timeout_seconds: The timeout threshold that was exceeded.
+        """
+        self.timeout_seconds = timeout_seconds
+        super().__init__(f"Prediction timed out after {timeout_seconds:.1f}s")
+
+
 __all__ = [
     "DriftMonitorError",
     "FeatureEngineeringError",
     "ModelNotLoadedError",
     "OpsVisionError",
+    "PredictionTimeoutError",
     "RunbookIndexError",
 ]
