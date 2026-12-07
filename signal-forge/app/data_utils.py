@@ -89,3 +89,22 @@ def validate_ohlcv_frame(df: pd.DataFrame) -> list[str]:
     if "volume" in df.columns and (df["volume"] < 0).any():
         errors.append("volume column contains negative values")
     return errors
+
+
+def compute_rsi(prices: pd.Series, period: int = 14) -> pd.Series:
+    """Compute the Relative Strength Index for a price series.
+
+    Args:
+        prices: Series of closing prices.
+        period: Look-back window for average gain/loss. Defaults to 14.
+
+    Returns:
+        RSI series in [0, 100] with NaN for the first *period* entries.
+    """
+    delta = prices.diff()
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = gain.ewm(com=period - 1, min_periods=period).mean()
+    avg_loss = loss.ewm(com=period - 1, min_periods=period).mean()
+    rs = avg_gain / avg_loss.replace(0, float("nan"))
+    return 100.0 - (100.0 / (1.0 + rs))
