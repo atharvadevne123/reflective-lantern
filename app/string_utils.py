@@ -11,6 +11,7 @@ __all__ = [
     "format_bytes",
     "format_number",
     "is_palindrome",
+    "mask_sensitive",
     "pad_left",
     "pad_right",
     "remove_whitespace",
@@ -19,6 +20,7 @@ __all__ = [
     "snake_to_camel",
     "title_case",
     "truncate",
+    "wrap_lines",
 ]
 
 
@@ -237,3 +239,35 @@ def count_words(text: str) -> int:
         Number of whitespace-separated tokens; 0 for empty or whitespace-only input.
     """
     return len(text.split())
+
+
+def mask_sensitive(text: str, visible_chars: int = 4, mask_char: str = "*") -> str:
+    """Mask sensitive data leaving only the last *visible_chars* visible.
+
+    Args:
+        text: Input string to mask (e.g. API key, credit card number).
+        visible_chars: Number of trailing characters to keep visible.
+        mask_char: Character used for masking.
+
+    Returns:
+        Masked string, e.g. ``"****1234"`` for visible_chars=4.
+    """
+    if len(text) <= visible_chars:
+        return mask_char * len(text)
+    hidden = len(text) - visible_chars
+    return mask_char * hidden + text[-visible_chars:]
+
+
+def wrap_lines(text: str, width: int = 80) -> str:
+    """Wrap *text* at *width* characters, preserving word boundaries.
+
+    Args:
+        text: Input string.
+        width: Maximum line width in characters.
+
+    Returns:
+        Multi-line string with lines no longer than *width* characters.
+    """
+    import textwrap
+
+    return textwrap.fill(text, width=width)
