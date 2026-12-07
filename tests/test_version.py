@@ -92,3 +92,33 @@ def test_version_patch_is_integer() -> None:
 
     patch = __version__.split(".")[-1]
     assert patch.isdigit()
+
+
+def test_get_version_info_contains_python_version() -> None:
+    """get_version_info() should include the python_version key."""
+    import sys
+
+    from app.version import get_version_info
+
+    info = get_version_info()
+    assert "python_version" in info
+    assert info["python_version"] == sys.version.split()[0]
+
+
+def test_get_version_info_contains_author() -> None:
+    """get_version_info() should include author metadata."""
+    from app.version import get_version_info
+
+    info = get_version_info()
+    assert "author" in info
+    assert isinstance(info["author"], str)
+    assert len(info["author"]) > 0
+
+
+def test_get_version_info_contains_license() -> None:
+    """get_version_info() should include license metadata."""
+    from app.version import get_version_info
+
+    info = get_version_info()
+    assert "license" in info
+    assert isinstance(info["license"], str)
