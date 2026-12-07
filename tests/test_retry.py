@@ -700,3 +700,43 @@ def test_is_transient_returns_false_for_value_error() -> None:
     from app.retry import is_transient
 
     assert is_transient(ValueError("bad value")) is False
+
+
+class TestRetryCount:
+    def test_success_first_attempt_returns_one(self) -> None:
+        from app.retry import retry_count
+
+        result, attempts = retry_count(lambda: 42)
+        assert result == 42
+        assert attempts == 1
+
+    def test_fails_once_then_succeeds(self) -> None:
+        from app.retry import retry_count
+
+        call_count = [0]
+
+        def flaky():
+            call_count[0] += 1
+            if call_count[0] < 2:
+                raise ValueError("boom")
+            return "ok"
+
+        result, attempts = retry_count(flaky, exceptions=(ValueError,), max_attempts=3)
+        assert result == "ok"
+        assert attempts == 2
+
+    def test_all_fail_raises(self) -> None:
+        from app.retry import retry_count
+
+        with pytest.raises(ValueError):
+            retry_count(
+                lambda: (_ for _ in ()).throw(ValueError("x")),
+                exceptions=(ValueError,),
+                max_attempts=2,
+            )
+
+    def test_attempts_matches_actual_calls(self) -> None:
+        from app.retry import retry_count
+
+        _, attempts = retry_count(lambda: "hi", max_attempts=5)
+        assert attempts == 1
