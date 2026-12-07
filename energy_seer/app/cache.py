@@ -79,11 +79,24 @@ __all__ = [
     "get_cache",
     "get_or_set",
     "get_with_default",
+    "has_key",
     "invalidate",
     "keys",
     "set_cache",
     "update_many",
 ]
+
+
+def has_key(key: str) -> bool:
+    """Return True if *key* exists in the cache and has not expired.
+
+    Args:
+        key: Cache key to check.
+
+    Returns:
+        True when the key is present and unexpired.
+    """
+    return get_cache(key) is not None
 
 
 def get_or_set(key: str, value: object, ttl: float = DEFAULT_TTL) -> object:
