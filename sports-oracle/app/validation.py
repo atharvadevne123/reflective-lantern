@@ -59,6 +59,26 @@ def validate_non_negative_int(value: int, name: str) -> int:
     return int(value)
 
 
+def validate_range(value: float, name: str, low: float, high: float) -> float:
+    """Validate a numeric value lies within a closed interval [low, high].
+
+    Args:
+        value: Numeric value to check.
+        name: Field name used in the error message.
+        low: Inclusive lower bound.
+        high: Inclusive upper bound.
+
+    Returns:
+        The value cast to float.
+
+    Raises:
+        ValueError: If value is outside [low, high].
+    """
+    if not low <= value <= high:
+        raise ValueError(f"{name} must be in [{low}, {high}], got {value}")
+    return float(value)
+
+
 def validate_match_features(features: dict[str, Any]) -> dict[str, Any]:
     """Validate and coerce a complete set of match feature values.
 
