@@ -288,6 +288,32 @@ def tidal_resource_score(
     return round(score * 100.0, 2)
 
 
+def tidal_capacity_factor(
+    actual_kwh: float,
+    rated_kw: float,
+    hours: float = 8760.0,
+) -> float:
+    """Return the capacity factor of a tidal generation device.
+
+    Args:
+        actual_kwh: Actual annual energy generated in kWh.
+        rated_kw: Installed rated capacity in kW (must be > 0).
+        hours: Period duration in hours (default 8760 for one year).
+
+    Returns:
+        Capacity factor in [0, 1]; 0.0 if rated_kw or hours is zero.
+
+    Raises:
+        ValueError: If any argument is negative.
+    """
+    if actual_kwh < 0 or rated_kw < 0 or hours < 0:
+        raise ValueError("All arguments must be non-negative")
+    max_kwh = rated_kw * hours
+    if max_kwh == 0.0:
+        return 0.0
+    return round(min(1.0, actual_kwh / max_kwh), 6)
+
+
 __all__ = [
     "BarrageResult",
     "TidalStreamResult",
@@ -295,6 +321,7 @@ __all__ = [
     "current_power_density",
     "minimum_cut_in_speed",
     "tidal_barrage_energy",
+    "tidal_capacity_factor",
     "tidal_energy_density",
     "tidal_resource_score",
     "tidal_stream_power",
