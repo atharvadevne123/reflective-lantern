@@ -247,6 +247,7 @@ __all__ = [
     "SolarEconomics",
     "analyze_economics",
     "capacity_factor",
+    "degradation_adjusted_output_kwh",
     "generation_kwh",
     "panel_efficiency_ratio",
     "payback_years",
@@ -301,3 +302,33 @@ def panel_efficiency_ratio(actual_output_kwh: float, rated_output_kwh: float) ->
     if rated_output_kwh == 0.0:
         return 0.0
     return min(actual_output_kwh / rated_output_kwh, 1.0)
+
+
+def degradation_adjusted_output_kwh(
+    first_year_kwh: float,
+    year: int,
+    annual_degradation_rate: float = 0.005,
+) -> float:
+    """Return expected annual output accounting for panel degradation.
+
+    Solar panels lose a small percentage of output each year due to
+    light-induced degradation and weathering.
+
+    Args:
+        first_year_kwh: Energy generated in year 1 in kWh.
+        year: Calendar year of operation (1-indexed; year 1 = no degradation).
+        annual_degradation_rate: Fractional output loss per year (default 0.5%).
+
+    Returns:
+        Adjusted energy output in kWh for the requested year.
+
+    Raises:
+        ValueError: If any argument is out of valid range.
+    """
+    if first_year_kwh < 0:
+        raise ValueError("first_year_kwh must be non-negative")
+    if year < 1:
+        raise ValueError("year must be >= 1")
+    if not (0.0 <= annual_degradation_rate < 1.0):
+        raise ValueError("annual_degradation_rate must be in [0, 1)")
+    return round(first_year_kwh * ((1.0 - annual_degradation_rate) ** (year - 1)), 4)
