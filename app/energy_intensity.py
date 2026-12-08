@@ -324,6 +324,36 @@ def eui_reduction_needed(
     return (1.0 - target_eui / current_eui) * 100.0
 
 
+def eui_trend_slope(
+    annual_eui_values: list[float],
+) -> float:
+    """Return the linear trend slope of EUI over consecutive years.
+
+    Uses the least-squares formula for the slope of a straight line
+    fitted to (year_index, EUI) pairs.
+
+    Args:
+        annual_eui_values: EUI values in chronological order (at least 2).
+
+    Returns:
+        Slope in kWh/m²/year per year (negative = improving, positive = worsening).
+
+    Raises:
+        ValueError: If fewer than 2 values are provided.
+    """
+    n = len(annual_eui_values)
+    if n < 2:
+        raise ValueError("At least 2 EUI values are required to compute a trend slope")
+    xs = list(range(n))
+    x_mean = sum(xs) / n
+    y_mean = sum(annual_eui_values) / n
+    numerator = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, annual_eui_values, strict=False))
+    denominator = sum((x - x_mean) ** 2 for x in xs)
+    if denominator == 0.0:
+        return 0.0
+    return round(numerator / denominator, 6)
+
+
 __all__ = [
     "EUIResult",
     "SectorRanking",
@@ -331,6 +361,7 @@ __all__ = [
     "carbon_from_eui",
     "energy_use_intensity",
     "eui_reduction_needed",
+    "eui_trend_slope",
     "floor_area_from_eui",
     "normalise_weather",
     "rank_within_sector",
