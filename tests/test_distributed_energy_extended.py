@@ -24,42 +24,34 @@ def _unit(uid: str, der_type: DERType, kw: float) -> DERUnit:
 
 class TestPortfolioCapacityKw:
     def test_empty_portfolio_returns_zero(self) -> None:
-        p = DERPortfolio(portfolio_id="p1", assets=[])
+        p = DERPortfolio(assets=[])
         assert portfolio_capacity_kw(p) == 0.0
 
     def test_single_asset_total(self) -> None:
-        p = DERPortfolio(
-            portfolio_id="p1",
-            assets=[_unit("u1", DERType.SOLAR_PV, 100.0)],
-        )
+        p = DERPortfolio(assets=[_unit("u1", DERType.SOLAR_PV, 100.0)])
         assert portfolio_capacity_kw(p) == pytest.approx(100.0)
 
     def test_mixed_types_total_all(self) -> None:
         p = DERPortfolio(
-            portfolio_id="p1",
             assets=[
                 _unit("u1", DERType.SOLAR_PV, 100.0),
                 _unit("u2", DERType.WIND, 200.0),
                 _unit("u3", DERType.BATTERY, 50.0),
-            ],
+            ]
         )
         assert portfolio_capacity_kw(p) == pytest.approx(350.0)
 
     def test_filter_by_type(self) -> None:
         p = DERPortfolio(
-            portfolio_id="p1",
             assets=[
                 _unit("u1", DERType.SOLAR_PV, 100.0),
                 _unit("u2", DERType.WIND, 200.0),
                 _unit("u3", DERType.SOLAR_PV, 50.0),
-            ],
+            ]
         )
         assert portfolio_capacity_kw(p, DERType.SOLAR_PV) == pytest.approx(150.0)
         assert portfolio_capacity_kw(p, DERType.WIND) == pytest.approx(200.0)
 
     def test_filter_missing_type_returns_zero(self) -> None:
-        p = DERPortfolio(
-            portfolio_id="p1",
-            assets=[_unit("u1", DERType.SOLAR_PV, 100.0)],
-        )
+        p = DERPortfolio(assets=[_unit("u1", DERType.SOLAR_PV, 100.0)])
         assert portfolio_capacity_kw(p, DERType.BATTERY) == pytest.approx(0.0)
