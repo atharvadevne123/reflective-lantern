@@ -225,6 +225,30 @@ def cycles_to_degrade(
     return max(0, int(cycles))
 
 
+def state_of_health_pct(
+    current_capacity_kwh: float,
+    original_capacity_kwh: float,
+) -> float:
+    """Return battery state of health as a percentage of original capacity.
+
+    State of health (SoH) expresses how much usable capacity remains compared
+    to the rated capacity when the battery was new.
+
+    Args:
+        current_capacity_kwh: Measured remaining capacity in kWh.
+        original_capacity_kwh: Rated capacity when new in kWh (must be > 0).
+
+    Returns:
+        SoH percentage in [0, 100].
+
+    Raises:
+        ValueError: If either argument is negative or original_capacity_kwh is zero.
+    """
+    if current_capacity_kwh < 0 or original_capacity_kwh <= 0:
+        raise ValueError("Capacities must be non-negative; original_capacity_kwh must be > 0")
+    return round(min(100.0, (current_capacity_kwh / original_capacity_kwh) * 100.0), 4)
+
+
 __all__ = [
     "DEFAULT_DEGRADATION_PER_CYCLE",
     "DEFAULT_MAX_DEPTH_OF_DISCHARGE",
@@ -237,5 +261,6 @@ __all__ = [
     "peak_shave",
     "required_capacity_kwh",
     "round_trip_losses_kwh",
+    "state_of_health_pct",
     "usable_capacity_kwh",
 ]
