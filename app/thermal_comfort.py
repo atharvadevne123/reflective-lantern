@@ -202,10 +202,40 @@ def assess_comfort(
     )
 
 
+def co2_comfort_index(co2_ppm: float) -> str:
+    """Classify indoor CO₂ concentration by occupant comfort standard.
+
+    Based on common IAQ guidelines (ASHRAE, WELL):
+    - <= 600 ppm: Excellent
+    - <= 1000 ppm: Good
+    - <= 1500 ppm: Acceptable
+    - > 1500 ppm: Poor
+
+    Args:
+        co2_ppm: Measured CO₂ concentration in parts per million.
+
+    Returns:
+        One of "excellent", "good", "acceptable", or "poor".
+
+    Raises:
+        ValueError: If co2_ppm is negative.
+    """
+    if co2_ppm < 0:
+        raise ValueError("co2_ppm must be non-negative")
+    if co2_ppm <= 600:
+        return "excellent"
+    if co2_ppm <= 1000:
+        return "good"
+    if co2_ppm <= 1500:
+        return "acceptable"
+    return "poor"
+
+
 __all__ = [
     "ComfortCategory",
     "ThermalComfortResult",
     "assess_comfort",
+    "co2_comfort_index",
     "comfort_category",
     "pmv",
     "ppd",
