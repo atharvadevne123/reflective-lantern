@@ -305,12 +305,38 @@ def value_of_curtailment_reduction(
     return curtailment_reduction_kwh * (marginal_generation_cost - curtailment_payment)
 
 
+def curtailment_index(
+    curtailed_kwh: float,
+    available_kwh: float,
+) -> float:
+    """Return a normalised curtailment index in [0, 1].
+
+    0 = no curtailment; 1 = all available generation curtailed.
+
+    Args:
+        curtailed_kwh: Energy curtailed in kWh.
+        available_kwh: Total available generation in kWh (must be > 0).
+
+    Returns:
+        Curtailment index in [0, 1].
+
+    Raises:
+        ValueError: If either argument is negative or available_kwh is zero.
+    """
+    if curtailed_kwh < 0 or available_kwh <= 0:
+        raise ValueError(
+            "curtailed_kwh must be >= 0; available_kwh must be > 0"
+        )
+    return round(min(1.0, curtailed_kwh / available_kwh), 6)
+
+
 __all__ = [
     "CurtailmentEvent",
     "CurtailmentSummary",
     "analyse_curtailment",
     "carbon_abatement_lost",
     "curtailment_forecast_accuracy",
+    "curtailment_index",
     "curtailment_rate",
     "curtailed_energy",
     "revenue_lost",
