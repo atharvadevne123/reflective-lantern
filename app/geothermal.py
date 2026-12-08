@@ -317,6 +317,33 @@ def geothermal_gradient(
     return surface_temperature_c + (depth_m / 1000.0) * gradient_c_per_km
 
 
+def reservoir_volume_m3(
+    area_km2: float,
+    thickness_m: float,
+    porosity: float = 0.15,
+) -> float:
+    """Estimate the pore volume of a geothermal reservoir.
+
+    Args:
+        area_km2: Reservoir surface area in km².
+        thickness_m: Average reservoir thickness in metres.
+        porosity: Fractional pore space (default 15%).
+
+    Returns:
+        Pore volume in m³.
+
+    Raises:
+        ValueError: If area or thickness is negative or porosity is outside (0, 1].
+    """
+    if area_km2 < 0 or thickness_m < 0:
+        raise ValueError("area_km2 and thickness_m must be non-negative")
+    if not (0.0 < porosity <= 1.0):
+        raise ValueError("porosity must be in (0, 1]")
+    area_m2 = area_km2 * 1_000_000.0
+    total_volume_m3 = area_m2 * thickness_m
+    return round(total_volume_m3 * porosity, 2)
+
+
 __all__ = [
     "GeothermalPlantResult",
     "GeothermalResource",
@@ -328,5 +355,6 @@ __all__ = [
     "heat_flow",
     "levelised_cost_of_energy",
     "reservoir_temperature",
+    "reservoir_volume_m3",
     "thermal_power_from_flow",
 ]
