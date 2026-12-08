@@ -220,10 +220,12 @@ __all__ = [
     "build_load_profile",
     "classify_profile",
     "demand_variability",
+    "load_duration_curve",
     "load_factor",
     "max_ramp_rate",
     "night_load_fraction",
     "off_peak_load_fraction",
+    "peak_hour_index",
     "peak_to_average_ratio",
 ]
 
@@ -272,3 +274,23 @@ def peak_hour_index(hourly_kwh: list[float]) -> int:
     if not hourly_kwh:
         raise ValueError("hourly_kwh must not be empty")
     return hourly_kwh.index(max(hourly_kwh))
+
+
+def load_duration_curve(hourly_kwh: list[float]) -> list[float]:
+    """Return the load duration curve by sorting hourly values in descending order.
+
+    A load duration curve shows how many hours the demand exceeds a given level
+    and is widely used for capacity planning.
+
+    Args:
+        hourly_kwh: Hourly electricity consumption values (any length).
+
+    Returns:
+        New list of the same values sorted from highest to lowest.
+
+    Raises:
+        ValueError: If the input list is empty.
+    """
+    if not hourly_kwh:
+        raise ValueError("hourly_kwh must not be empty")
+    return sorted(hourly_kwh, reverse=True)
