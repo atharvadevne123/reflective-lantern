@@ -206,6 +206,23 @@ def assess_household(
     )
 
 
+def fuel_poverty_rate(
+    assessments: list[FuelPovertyAssessment],
+) -> float:
+    """Return the fraction of assessed households that are fuel poor.
+
+    Args:
+        assessments: List of household assessments.
+
+    Returns:
+        Rate in [0, 1]; 0.0 if the list is empty.
+    """
+    if not assessments:
+        return 0.0
+    poor = sum(1 for a in assessments if a.is_fuel_poor)
+    return round(poor / len(assessments), 6)
+
+
 __all__ = [
     "FuelPovertyAssessment",
     "PovertyMethod",
@@ -213,6 +230,7 @@ __all__ = [
     "assess_household",
     "assess_ten_percent",
     "energy_cost_ratio",
+    "fuel_poverty_rate",
     "recommended_interventions",
     "vulnerability_score",
 ]
