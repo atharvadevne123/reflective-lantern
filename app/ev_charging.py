@@ -346,12 +346,37 @@ def co2_saved_vs_ice(
     return ice_emissions - ev_emissions
 
 
+def charging_efficiency_pct(
+    energy_delivered_kwh: float,
+    energy_drawn_kwh: float,
+) -> float:
+    """Return charger round-trip efficiency as a percentage.
+
+    Accounts for conversion losses between the grid supply and energy
+    actually stored in the vehicle battery.
+
+    Args:
+        energy_delivered_kwh: Energy stored in the battery in kWh.
+        energy_drawn_kwh: Energy drawn from the grid in kWh (must be > 0).
+
+    Returns:
+        Efficiency percentage in [0, 100].
+
+    Raises:
+        ValueError: If either argument is negative or energy_drawn_kwh is zero.
+    """
+    if energy_delivered_kwh < 0 or energy_drawn_kwh <= 0:
+        raise ValueError("energy_delivered_kwh must be >= 0 and energy_drawn_kwh must be > 0")
+    return round(min(100.0, (energy_delivered_kwh / energy_drawn_kwh) * 100.0), 4)
+
+
 __all__ = [
     "ChargerLevel",
     "ChargingResult",
     "ChargingSession",
     "charging_cost",
     "charging_duration_hours",
+    "charging_efficiency_pct",
     "co2_saved_vs_ice",
     "energy_to_charge",
     "fleet_daily_demand_kw",
