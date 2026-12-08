@@ -195,6 +195,29 @@ def compare_technologies(
     }
 
 
+def solar_fraction(
+    solar_contribution_kwh: float,
+    total_demand_kwh: float,
+) -> float:
+    """Return the fraction of water heating demand met by solar thermal.
+
+    Args:
+        solar_contribution_kwh: Energy supplied by the solar thermal system in kWh.
+        total_demand_kwh: Total annual domestic hot water demand in kWh (must be > 0).
+
+    Returns:
+        Solar fraction in [0, 1].
+
+    Raises:
+        ValueError: If either argument is negative or total_demand_kwh is zero.
+    """
+    if solar_contribution_kwh < 0 or total_demand_kwh <= 0:
+        raise ValueError(
+            "solar_contribution_kwh must be >= 0 and total_demand_kwh must be > 0"
+        )
+    return round(min(1.0, solar_contribution_kwh / total_demand_kwh), 6)
+
+
 __all__ = [
     "DHWResult",
     "boiler_consumption",
@@ -202,4 +225,5 @@ __all__ = [
     "energy_to_heat_water",
     "estimate_dhw",
     "heat_pump_consumption",
+    "solar_fraction",
 ]
