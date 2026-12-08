@@ -359,6 +359,34 @@ def stack_voltage(cell_voltage_v: float, num_cells: int) -> float:
     return cell_voltage_v * num_cells
 
 
+def fuel_cell_cop(
+    electrical_power_w: float,
+    heat_recovered_w: float,
+    hydrogen_power_input_w: float,
+) -> float:
+    """Return the combined heat and power (CHP) coefficient of performance.
+
+    For a CHP fuel cell the COP is the ratio of total useful energy output
+    (electrical + recovered heat) to hydrogen fuel power input.
+
+    Args:
+        electrical_power_w: Net electrical output in watts.
+        heat_recovered_w: Recovered thermal power in watts.
+        hydrogen_power_input_w: Hydrogen fuel power (LHV basis) in watts (must be > 0).
+
+    Returns:
+        COP value (dimensionless); 1.0 means perfect conversion.
+
+    Raises:
+        ValueError: If any argument is negative or hydrogen_power_input_w is zero.
+    """
+    if electrical_power_w < 0 or heat_recovered_w < 0 or hydrogen_power_input_w <= 0:
+        raise ValueError(
+            "Power values must be non-negative; hydrogen_power_input_w must be > 0"
+        )
+    return round((electrical_power_w + heat_recovered_w) / hydrogen_power_input_w, 6)
+
+
 __all__ = [
     "FuelCellResult",
     "activation_overpotential",
@@ -369,6 +397,7 @@ __all__ = [
     "nernst_voltage",
     "ohmic_overpotential",
     "operating_point",
+    "fuel_cell_cop",
     "stack_power",
     "stack_voltage",
     "water_production_rate",
