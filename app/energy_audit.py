@@ -251,6 +251,37 @@ def run_audit(
     )
 
 
+def audit_savings_estimate(
+    opportunities: list[AuditOpportunity],
+    energy_cost_per_kwh: float = 0.15,
+) -> dict[str, float]:
+    """Summarise the total savings potential across a list of audit opportunities.
+
+    Args:
+        opportunities: List of identified saving opportunities.
+        energy_cost_per_kwh: Unit cost of energy in $/kWh.
+
+    Returns:
+        Dict with keys ``total_kwh``, ``total_cost``, and ``average_payback_years``.
+
+    Raises:
+        ValueError: If opportunities is empty or energy_cost_per_kwh <= 0.
+    """
+    if not opportunities:
+        raise ValueError("opportunities must not be empty")
+    if energy_cost_per_kwh <= 0:
+        raise ValueError("energy_cost_per_kwh must be positive")
+    total_kwh = sum(o.estimated_annual_savings_kwh for o in opportunities)
+    total_cost = sum(o.estimated_annual_savings_cost for o in opportunities)
+    paybacks = [o.simple_payback_years for o in opportunities]
+    avg_payback = round(sum(paybacks) / len(paybacks), 4) if paybacks else float("inf")
+    return {
+        "total_kwh": round(total_kwh, 4),
+        "total_cost": round(total_cost, 2),
+        "average_payback_years": avg_payback,
+    }
+
+
 __all__ = [
     "AuditLevel",
     "AuditOpportunity",
@@ -258,6 +289,7 @@ __all__ = [
     "BreakdownList",
     "EndUseBreakdown",
     "EndUseCategory",
+    "audit_savings_estimate",
     "build_end_use_breakdown",
     "end_use_percentage",
     "energy_use_intensity",
