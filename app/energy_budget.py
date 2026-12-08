@@ -16,6 +16,7 @@ __all__ = [
     "BudgetPeriod",
     "BudgetTracker",
     "BudgetVarianceReport",
+    "budget_forecast_to_year_end",
     "compute_budget_variance",
 ]
 
@@ -210,3 +211,40 @@ def compute_budget_variance(
         tracker.add_period(label, budget)
         tracker.record_actual(label, real)
     return tracker.report().to_dict()
+
+
+def budget_forecast_to_year_end(
+    months_elapsed: int,
+    actual_kwh_to_date: float,
+    annual_budget_kwh: float,
+) -> dict[str, float]:
+    """Project full-year consumption and variance from partial-year actuals.
+
+    Uses a simple run-rate extrapolation: annualised_kwh = actual * 12 / months.
+
+    Args:
+        months_elapsed: Number of complete months recorded (1–12).
+        actual_kwh_to_date: Cumulative energy consumption so far in kWh.
+        annual_budget_kwh: Full-year energy budget in kWh.
+
+    Returns:
+        Dict with keys ``forecast_annual_kwh``, ``remaining_budget_kwh``,
+        and ``variance_pct``.
+
+    Raises:
+        ValueError: If months_elapsed not in [1, 12], or other values invalid.
+    """
+    if not (1 <= months_elapsed <= 12):
+        raise ValueError("months_elapsed must be between 1 and 12")
+    if actual_kwh_to_date < 0:
+        raise ValueError("actual_kwh_to_date must be non-negative")
+    if annual_budget_kwh <= 0:
+        raise ValueError("annual_budget_kwh must be positive")
+    forecast = actual_kwh_to_date * 12.0 / months_elapsed
+    remaining = annual_budget_kwh - actual_kwh_to_date
+    variance_pct = round((forecast - annual_budget_kwh) / annual_budget_kwh * 100.0, 4)
+    return {
+        "forecast_annual_kwh": round(forecast, 4),
+        "remaining_budget_kwh": round(remaining, 4),
+        "variance_pct": variance_pct,
+    }
