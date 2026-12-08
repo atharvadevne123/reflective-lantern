@@ -204,10 +204,44 @@ def analyse_heat_pump(
     )
 
 
+def annual_savings_vs_boiler(
+    heat_demand_kwh: float,
+    heat_pump_scop: float,
+    boiler_efficiency: float = 0.90,
+    electricity_price_per_kwh: float = 0.28,
+    gas_price_per_kwh: float = 0.07,
+) -> float:
+    """Return annual cost savings of a heat pump vs a gas boiler in currency units.
+
+    Args:
+        heat_demand_kwh: Annual space and water heating demand in kWh.
+        heat_pump_scop: Seasonal COP of the heat pump (must be > 0).
+        boiler_efficiency: Gas boiler seasonal efficiency (default 90%).
+        electricity_price_per_kwh: Electricity unit rate.
+        gas_price_per_kwh: Gas unit rate.
+
+    Returns:
+        Positive value = heat pump cheaper; negative = boiler cheaper.
+
+    Raises:
+        ValueError: If heat_demand_kwh < 0 or heat_pump_scop <= 0.
+    """
+    if heat_demand_kwh < 0:
+        raise ValueError("heat_demand_kwh must be non-negative")
+    if heat_pump_scop <= 0:
+        raise ValueError("heat_pump_scop must be positive")
+    if boiler_efficiency <= 0:
+        raise ValueError("boiler_efficiency must be positive")
+    hp_cost = (heat_demand_kwh / heat_pump_scop) * electricity_price_per_kwh
+    boiler_cost = (heat_demand_kwh / boiler_efficiency) * gas_price_per_kwh
+    return round(boiler_cost - hp_cost, 4)
+
+
 __all__ = [
     "HeatPumpResult",
     "HeatPumpType",
     "analyse_heat_pump",
+    "annual_savings_vs_boiler",
     "carnot_cop",
     "electricity_for_heat",
     "heat_delivered_kwh",
