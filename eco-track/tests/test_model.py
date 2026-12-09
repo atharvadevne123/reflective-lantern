@@ -3,19 +3,20 @@
 from __future__ import annotations
 
 import os
+
 import pytest
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_eco_track.db")
 os.environ.setdefault("MODEL_PATH", "/tmp/eco_track_test_model.joblib")
 os.environ.setdefault("METRICS_PATH", "/tmp/eco_track_test_metrics.json")
 
+from app.features import compute_sustainability_score
 from app.model import (
     _generate_training_data,
     get_metrics,
     predict,
     train_model,
 )
-from app.features import compute_sustainability_score
 
 
 @pytest.fixture(scope="module", autouse=True)

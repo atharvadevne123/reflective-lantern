@@ -14,8 +14,8 @@ def seed(n: int = 100, seed_val: int = 42) -> None:
     """Generate and persist *n* synthetic activity records."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
     from app.database import ActivityRecord, SessionLocal, create_tables
-    from scripts.generate_data import generate_dataset
     from app.model import predict
+    from scripts.generate_data import generate_dataset
 
     create_tables()
     df = generate_dataset(n=n, seed=seed_val)

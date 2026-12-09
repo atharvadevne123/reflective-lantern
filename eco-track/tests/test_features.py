@@ -7,13 +7,13 @@ import pandas as pd
 import pytest
 
 from app.features import (
+    FEATURE_NAMES,
     EmissionCalculator,
     FeatureSelector,
     RatioFeatures,
     build_feature_pipeline,
     compute_sustainability_score,
     prepare_input,
-    FEATURE_NAMES,
 )
 
 

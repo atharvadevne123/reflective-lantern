@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 import json
-import os
-import tempfile
-from pathlib import Path
 
 import pytest
 
-from app.experiment_tracker import ExperimentRun, ExperimentTracker
+from app.experiment_tracker import ExperimentTracker
 
 
 @pytest.fixture()
