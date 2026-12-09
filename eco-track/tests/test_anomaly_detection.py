@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 
 from app.anomaly_detection import (
+    ANOMALY_FEATURES,
     batch_anomaly_scores,
     fit_anomaly_detector,
     score_anomaly,
-    ANOMALY_FEATURES,
 )
 
 

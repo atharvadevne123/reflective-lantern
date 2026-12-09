@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
@@ -18,7 +18,6 @@ from app.monitoring import log_prediction, run_all_drift_checks
 from app.recommendations import get_recommendations
 from app.schemas import (
     ActivityInput,
-    HealthResponse,
     MetricsResponse,
     PredictionResponse,
 )

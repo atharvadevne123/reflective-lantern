@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.data_validation import validate_batch, validate_record, FIELD_BOUNDS
+from app.data_validation import FIELD_BOUNDS, validate_batch, validate_record
 
 
 @pytest.fixture()

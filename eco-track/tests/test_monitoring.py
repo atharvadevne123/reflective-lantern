@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 import pytest
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_eco_track.db")
@@ -11,10 +12,10 @@ os.environ.setdefault("METRICS_PATH", "/tmp/eco_track_test_metrics.json")
 
 from app.database import Base, PredictionLog, SessionLocal, engine
 from app.monitoring import (
+    REFERENCE_STATS,
     log_prediction,
     run_all_drift_checks,
     run_ks_drift_check,
-    REFERENCE_STATS,
 )
 
 

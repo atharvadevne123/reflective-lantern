@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 import pytest
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_eco_track.db")

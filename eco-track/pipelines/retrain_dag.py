@@ -30,7 +30,7 @@ def task_check_data_quality(**context: object) -> dict[str, int]:
     """Verify that enough activity records exist to warrant retraining."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-    from app.database import SessionLocal, ActivityRecord
+    from app.database import ActivityRecord, SessionLocal
 
     db = SessionLocal()
     try:
@@ -47,7 +47,7 @@ def task_run_drift_detection(**context: object) -> list[dict]:
     """Run KS-test drift checks and log results."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-    from app.database import SessionLocal, ActivityRecord
+    from app.database import ActivityRecord, SessionLocal
     from app.monitoring import run_all_drift_checks
 
     db = SessionLocal()

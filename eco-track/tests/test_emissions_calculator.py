@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 
 from app.emissions_calculator import (
+    EF,
     EmissionBreakdown,
     calculate_annual_footprint,
-    EF,
 )
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.faiss_index import ActivityIndex, FAISS_AVAILABLE
+from app.faiss_index import FAISS_AVAILABLE, ActivityIndex
 
 
 @pytest.fixture()
