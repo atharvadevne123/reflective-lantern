@@ -239,6 +239,30 @@ def grid_metrics(
     )
 
 
+def short_circuit_ratio(
+    rated_mva: float,
+    short_circuit_mva: float,
+) -> float:
+    """Return the short-circuit ratio (SCR) of a generation unit.
+
+    SCR indicates the relative strength of the grid connection point.
+    Higher SCR means a stronger grid with better voltage support capability.
+
+    Args:
+        rated_mva: Rated generation capacity in MVA (must be > 0).
+        short_circuit_mva: Grid short-circuit level at the point of connection in MVA.
+
+    Returns:
+        Dimensionless SCR value.
+
+    Raises:
+        ValueError: If either argument is not positive.
+    """
+    if rated_mva <= 0 or short_circuit_mva <= 0:
+        raise ValueError("Both rated_mva and short_circuit_mva must be positive")
+    return round(short_circuit_mva / rated_mva, 4)
+
+
 __all__ = [
     "GridMetrics",
     "apparent_power_kva",
@@ -247,6 +271,7 @@ __all__ = [
     "is_voltage_normal",
     "power_factor",
     "reactive_power_from_pf",
+    "short_circuit_ratio",
     "thd_percent",
     "voltage_unbalance_percent",
 ]

@@ -293,11 +293,35 @@ def shaving_effectiveness(original_peak_kw: float, shaved_peak_kw: float) -> flo
     return (original_peak_kw - shaved_peak_kw) / original_peak_kw
 
 
+def net_demand_after_shaving(
+    demand_kw: list[float],
+    threshold_kw: float,
+) -> list[float]:
+    """Return the net demand profile after applying a peak-shaving threshold.
+
+    Any demand that exceeds *threshold_kw* is clipped to the threshold.
+
+    Args:
+        demand_kw: Hourly demand readings in kW.
+        threshold_kw: Shaving threshold in kW (must be >= 0).
+
+    Returns:
+        New list with values capped at *threshold_kw*.
+
+    Raises:
+        ValueError: If threshold_kw is negative.
+    """
+    if threshold_kw < 0:
+        raise ValueError("threshold_kw must be non-negative")
+    return [min(d, threshold_kw) for d in demand_kw]
+
+
 __all__ = [
     "BatteryState",
     "PeakShavingResult",
     "battery_cycles_per_year",
     "demand_charge_reduction",
+    "net_demand_after_shaving",
     "optimal_threshold",
     "revenue_from_peak_shaving",
     "run_peak_shaving",

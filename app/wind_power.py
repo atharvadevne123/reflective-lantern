@@ -195,11 +195,40 @@ def analyse_turbine(
     )
 
 
+def turbine_noise_db(
+    wind_speed_m_per_s: float,
+    reference_noise_db: float = 100.0,
+    reference_speed_m_per_s: float = 8.0,
+    noise_exponent: float = 1.5,
+) -> float:
+    """Estimate turbine sound pressure level using a simplified power-law model.
+
+    Args:
+        wind_speed_m_per_s: Hub-height wind speed in m/s.
+        reference_noise_db: Noise level at reference wind speed in dB(A).
+        reference_speed_m_per_s: Reference wind speed in m/s (must be > 0).
+        noise_exponent: Exponent relating noise to wind speed ratio.
+
+    Returns:
+        Estimated noise level in dB(A).
+
+    Raises:
+        ValueError: If wind speed, reference speed or reference noise is negative.
+    """
+    if wind_speed_m_per_s < 0 or reference_speed_m_per_s <= 0 or reference_noise_db < 0:
+        raise ValueError("Wind speeds must be non-negative; reference_speed_m_per_s must be > 0")
+    if wind_speed_m_per_s == 0.0:
+        return 0.0
+    ratio = wind_speed_m_per_s / reference_speed_m_per_s
+    return round(reference_noise_db * (ratio**noise_exponent), 4)
+
+
 __all__ = [
     "TurbineResult",
     "analyse_turbine",
     "annual_energy_output_kwh",
     "rotor_swept_area",
+    "turbine_noise_db",
     "turbine_power_kw",
     "wind_power_density",
     "wind_speed_at_height",

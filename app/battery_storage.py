@@ -259,6 +259,34 @@ def simulate_peak_shaving(
     )
 
 
+def storage_adequacy_ratio(
+    storage_capacity_kwh: float,
+    peak_demand_kw: float,
+    target_duration_hours: float = 4.0,
+) -> float:
+    """Return how well a storage system covers peak demand over a target window.
+
+    Adequacy ratio = storage_capacity / (peak_demand * target_duration).
+    Values >= 1.0 indicate the storage is sufficient for the target.
+
+    Args:
+        storage_capacity_kwh: Usable battery capacity in kWh.
+        peak_demand_kw: Peak demand that the battery must cover in kW (must be > 0).
+        target_duration_hours: Desired coverage duration in hours (default 4).
+
+    Returns:
+        Adequacy ratio (dimensionless).
+
+    Raises:
+        ValueError: If any argument is non-positive.
+    """
+    if storage_capacity_kwh < 0 or peak_demand_kw <= 0 or target_duration_hours <= 0:
+        raise ValueError(
+            "storage_capacity_kwh must be >= 0; other args must be positive"
+        )
+    return round(storage_capacity_kwh / (peak_demand_kw * target_duration_hours), 6)
+
+
 __all__ = [
     "Battery",
     "BatteryState",
@@ -268,5 +296,6 @@ __all__ = [
     "discharge_kwh",
     "peak_shaving_threshold",
     "simulate_peak_shaving",
+    "storage_adequacy_ratio",
     "usable_energy_kwh",
 ]

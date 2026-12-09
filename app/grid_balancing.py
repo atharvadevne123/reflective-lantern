@@ -351,6 +351,37 @@ def frequency_nadir(
     return initial_frequency_hz + rocof_hz_per_s * response_delay_s
 
 
+def frequency_reserve_requirement(
+    total_generation_mw: float,
+    largest_infeed_mw: float,
+    reserve_margin_pct: float = 20.0,
+) -> float:
+    """Return the minimum frequency reserve requirement in MW.
+
+    Calculates reserve as the larger of the N-1 contingency (largest infeed)
+    and a percentage margin of total generation.
+
+    Args:
+        total_generation_mw: Total scheduled generation in MW.
+        largest_infeed_mw: Largest single generation infeed in MW.
+        reserve_margin_pct: Reserve as a percentage of total generation (default 20).
+
+    Returns:
+        Minimum reserve requirement in MW.
+
+    Raises:
+        ValueError: If total_generation_mw <= 0 or largest_infeed_mw <= 0.
+    """
+    if total_generation_mw <= 0:
+        raise ValueError("total_generation_mw must be positive")
+    if largest_infeed_mw <= 0:
+        raise ValueError("largest_infeed_mw must be positive")
+    if not (0.0 <= reserve_margin_pct <= 100.0):
+        raise ValueError("reserve_margin_pct must be in [0, 100]")
+    pct_reserve = total_generation_mw * reserve_margin_pct / 100.0
+    return round(max(pct_reserve, largest_infeed_mw), 4)
+
+
 __all__ = [
     "AncillaryServiceBid",
     "FrequencyEvent",
@@ -359,6 +390,7 @@ __all__ = [
     "droop_response_kw",
     "frequency_deviation",
     "frequency_nadir",
+    "frequency_reserve_requirement",
     "frequency_response_capability",
     "inertia_constant",
     "rocof",

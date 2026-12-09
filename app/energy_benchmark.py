@@ -212,12 +212,37 @@ def below_median_cohort(eui: float, cohort_euis: list[float]) -> bool:
     return eui < median
 
 
+def benchmark_percentile_band(percentile: float) -> str:
+    """Return a descriptive band label for a percentile rank.
+
+    Args:
+        percentile: Percentile rank in [0, 100] (100 = best in cohort).
+
+    Returns:
+        One of ``"top_quartile"``, ``"above_median"``, ``"below_median"``,
+        or ``"bottom_quartile"``.
+
+    Raises:
+        ValueError: If percentile is outside [0, 100].
+    """
+    if not (0.0 <= percentile <= 100.0):
+        raise ValueError("percentile must be in [0, 100]")
+    if percentile >= 75.0:
+        return "top_quartile"
+    if percentile >= 50.0:
+        return "above_median"
+    if percentile >= 25.0:
+        return "below_median"
+    return "bottom_quartile"
+
+
 __all__ = [
     "GRADE_THRESHOLDS",
     "MIN_COHORT_SIZE",
     "BenchmarkResult",
     "below_median_cohort",
     "benchmark",
+    "benchmark_percentile_band",
     "energy_use_intensity",
     "grade_from_score",
     "percentile_rank",

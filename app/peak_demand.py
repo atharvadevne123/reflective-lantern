@@ -197,10 +197,37 @@ def demand_response_savings(
     return round(demand_charge(reduction, rate_per_kw), 2)
 
 
+def demand_diversity_factor(
+    individual_peaks_kw: list[float],
+    coincident_peak_kw: float,
+) -> float:
+    """Return the demand diversity factor for a group of loads.
+
+    Diversity factor = sum of individual peak demands / coincident peak demand.
+    Values > 1 indicate that individual peaks do not occur simultaneously.
+
+    Args:
+        individual_peaks_kw: List of individual load peak demands in kW.
+        coincident_peak_kw: Measured coincident peak of the group in kW (must be > 0).
+
+    Returns:
+        Diversity factor (>= 1.0 when peaks are non-coincident).
+
+    Raises:
+        ValueError: If any argument is non-positive or coincident_peak_kw is zero.
+    """
+    if not individual_peaks_kw:
+        raise ValueError("individual_peaks_kw must not be empty")
+    if coincident_peak_kw <= 0:
+        raise ValueError("coincident_peak_kw must be positive")
+    return round(sum(individual_peaks_kw) / coincident_peak_kw, 6)
+
+
 __all__ = [
     "PeakDemandResult",
     "analyse_peak_demand",
     "demand_charge",
+    "demand_diversity_factor",
     "demand_response_savings",
     "load_factor",
     "peak_kw",

@@ -195,6 +195,7 @@ __all__ = [
     "carbon_per_sqm",
     "carbon_reduction_pct",
     "carbon_saved_kwh",
+    "carbon_avoided_per_kwh",
     "carbon_savings",
     "carbon_savings_vs_baseline",
     "co2_intensity_label",
@@ -1225,3 +1226,24 @@ def co2_intensity_label(co2_kg_per_kwh: float) -> str:
     if co2_kg_per_kwh < 0.6:
         return "high"
     return "very high"
+
+
+def carbon_avoided_per_kwh(
+    renewable_intensity_kg: float,
+    displaced_intensity_kg: float,
+) -> float:
+    """Return CO₂ avoided per kWh by displacing grid electricity with renewables.
+
+    Args:
+        renewable_intensity_kg: Emission factor of the renewable source (kg CO₂/kWh).
+        displaced_intensity_kg: Emission factor of the grid source being displaced.
+
+    Returns:
+        Carbon avoided in kg CO₂ per kWh (may be negative if renewables are dirtier).
+
+    Raises:
+        ValueError: If either argument is negative.
+    """
+    if renewable_intensity_kg < 0 or displaced_intensity_kg < 0:
+        raise ValueError("Emission factors must be non-negative")
+    return round(displaced_intensity_kg - renewable_intensity_kg, 6)

@@ -246,6 +246,26 @@ def analyse_insulation_upgrade(
     )
 
 
+def thermal_resistance_sum(r_values: list[float]) -> float:
+    """Return the total thermal resistance of a composite wall assembly.
+
+    For layers in series, the total R-value is the sum of individual
+    layer R-values (m²·K/W).
+
+    Args:
+        r_values: List of individual layer R-values in m²·K/W.
+
+    Returns:
+        Sum of all R-values; 0.0 if the list is empty.
+
+    Raises:
+        ValueError: If any R-value is negative.
+    """
+    if any(r < 0 for r in r_values):
+        raise ValueError("All R-values must be non-negative")
+    return round(sum(r_values), 6)
+
+
 __all__ = [
     "ConstructionType",
     "InsulationUpgradeResult",
@@ -255,5 +275,6 @@ __all__ = [
     "heat_loss_rate",
     "heat_loss_watts",
     "r_value_from_u",
+    "thermal_resistance_sum",
     "u_value_from_r",
 ]

@@ -178,6 +178,37 @@ def co2_intensity_label(region: Region) -> str:
     return "high"
 
 
+def marginal_emissions_factor(
+    base_factor_kg_per_kwh: float,
+    renewables_penetration_pct: float,
+) -> float:
+    """Return the marginal emissions factor adjusted for renewables penetration.
+
+    As more renewables enter the grid the marginal unit displaced is typically
+    a fossil generator.  This function scales the base factor upward to reflect
+    that the marginal unit has a higher-than-average intensity when renewables
+    exceed 50 % of generation.
+
+    Args:
+        base_factor_kg_per_kwh: Average grid emissions factor in kg CO2e/kWh.
+        renewables_penetration_pct: Share of generation from renewables (0–100).
+
+    Returns:
+        Marginal emissions factor in kg CO2e/kWh.
+
+    Raises:
+        ValueError: If base_factor_kg_per_kwh < 0 or penetration out of [0, 100].
+    """
+    if base_factor_kg_per_kwh < 0:
+        raise ValueError("base_factor_kg_per_kwh must be non-negative")
+    if not (0.0 <= renewables_penetration_pct <= 100.0):
+        raise ValueError("renewables_penetration_pct must be in [0, 100]")
+    if renewables_penetration_pct <= 50.0:
+        return round(base_factor_kg_per_kwh, 6)
+    excess = (renewables_penetration_pct - 50.0) / 50.0
+    return round(base_factor_kg_per_kwh * (1.0 + excess), 6)
+
+
 __all__ = [
     "EmissionResult",
     "GRID_INTENSITY_KG_CO2_PER_KWH",
@@ -189,4 +220,5 @@ __all__ = [
     "emissions_factor_kg_per_kwh",
     "emissions_per_kwh_tonne",
     "emissions_saved_by_renewables",
+    "marginal_emissions_factor",
 ]

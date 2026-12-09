@@ -309,6 +309,25 @@ def portfolio_availability(portfolio: DERPortfolio) -> float:
     return available / total
 
 
+def portfolio_capacity_kw(
+    portfolio: "DERPortfolio",
+    der_type: "DERType | None" = None,
+) -> float:
+    """Return total rated capacity in kW across all (or filtered) DER units.
+
+    Args:
+        portfolio: A :class:`DERPortfolio` containing DER assets.
+        der_type: If provided, sum only assets of this type.
+
+    Returns:
+        Summed rated capacity in kW; 0.0 for an empty portfolio.
+    """
+    assets = portfolio.assets
+    if der_type is not None:
+        assets = [u for u in assets if u.der_type == der_type]
+    return sum(u.rated_power_kw for u in assets)
+
+
 __all__ = [
     "DERPortfolio",
     "DERStatus",
@@ -320,6 +339,7 @@ __all__ = [
     "grid_import_export",
     "net_metering_credit",
     "portfolio_availability",
+    "portfolio_capacity_kw",
     "self_consumption_rate",
     "self_sufficiency_rate",
 ]

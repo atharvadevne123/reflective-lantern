@@ -339,12 +339,44 @@ def ensemble_forecast(
     return [sum(w * f[i] for w, f in zip(weights, forecasts, strict=False)) for i in range(n)]
 
 
+def forecast_accuracy_mape(
+    actual: list[float],
+    predicted: list[float],
+) -> float:
+    """Return the Mean Absolute Percentage Error (MAPE) between two series.
+
+    Args:
+        actual: Observed values.
+        predicted: Forecasted values (same length as *actual*).
+
+    Returns:
+        MAPE as a percentage in [0, inf).
+
+    Raises:
+        ValueError: If the lists have different lengths, are empty, or any actual
+                    value is zero (division by zero in percentage error).
+    """
+    if len(actual) != len(predicted):
+        raise ValueError("actual and predicted must have the same length")
+    if not actual:
+        raise ValueError("Input lists must not be empty")
+    if any(a == 0.0 for a in actual):
+        raise ValueError("actual values must not contain zeros (division by zero)")
+    return round(
+        sum(abs((a - p) / a) for a, p in zip(actual, predicted, strict=False))
+        / len(actual)
+        * 100.0,
+        6,
+    )
+
+
 __all__ = [
     "ForecastMethod",
     "ForecastResult",
     "bias",
     "ensemble_forecast",
     "exponential_smoothing_forecast",
+    "forecast_accuracy_mape",
     "forecast_accuracy_summary",
     "forecast_demand",
     "linear_trend_forecast",

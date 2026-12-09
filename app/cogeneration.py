@@ -319,12 +319,36 @@ def annual_fuel_cost(
     return fuel_input_kw * operating_hours * fuel_price_per_kwh
 
 
+def chp_utilization_factor(
+    actual_operating_hours: float,
+    maximum_operating_hours: float = 8760.0,
+) -> float:
+    """Return the fraction of the year that the CHP unit is operating.
+
+    Args:
+        actual_operating_hours: Hours per year the unit is running.
+        maximum_operating_hours: Total available hours (default 8760 for one year).
+
+    Returns:
+        Utilization factor in [0, 1].
+
+    Raises:
+        ValueError: If either argument is negative or maximum_operating_hours is zero.
+    """
+    if actual_operating_hours < 0 or maximum_operating_hours <= 0:
+        raise ValueError(
+            "actual_operating_hours must be >= 0; maximum_operating_hours must be > 0"
+        )
+    return round(min(1.0, actual_operating_hours / maximum_operating_hours), 6)
+
+
 __all__ = [
     "CHPResult",
     "analyse_chp",
     "annual_fuel_cost",
     "chp_electrical_efficiency",
     "chp_thermal_efficiency",
+    "chp_utilization_factor",
     "co2_savings",
     "heat_to_power_ratio",
     "primary_energy_saving",

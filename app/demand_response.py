@@ -16,6 +16,7 @@ __all__ = [
     "DRParticipant",
     "DRProgram",
     "compute_curtailment_target",
+    "dr_event_duration_hours",
     "schedule_dr_event",
 ]
 
@@ -197,3 +198,18 @@ def schedule_dr_event(
         target_reduction_kw=target_kw,
         region=region,
     )
+
+
+def dr_event_duration_hours(event: "DREvent") -> float:
+    """Return the duration of a demand-response event in hours.
+
+    A thin accessor that provides a uniform interface regardless of how the
+    duration is stored on the event dataclass.
+
+    Args:
+        event: A :class:`DREvent` instance.
+
+    Returns:
+        Duration in hours (always >= 0).
+    """
+    return max(0.0, float(event.duration_hours))

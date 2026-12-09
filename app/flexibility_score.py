@@ -182,9 +182,31 @@ def assess_flexibility(
     )
 
 
+def flexibility_potential(
+    shiftable_kwh: float,
+    total_kwh: float,
+) -> float:
+    """Return the fraction of load that is potentially shiftable or flexible.
+
+    Args:
+        shiftable_kwh: Energy (kWh) that could be deferred or curtailed.
+        total_kwh: Total site energy consumption in kWh (must be > 0).
+
+    Returns:
+        Flexibility potential in [0, 1].
+
+    Raises:
+        ValueError: If either argument is negative or total_kwh is zero.
+    """
+    if shiftable_kwh < 0 or total_kwh <= 0:
+        raise ValueError("shiftable_kwh must be >= 0; total_kwh must be > 0")
+    return round(min(1.0, shiftable_kwh / total_kwh), 6)
+
+
 __all__ = [
     "FlexibilityAssessment",
     "assess_flexibility",
+    "flexibility_potential",
     "load_variability_score",
     "overall_flexibility_score",
     "peak_contribution_score",
