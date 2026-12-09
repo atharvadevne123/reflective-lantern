@@ -1,0 +1,60 @@
+name: Eco-Track CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'eco-track/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'eco-track/**'
+
+defaults:
+  run:
+    working-directory: eco-track
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11"]
+
+    env:
+      DATABASE_URL: sqlite:///./test_eco_track.db
+      MODEL_PATH: /tmp/eco_track_ci_model.joblib
+      METRICS_PATH: /tmp/eco_track_ci_metrics.json
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: eco-track/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: python -m ruff check .
+
+      - name: Ruff format check
+        run: python -m ruff format --check .
+
+      - name: Type check
+        run: python -m mypy app/ --ignore-missing-imports --no-error-summary
+        continue-on-error: true
+
+      - name: Run tests with coverage
+        run: pytest tests/ -v --tb=short --cov=app --cov-report=xml --cov-report=term-missing
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: eco-track/coverage.xml
