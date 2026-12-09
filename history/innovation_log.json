@@ -1052,5 +1052,44 @@
     "pdf_path": "/tmp/Drug-Interact_innovation_2026-12-02.pdf",
     "tests_passed": true,
     "ruff_clean": true
+  },
+  {
+    "date": "2026-12-09",
+    "project": "Rental-Lens",
+    "description": "ML-powered rental price prediction and investment yield scoring API using XGBoost-LightGBM-RandomForest ensemble with 10-feature engineering pipeline, KS-drift monitoring, Alembic migrations, LRU prediction cache, and automated Airflow retraining.",
+    "inspired_by": "GitHub trending Python ML projects (pydantic-settings, FastAPI, ensemble regressors)",
+    "chosen_keywords": "rental",
+    "file_count": 34,
+    "test_count": 75,
+    "coverage_pct": 100,
+    "commits": 61,
+    "stack": [
+      "Python 3.11",
+      "FastAPI (6 versioned endpoints under /api/v1)",
+      "XGBoost + LightGBM + RandomForest VotingRegressor",
+      "sklearn Pipeline (10 features: location-enc, ratios, log-sqft, amenity-tier, interaction)",
+      "Model monitoring (KS-test drift, PostgreSQL logging)",
+      "Docker + docker-compose + PostgreSQL",
+      "SQLAlchemy (SQLite dev / PG prod)",
+      "pytest suite (75 tests, conftest.py)",
+      ".env.example",
+      "GitHub Actions CI (ruff + pytest, Python 3.11+3.12)"
+    ],
+    "optional_enhancements": [
+      "FAISS comparable property search",
+      "Automated retraining pipeline (Airflow DAG)",
+      "Drift detection (KS-test)",
+      "5-fold CV + R2/RMSE metrics",
+      "LRU prediction cache",
+      "Alembic database migrations",
+      "Model registry",
+      "Pydantic-settings config"
+    ],
+    "publish_blocked_reason": "Session GitHub App scoped to reflective-lantern only; repo creation blocked by auto-mode classifier. Project built locally with 61-commit git history.",
+    "archive": "/tmp/lantern-innovation/Rental-Lens-v1.0.0.tar.gz",
+    "publish_route": "Create atharvadevne123/Rental-Lens on GitHub, then: cd /tmp/lantern-innovation/Rental-Lens && git remote add origin https://github.com/atharvadevne123/Rental-Lens && git push -u origin main",
+    "email_status": "network_blocked - smtp.gmail.com egress blocked by CCR proxy",
+    "tests_passed": true,
+    "ruff_clean": true
   }
 ]
