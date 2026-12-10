@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from typing import Any
+
+import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
@@ -17,7 +21,7 @@ engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": Fal
 TestSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-def override_get_db() -> None:
+def override_get_db() -> Generator[Session, None, None]:
     db = TestSessionLocal()
     try:
         yield db
@@ -26,7 +30,7 @@ def override_get_db() -> None:
 
 
 @pytest.fixture(scope="session", autouse=True)
-def setup_test_db() -> None:
+def setup_test_db() -> Generator[None, None, None]:
     """Create all tables in the test SQLite database once per session."""
     Base.metadata.create_all(bind=engine)
     yield
@@ -34,7 +38,7 @@ def setup_test_db() -> None:
 
 
 @pytest.fixture
-def db_session() -> None:
+def db_session() -> Generator[Session, None, None]:
     """Return a fresh database session per test, truncating all tables after.
 
     Creates a new session, yields it, then deletes all rows from shared tables
@@ -61,7 +65,7 @@ def db_session() -> None:
 
 
 @pytest.fixture(scope="module")
-def client() -> None:
+def client() -> Generator[TestClient, None, None]:
     """Return a TestClient with the test DB injected."""
     app.dependency_overrides[get_db] = override_get_db
     Base.metadata.create_all(bind=engine)
@@ -71,7 +75,7 @@ def client() -> None:
 
 
 @pytest.fixture
-def sample_sensor_payload() -> dict:
+def sample_sensor_payload() -> dict[str, Any]:
     return {
         "temperature": 78.5,
         "pressure": 52.0,
@@ -84,7 +88,7 @@ def sample_sensor_payload() -> dict:
 
 
 @pytest.fixture
-def high_risk_payload() -> dict:
+def high_risk_payload() -> dict[str, Any]:
     """Sensor reading expected to produce a high defect probability."""
     return {
         "temperature": 92.0,
@@ -105,7 +109,7 @@ def synthetic_df() -> pd.DataFrame:
 
 
 @pytest.fixture
-def feature_arrays(synthetic_df: pd.DataFrame) -> None:
+def feature_arrays(synthetic_df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     from app.features import build_feature_pipeline
 
     feat_cols = [c for c in synthetic_df.columns if c != "defect"]
@@ -116,7 +120,7 @@ def feature_arrays(synthetic_df: pd.DataFrame) -> None:
 
 
 @pytest.fixture
-def low_risk_payload() -> dict:
+def low_risk_payload() -> dict[str, Any]:
     """Sensor reading expected to produce a low defect probability."""
     return {
         "temperature": 70.0,
@@ -130,7 +134,7 @@ def low_risk_payload() -> dict:
 
 
 @pytest.fixture
-def boundary_payload() -> dict:
+def boundary_payload() -> dict[str, Any]:
     """Sensor reading at the boundary of valid ranges."""
     return {
         "temperature": -50.0,
