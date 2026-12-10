@@ -1,14 +1,19 @@
 """Pytest fixtures and test database configuration for Signal-Forge."""
 
+from __future__ import annotations
+
 import os
 import sys
+from collections.abc import Generator
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -18,7 +23,7 @@ TEST_DATABASE_URL = "sqlite:///./test_signal_forge.db"
 
 
 @pytest.fixture(scope="session")
-def test_engine():
+def test_engine() -> Generator[Engine, None, None]:
     """Create an in-memory SQLite engine for tests."""
     engine = create_engine(
         TEST_DATABASE_URL,
@@ -30,7 +35,7 @@ def test_engine():
 
 
 @pytest.fixture
-def db_session(test_engine):
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
     """Provide a transactional test database session."""
     TestingSessionLocal = sessionmaker(bind=test_engine)
     session = TestingSessionLocal()
@@ -42,11 +47,11 @@ def db_session(test_engine):
 
 
 @pytest.fixture
-def client(db_session):
+def client(db_session: Session) -> Generator[TestClient, None, None]:
     """FastAPI test client with overridden DB dependency."""
     from app.main import app
 
-    def override_get_db():
+    def override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
@@ -56,7 +61,7 @@ def client(db_session):
 
 
 @pytest.fixture
-def sample_ohlcv_df():
+def sample_ohlcv_df() -> pd.DataFrame:
     """Generate a synthetic OHLCV DataFrame with 70 rows (enough for 63-day beta window)."""
     rng = np.random.default_rng(42)
     n = 70
@@ -74,20 +79,20 @@ def sample_ohlcv_df():
 
 
 @pytest.fixture
-def sample_feature_array():
+def sample_feature_array() -> np.ndarray:
     """Return a synthetic (50, 5) feature array for model tests."""
     rng = np.random.default_rng(0)
     return rng.standard_normal((50, 5)).astype(np.float32)
 
 
 @pytest.fixture
-def sample_labels():
+def sample_labels() -> np.ndarray:
     """Return synthetic regime labels for 50 samples."""
     rng = np.random.default_rng(0)
     return rng.integers(0, 4, 50)
 
 
 @pytest.fixture
-def predict_payload():
+def predict_payload() -> dict[str, Any]:
     """Minimal valid /predict request payload."""
     return {"ticker": "AAPL", "close": 195.0, "volume": 80_000_000.0}
