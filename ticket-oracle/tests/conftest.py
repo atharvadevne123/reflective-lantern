@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from typing import Any
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
 
 
 @pytest.fixture(scope="session")
-def test_engine():
+def test_engine() -> Generator[Engine, None, None]:
     """In-memory SQLite engine for the full test session."""
     engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
     Base.metadata.create_all(bind=engine)
@@ -21,7 +25,7 @@ def test_engine():
 
 
 @pytest.fixture()
-def db_session(test_engine):
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
     """Transactional DB session that rolls back after each test."""
     connection = test_engine.connect()
     transaction = connection.begin()
@@ -34,10 +38,10 @@ def db_session(test_engine):
 
 
 @pytest.fixture()
-def client(db_session):
+def client(db_session: Session) -> Generator[TestClient, None, None]:
     """TestClient with the DB dependency overridden."""
 
-    def override_get_db():
+    def override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
@@ -47,7 +51,7 @@ def client(db_session):
 
 
 @pytest.fixture()
-def sample_ticket_payload() -> dict:
+def sample_ticket_payload() -> dict[str, Any]:
     """A valid ticket payload for prediction tests."""
     return {
         "ticket_id": "T-99999",
@@ -68,7 +72,7 @@ def sample_ticket_payload() -> dict:
 
 
 @pytest.fixture()
-def sample_p4_payload() -> dict:
+def sample_p4_payload() -> dict[str, Any]:
     """A low-priority ticket payload."""
     return {
         "ticket_id": "T-00001",
