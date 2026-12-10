@@ -1,9 +1,15 @@
 """Shared pytest fixtures for Threat-Lens test suite."""
 
+from __future__ import annotations
+
+from collections.abc import Generator
+from typing import Any
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
@@ -18,14 +24,14 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=_engi
 
 
 @pytest.fixture(scope="session", autouse=True)
-def setup_db():
+def setup_db() -> Generator[None, None, None]:
     Base.metadata.create_all(bind=_engine)
     yield
     Base.metadata.drop_all(bind=_engine)
 
 
 @pytest.fixture()
-def db_session():
+def db_session() -> Generator[Session, None, None]:
     session = TestingSessionLocal()
     try:
         yield session
@@ -34,8 +40,8 @@ def db_session():
 
 
 @pytest.fixture()
-def client(db_session):
-    def override_get_db():
+def client(db_session: Session) -> Generator[TestClient, None, None]:
+    def override_get_db() -> Generator[Session, None, None]:
         try:
             yield db_session
         finally:
@@ -48,7 +54,7 @@ def client(db_session):
 
 
 @pytest.fixture()
-def sample_normal_flow():
+def sample_normal_flow() -> dict[str, Any]:
     return {
         "duration": 5.0,
         "src_bytes": 1000,
@@ -68,7 +74,7 @@ def sample_normal_flow():
 
 
 @pytest.fixture()
-def sample_dos_flow():
+def sample_dos_flow() -> dict[str, Any]:
     return {
         "duration": 0.0,
         "src_bytes": 0,
