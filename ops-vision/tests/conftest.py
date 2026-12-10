@@ -1,11 +1,17 @@
 """Pytest fixtures for Ops-Vision test suite."""
 
+from __future__ import annotations
+
+from collections.abc import Generator
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
+from sklearn.pipeline import Pipeline
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.features import build_feature_pipeline
@@ -19,7 +25,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_
 
 
 @pytest.fixture(scope="session", autouse=True)
-def setup_test_db() -> None:
+def setup_test_db() -> Generator[None, None, None]:
     """Create all tables in the SQLite test database."""
     Base.metadata.create_all(bind=test_engine)
     yield
@@ -27,7 +33,7 @@ def setup_test_db() -> None:
 
 
 @pytest.fixture
-def db_session() -> None:
+def db_session() -> Generator[Session, None, None]:
     """Yield a test database session, rolling back after each test."""
     connection = test_engine.connect()
     transaction = connection.begin()
@@ -41,10 +47,10 @@ def db_session() -> None:
 
 
 @pytest.fixture
-def client(db_session) -> None:
+def client(db_session: Session) -> Generator[TestClient, None, None]:
     """Return a TestClient with the DB dependency overridden."""
 
-    def override_get_db() -> None:
+    def override_get_db() -> Generator[Session, None, None]:
         try:
             yield db_session
         finally:
@@ -57,7 +63,7 @@ def client(db_session) -> None:
 
 
 @pytest.fixture
-def sample_metrics() -> dict:
+def sample_metrics() -> dict[str, Any]:
     """Return a valid metrics payload dict for API tests."""
     return {
         "service_name": "payments-api",
@@ -71,7 +77,7 @@ def sample_metrics() -> dict:
 
 
 @pytest.fixture
-def normal_metrics() -> dict:
+def normal_metrics() -> dict[str, Any]:
     """Return a normal (non-incident) metrics payload."""
     return {
         "service_name": "user-service",
@@ -99,7 +105,7 @@ def synthetic_labels(synthetic_dataframe) -> np.ndarray:
 
 
 @pytest.fixture
-def fitted_pipeline(synthetic_dataframe) -> None:
+def fitted_pipeline(synthetic_dataframe: pd.DataFrame) -> Pipeline:
     """Return a pipeline fitted on synthetic data."""
     pipeline = build_feature_pipeline()
     pipeline.fit(synthetic_dataframe)
