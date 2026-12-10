@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Generator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 # Ensure the fleet-mind package root is on the path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -25,7 +28,7 @@ TEST_DB_URL = "sqlite:///./test_fleet_mind.db"
 
 
 @pytest.fixture(scope="session")
-def engine():
+def engine() -> Generator[Engine, None, None]:
     """Create a test database engine."""
     eng = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
     Base.metadata.create_all(bind=eng)
@@ -35,7 +38,7 @@ def engine():
 
 
 @pytest.fixture(scope="session")
-def db_session(engine):
+def db_session(engine: Engine) -> Generator[Session, None, None]:
     """Yield a session connected to the test database."""
     factory = sessionmaker(bind=engine)
     session = factory()
@@ -44,7 +47,7 @@ def db_session(engine):
 
 
 @pytest.fixture(scope="session")
-def client(engine):
+def client(engine: Engine) -> Generator[TestClient, None, None]:
     """Return a FastAPI test client with an overridden DB session."""
     factory = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -62,7 +65,7 @@ def client(engine):
 
 
 @pytest.fixture
-def sample_reading() -> dict:
+def sample_reading() -> dict[str, Any]:
     """Return a normal-range telemetry reading."""
     return {
         "vehicle_id": "TEST-001",
@@ -80,7 +83,7 @@ def sample_reading() -> dict:
 
 
 @pytest.fixture
-def anomalous_reading() -> dict:
+def anomalous_reading() -> dict[str, Any]:
     """Return an anomalous telemetry reading that should trigger maintenance."""
     return {
         "vehicle_id": "TEST-999",
