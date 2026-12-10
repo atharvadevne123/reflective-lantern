@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from typing import Any
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
@@ -19,7 +22,7 @@ engine_test = create_engine(
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine_test)
 
 
-def override_get_db() -> None:
+def override_get_db() -> Generator[Session, None, None]:
     db = TestingSessionLocal()
     try:
         yield db
@@ -28,14 +31,14 @@ def override_get_db() -> None:
 
 
 @pytest.fixture(autouse=True, scope="session")
-def setup_test_db() -> None:
+def setup_test_db() -> Generator[None, None, None]:
     Base.metadata.create_all(bind=engine_test)
     yield
     Base.metadata.drop_all(bind=engine_test)
 
 
 @pytest.fixture(scope="session")
-def client() -> None:
+def client() -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as c:
         yield c
@@ -43,7 +46,7 @@ def client() -> None:
 
 
 @pytest.fixture
-def sample_reading() -> dict:
+def sample_reading() -> dict[str, Any]:
     return {
         "meter_id": "meter_001",
         "consumption_kwh": 4.5,
@@ -57,7 +60,7 @@ def sample_reading() -> dict:
 
 
 @pytest.fixture
-def sample_readings(sample_reading) -> list[dict]:
+def sample_readings(sample_reading: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         sample_reading,
         {
@@ -71,10 +74,10 @@ def sample_readings(sample_reading) -> list[dict]:
 
 
 @pytest.fixture
-def high_consumption_reading(sample_reading) -> dict:
+def high_consumption_reading(sample_reading: dict[str, Any]) -> dict[str, Any]:
     return {**sample_reading, "consumption_kwh": 95.0, "temperature_c": 38.0}
 
 
 @pytest.fixture
-def low_consumption_reading(sample_reading) -> dict:
+def low_consumption_reading(sample_reading: dict[str, Any]) -> dict[str, Any]:
     return {**sample_reading, "consumption_kwh": 0.01, "hour_of_day": 4}
