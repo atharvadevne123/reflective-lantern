@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Generator
 
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_ticket_scout.db")
 os.environ.setdefault("MODEL_DIR", "./test_models")
@@ -17,7 +19,7 @@ from app.database import Base, get_db
 
 
 @pytest.fixture(scope="session")
-def test_engine():
+def test_engine() -> Generator[Engine, None, None]:
     engine = create_engine(
         "sqlite:///./test_ticket_scout.db",
         connect_args={"check_same_thread": False},
@@ -33,7 +35,7 @@ def test_engine():
 
 
 @pytest.fixture
-def db_session(test_engine):
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
     TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
     session = TestingSession()
     yield session
@@ -42,7 +44,7 @@ def db_session(test_engine):
 
 
 @pytest.fixture(scope="session")
-def trained_models():
+def trained_models() -> tuple:
     """Train models once per session and return the three pipelines."""
     from app.model import generate_synthetic_data, load_models, train_models
 
@@ -56,7 +58,7 @@ def trained_models():
 
 
 @pytest.fixture
-def sample_ticket_df():
+def sample_ticket_df() -> pd.DataFrame:
     """A minimal single-row ticket DataFrame."""
     return pd.DataFrame(
         [
@@ -75,7 +77,7 @@ def sample_ticket_df():
 
 
 @pytest.fixture
-def sample_batch_df():
+def sample_batch_df() -> pd.DataFrame:
     """A small batch of tickets for batch prediction tests."""
     return pd.DataFrame(
         [
@@ -114,11 +116,11 @@ def sample_batch_df():
 
 
 @pytest.fixture
-def client(db_session):
+def client(db_session: Session) -> Generator[TestClient, None, None]:
     """Test client with overridden DB dependency."""
     from app.main import app
 
-    def _override_db():
+    def _override_db() -> Generator[Session, None, None]:
         yield db_session
 
     app.dependency_overrides[get_db] = _override_db
