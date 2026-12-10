@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Generator
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 # Ensure app is importable from project root
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -20,7 +23,7 @@ TEST_DB_URL = "sqlite://"  # in-memory, shared via StaticPool
 
 
 @pytest.fixture(scope="session")
-def db_engine():
+def db_engine() -> Generator[Engine, None, None]:
     from app.database import Base
 
     engine = create_engine(
@@ -34,7 +37,7 @@ def db_engine():
 
 
 @pytest.fixture()
-def db_session(db_engine):
+def db_session(db_engine: Engine) -> Generator[Session, None, None]:
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=db_engine)
     session = SessionLocal()
     yield session
@@ -79,7 +82,7 @@ def trained_model(sample_features):
 
 
 @pytest.fixture()
-def ohlcv_payload(sample_ohlcv_df) -> list[dict]:
+def ohlcv_payload(sample_ohlcv_df: pd.DataFrame) -> list[dict[str, Any]]:
     return sample_ohlcv_df.to_dict(orient="records")
 
 
