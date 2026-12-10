@@ -1,12 +1,16 @@
 """Pytest fixtures for News-Guard tests."""
 
+from __future__ import annotations
+
 import os
+from collections.abc import Generator
 
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_news_guard.db")
 os.environ.setdefault("MODEL_PATH", "/tmp/test_model.joblib")
@@ -19,7 +23,7 @@ TEST_DB_URL = "sqlite:///./test_news_guard.db"
 
 
 @pytest.fixture(scope="session")
-def test_engine():
+def test_engine() -> Generator[Engine, None, None]:
     engine = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
     Base.metadata.create_all(bind=engine)
     yield engine
@@ -27,7 +31,7 @@ def test_engine():
 
 
 @pytest.fixture
-def db_session(test_engine):
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
     TestSession = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
     db = TestSession()
     try:
@@ -38,7 +42,7 @@ def db_session(test_engine):
 
 
 @pytest.fixture(scope="session")
-def trained_model():
+def trained_model() -> NewsGuardModel:
     df, y = generate_synthetic_data(n_samples=300)
     m = NewsGuardModel()
     m.train(df, y)
@@ -46,7 +50,7 @@ def trained_model():
 
 
 @pytest.fixture
-def sample_article_df():
+def sample_article_df() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
@@ -61,7 +65,7 @@ def sample_article_df():
 
 
 @pytest.fixture
-def real_article_df():
+def real_article_df() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
@@ -76,14 +80,14 @@ def real_article_df():
 
 
 @pytest.fixture
-def api_client(trained_model, db_session):
+def api_client(trained_model: NewsGuardModel, db_session: Session) -> Generator[TestClient, None, None]:
     import app.main as main_module
     from app.main import app, get_db
 
     main_module._model = trained_model
     main_module._reference_scores = trained_model.get_reference_features()
 
-    def override_get_db():
+    def override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
