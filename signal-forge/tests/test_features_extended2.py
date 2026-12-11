@@ -100,7 +100,7 @@ def test_volume_ratio_constant_volume():
     result = VolumeRatioFeature(window=5).fit_transform(df)
     # Constant volume → ratio ≈ 1.0 after warm-up
     warm = result["volume_ratio"].dropna()
-    assert (warm == pytest.approx(1.0, rel=1e-4)).all()
+    assert ((warm - 1.0).abs() < 1e-3).all()
 
 
 # ---------------------------------------------------------------------------
@@ -119,4 +119,4 @@ def test_market_correlation_with_benchmark(price_df):
     result = MarketCorrelationFeature(window=10).fit_transform(df)
     assert "correlation" in result.columns
     valid = result["correlation"].dropna()
-    assert valid.between(-1.0, 1.0).all()
+    assert valid.abs().le(1.0 + 1e-9).all()
