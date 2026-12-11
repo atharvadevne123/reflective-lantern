@@ -1,8 +1,8 @@
 """Extended explainability tests for Risk-Sense — batch 2."""
 from __future__ import annotations
 
-import pytest
 import numpy as np
+import pytest
 
 
 class TestFeatureImportanceExtended:

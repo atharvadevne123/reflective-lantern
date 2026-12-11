@@ -1,8 +1,8 @@
 """Extended monitoring tests for Suite-Cast — batch 2."""
 from __future__ import annotations
 
-import pytest
 import numpy as np
+import pytest
 
 
 class TestDriftDetectionExtended:
