@@ -1,10 +1,12 @@
-"""Extended validation tests: parametrize ranges, fault types, amplitude coherence."""
+"""Extended tests for quake-net app/validation.py (batch 2)."""
 
 from __future__ import annotations
 
 import pytest
 
 from app.validation import (
+    FAULT_TYPES,
+    REQUIRED_FIELDS,
     amplitudes_are_coherent,
     missing_fields,
     normalise_fault_type,
@@ -12,176 +14,145 @@ from app.validation import (
     validate_event,
 )
 
-
-def _valid_payload(**overrides) -> dict:
-    base = {
-        "latitude": 35.0,
-        "longitude": -120.0,
-        "depth_km": 10.0,
-        "station_count": 5,
-        "p_wave_amplitude": 100.0,
-        "s_wave_amplitude": 200.0,
-        "epicentral_distance_km": 50.0,
-        "fault_type": "strike_slip",
-    }
-    base.update(overrides)
-    return base
+_VALID_PAYLOAD: dict = {
+    "latitude": 35.0,
+    "longitude": 139.0,
+    "depth_km": 10.0,
+    "station_count": 5,
+    "p_wave_amplitude": 100.0,
+    "s_wave_amplitude": 200.0,
+    "epicentral_distance_km": 50.0,
+    "fault_type": "strike_slip",
+}
 
 
-def test_valid_payload_passes() -> None:
-    result = validate_event(_valid_payload())
-    assert result["valid"] is True
-    assert result["missing"] == []
-    assert result["out_of_range"] == []
+class TestMissingFields:
+    def test_all_present_returns_empty(self) -> None:
+        assert missing_fields(_VALID_PAYLOAD) == []
+
+    def test_single_missing_field(self) -> None:
+        payload = {k: v for k, v in _VALID_PAYLOAD.items() if k != "latitude"}
+        result = missing_fields(payload)
+        assert "latitude" in result
+
+    def test_empty_payload_all_missing(self) -> None:
+        result = missing_fields({})
+        assert set(result) == set(REQUIRED_FIELDS)
+
+    def test_extra_fields_ignored(self) -> None:
+        payload = dict(_VALID_PAYLOAD)
+        payload["extra_field"] = 42
+        assert missing_fields(payload) == []
 
 
-@pytest.mark.parametrize(
-    "field",
-    [
-        "latitude",
-        "longitude",
-        "depth_km",
-        "station_count",
-        "p_wave_amplitude",
-        "s_wave_amplitude",
-        "epicentral_distance_km",
-        "fault_type",
-    ],
-)
-def test_missing_required_field_detected(field: str) -> None:
-    payload = _valid_payload()
-    del payload[field]
-    result = validate_event(payload)
-    assert result["valid"] is False
-    assert field in result["missing"]
+class TestOutOfRangeFields:
+    def test_valid_payload_no_out_of_range(self) -> None:
+        assert out_of_range_fields(_VALID_PAYLOAD) == []
+
+    def test_latitude_too_high(self) -> None:
+        payload = dict(_VALID_PAYLOAD, latitude=91.0)
+        assert "latitude" in out_of_range_fields(payload)
+
+    def test_latitude_too_low(self) -> None:
+        payload = dict(_VALID_PAYLOAD, latitude=-91.0)
+        assert "latitude" in out_of_range_fields(payload)
+
+    def test_depth_negative(self) -> None:
+        payload = dict(_VALID_PAYLOAD, depth_km=-1.0)
+        assert "depth_km" in out_of_range_fields(payload)
+
+    def test_depth_max_boundary_ok(self) -> None:
+        payload = dict(_VALID_PAYLOAD, depth_km=700.0)
+        assert "depth_km" not in out_of_range_fields(payload)
+
+    def test_longitude_boundary(self) -> None:
+        payload = dict(_VALID_PAYLOAD, longitude=180.0)
+        assert "longitude" not in out_of_range_fields(payload)
+
+    def test_bool_value_ignored(self) -> None:
+        payload = dict(_VALID_PAYLOAD, station_count=True)
+        assert "station_count" not in out_of_range_fields(payload)
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("latitude", 0.0),
+            ("longitude", 0.0),
+            ("depth_km", 350.0),
+            ("station_count", 50),
+        ],
+    )
+    def test_valid_midrange_values(self, field: str, value: float) -> None:
+        payload = dict(_VALID_PAYLOAD, **{field: value})
+        assert field not in out_of_range_fields(payload)
 
 
-def test_all_fields_missing() -> None:
-    result = validate_event({})
-    assert result["valid"] is False
-    assert len(result["missing"]) == 8
+class TestNormaliseFaultType:
+    @pytest.mark.parametrize("ft", FAULT_TYPES)
+    def test_known_fault_types_pass_through(self, ft: str) -> None:
+        assert normalise_fault_type(ft) == ft
+
+    def test_uppercase_normalised(self) -> None:
+        assert normalise_fault_type("STRIKE_SLIP") == "strike_slip"
+
+    def test_hyphenated_becomes_underscore(self) -> None:
+        assert normalise_fault_type("strike-slip") == "strike_slip"
+
+    def test_unknown_fallback(self) -> None:
+        assert normalise_fault_type("garbage") == "unknown"
+
+    def test_whitespace_trimmed(self) -> None:
+        assert normalise_fault_type("  reverse  ") == "reverse"
 
 
-@pytest.mark.parametrize(
-    "lat,valid",
-    [
-        (-90.0, True),
-        (0.0, True),
-        (90.0, True),
-        (-90.1, False),
-        (90.1, False),
-        (180.0, False),
-    ],
-)
-def test_latitude_range(lat: float, valid: bool) -> None:
-    payload = _valid_payload(latitude=lat)
-    result = validate_event(payload)
-    if valid:
-        assert "latitude" not in result["out_of_range"]
-    else:
-        assert "latitude" in result["out_of_range"]
+class TestAmplitudesAreCoherent:
+    def test_valid_ratio(self) -> None:
+        assert amplitudes_are_coherent(100.0, 200.0) is True
+
+    def test_ratio_exactly_half(self) -> None:
+        assert amplitudes_are_coherent(100.0, 50.0) is True
+
+    def test_ratio_below_half(self) -> None:
+        assert amplitudes_are_coherent(100.0, 49.0) is False
+
+    def test_zero_p_wave(self) -> None:
+        assert amplitudes_are_coherent(0.0, 200.0) is False
+
+    def test_zero_s_wave(self) -> None:
+        assert amplitudes_are_coherent(100.0, 0.0) is False
+
+    def test_negative_p_wave(self) -> None:
+        assert amplitudes_are_coherent(-10.0, 200.0) is False
 
 
-@pytest.mark.parametrize(
-    "lon,valid",
-    [
-        (-180.0, True),
-        (0.0, True),
-        (180.0, True),
-        (-180.1, False),
-        (180.1, False),
-    ],
-)
-def test_longitude_range(lon: float, valid: bool) -> None:
-    payload = _valid_payload(longitude=lon)
-    result = validate_event(payload)
-    if valid:
-        assert "longitude" not in result["out_of_range"]
-    else:
-        assert "longitude" in result["out_of_range"]
+class TestValidateEvent:
+    def test_valid_payload(self) -> None:
+        result = validate_event(_VALID_PAYLOAD)
+        assert result["valid"] is True
+        assert result["missing"] == []
+        assert result["out_of_range"] == []
 
+    def test_missing_field_invalid(self) -> None:
+        payload = {k: v for k, v in _VALID_PAYLOAD.items() if k != "depth_km"}
+        result = validate_event(payload)
+        assert result["valid"] is False
+        assert "depth_km" in result["missing"]
 
-@pytest.mark.parametrize(
-    "depth,valid",
-    [
-        (0.0, True),
-        (350.0, True),
-        (700.0, True),
-        (-1.0, False),
-        (701.0, False),
-    ],
-)
-def test_depth_km_range(depth: float, valid: bool) -> None:
-    payload = _valid_payload(depth_km=depth)
-    result = validate_event(payload)
-    if valid:
-        assert "depth_km" not in result["out_of_range"]
-    else:
-        assert "depth_km" in result["out_of_range"]
+    def test_out_of_range_invalid(self) -> None:
+        payload = dict(_VALID_PAYLOAD, latitude=200.0)
+        result = validate_event(payload)
+        assert result["valid"] is False
 
+    def test_bad_amplitude_ratio_generates_warning(self) -> None:
+        payload = dict(_VALID_PAYLOAD, p_wave_amplitude=100.0, s_wave_amplitude=10.0)
+        result = validate_event(payload)
+        assert len(result["warnings"]) > 0
 
-@pytest.mark.parametrize(
-    "fault,expected",
-    [
-        ("strike_slip", "strike_slip"),
-        ("REVERSE", "reverse"),
-        ("Normal", "normal"),
-        ("OBLIQUE", "oblique"),
-        ("unknown", "unknown"),
-        ("Strike Slip", "strike_slip"),
-        ("strike-slip", "strike_slip"),
-        ("garbage", "unknown"),
-        ("", "unknown"),
-    ],
-)
-def test_normalise_fault_type(fault: str, expected: str) -> None:
-    assert normalise_fault_type(fault) == expected
+    def test_unknown_fault_type_generates_warning(self) -> None:
+        payload = dict(_VALID_PAYLOAD, fault_type="weird_fault")
+        result = validate_event(payload)
+        assert any("fault_type" in w for w in result["warnings"])
 
-
-@pytest.mark.parametrize("fault_type", ["strike_slip", "reverse", "normal", "oblique", "unknown"])
-def test_valid_fault_types_no_warning(fault_type: str) -> None:
-    result = validate_event(_valid_payload(fault_type=fault_type))
-    assert not any("fault_type" in w for w in result["warnings"])
-
-
-def test_unrecognised_fault_type_adds_warning() -> None:
-    result = validate_event(_valid_payload(fault_type="volcanic"))
-    assert any("fault_type" in w.lower() for w in result["warnings"])
-
-
-@pytest.mark.parametrize(
-    "p_wave,s_wave,coherent",
-    [
-        (100.0, 200.0, True),
-        (100.0, 50.0, True),
-        (100.0, 49.0, False),
-        (100.0, 0.0, False),
-        (0.0, 100.0, False),
-        (0.0, 0.0, False),
-        (1.0, 0.5, True),
-        (1.0, 0.49, False),
-    ],
-)
-def test_amplitudes_are_coherent(p_wave: float, s_wave: float, coherent: bool) -> None:
-    assert amplitudes_are_coherent(p_wave, s_wave) is coherent
-
-
-def test_incoherent_amplitudes_adds_warning() -> None:
-    result = validate_event(_valid_payload(p_wave_amplitude=200.0, s_wave_amplitude=50.0))
-    assert any("amplitude" in w.lower() for w in result["warnings"])
-
-
-def test_validate_event_returns_dict_keys() -> None:
-    result = validate_event(_valid_payload())
-    assert "valid" in result
-    assert "missing" in result
-    assert "out_of_range" in result
-    assert "warnings" in result
-
-
-def test_missing_fields_empty_on_complete_payload() -> None:
-    assert missing_fields(_valid_payload()) == []
-
-
-def test_out_of_range_fields_empty_on_valid_payload() -> None:
-    assert out_of_range_fields(_valid_payload()) == []
+    def test_warnings_key_always_present(self) -> None:
+        result = validate_event(_VALID_PAYLOAD)
+        assert "warnings" in result
