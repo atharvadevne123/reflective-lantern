@@ -2,21 +2,17 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from app.validators import (
     SENSOR_RANGES,
     clamp_reading,
-    clamp_to_range,
     is_valid_sensor_reading,
     missing_rate,
     sensor_z_score,
     validate_sensor_reading,
     zscore_outlier,
 )
-
 
 VALID_READING = {
     "temperature": 25.0,

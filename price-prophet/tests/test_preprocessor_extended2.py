@@ -1,9 +1,9 @@
 """Extended preprocessor tests for Price-Prophet — batch 2."""
 from __future__ import annotations
 
-import pytest
 import numpy as np
 import pandas as pd
+import pytest
 
 
 class TestPriceProphetPreprocessorExtended:
