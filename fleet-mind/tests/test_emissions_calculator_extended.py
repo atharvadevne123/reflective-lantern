@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 from app.emissions_calculator import (
-    EMISSION_FACTORS_KG_PER_LITRE,
     ELECTRICITY_EMISSION_KG_PER_KWH,
+    EMISSION_FACTORS_KG_PER_LITRE,
     FuelType,
     VehicleEmission,
     co2_kg,

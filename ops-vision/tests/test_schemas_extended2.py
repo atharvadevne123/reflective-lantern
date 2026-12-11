@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 import pytest
 from pydantic import ValidationError
 
@@ -14,7 +12,6 @@ from app.schemas import (
     RunbookSearchRequest,
     SeverityLevel,
 )
-
 
 VALID_METRICS = {
     "service_name": "auth-service",

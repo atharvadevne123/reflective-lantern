@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from app.monitoring import DRIFT_THRESHOLD, FEATURE_COLS, DriftMonitor, DriftResult, get_monitor

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 import pytest
 
@@ -44,7 +43,7 @@ def test_add_rolling_statistics_no_null(sensor_df):
 
 def test_add_rolling_statistics_multiple_columns(sensor_df):
     result = add_rolling_statistics(sensor_df, ["temperature", "pressure"])
-    assert f"pressure_roll_mean_5" in result.columns
+    assert "pressure_roll_mean_5" in result.columns
 
 
 def test_add_rolling_statistics_min_max_ordering(sensor_df):

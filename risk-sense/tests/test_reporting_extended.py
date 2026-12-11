@@ -94,7 +94,7 @@ class TestExportPredictionsCsv:
     def test_one_record_has_two_lines(self) -> None:
         records = [{"applicant_id": "A1", "risk_score": 0.5, "risk_category": "high", "default_probability": 0.6, "created_at": "2026-01-01"}]
         csv = export_predictions_csv(records)
-        lines = [l for l in csv.strip().split("\n") if l]
+        lines = [ln for ln in csv.strip().split("\n") if ln]
         assert len(lines) == 2
 
     def test_header_fields_all_present(self) -> None:
@@ -108,7 +108,7 @@ class TestExportPredictionsCsv:
             for i in range(5)
         ]
         csv = export_predictions_csv(records)
-        lines = [l for l in csv.strip().split("\n") if l]
+        lines = [ln for ln in csv.strip().split("\n") if ln]
         assert len(lines) == 6
 
     def test_missing_fields_empty_string(self) -> None:

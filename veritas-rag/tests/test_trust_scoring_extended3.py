@@ -19,7 +19,6 @@ from app.scoring.trust import (
     top_k_trust,
     trust_tier,
     trust_variance,
-    weighted_answer_confidence,
 )
 
 

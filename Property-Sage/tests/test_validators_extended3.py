@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.features import NEIGHBORHOODS, PROPERTY_TYPES
 from app.validators import (
     normalize_neighborhood,
     sanitize_request_id,
@@ -12,8 +13,6 @@ from app.validators import (
     validate_sqft_vs_bedrooms,
     validate_year_built_value,
 )
-from app.features import NEIGHBORHOODS, PROPERTY_TYPES
-
 
 # ---------------------------------------------------------------------------
 # validate_neighborhood_value

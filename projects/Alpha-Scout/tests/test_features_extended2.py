@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from app.features import FEATURE_COLUMNS, StockFeatureEngineer
+from app.features import StockFeatureEngineer
 
 
 @pytest.fixture

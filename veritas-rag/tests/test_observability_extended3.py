@@ -5,13 +5,11 @@ from __future__ import annotations
 import pytest
 
 from app.observability import (
-    Trace,
     TraceRecorder,
     TraceStore,
     average_latency_ms,
     trace_error_rate,
 )
-
 
 # ---------------------------------------------------------------------------
 # TraceRecorder

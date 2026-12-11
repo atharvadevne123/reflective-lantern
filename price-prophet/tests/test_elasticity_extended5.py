@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from app.pricing.elasticity import (
@@ -14,7 +12,6 @@ from app.pricing.elasticity import (
     price_sensitivity_index,
     revenue_at_price,
 )
-
 
 # ---------------------------------------------------------------------------
 # estimate_elasticity

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
-from pathlib import Path
 
 import pytest
 
@@ -67,6 +65,7 @@ def test_log_run_empty_params_defaults_to_empty_dict(tmp_path, monkeypatch):
 def test_log_run_multiple_calls_create_separate_dirs(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     import time
+
     from app.mlflow_compat import log_run
     run_id_1 = log_run({"accuracy": 0.9})
     time.sleep(0.01)

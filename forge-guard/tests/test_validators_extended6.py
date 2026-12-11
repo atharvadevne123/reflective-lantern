@@ -16,7 +16,6 @@ from app.validators import (
     validate_sensor_reading,
 )
 
-
 VALID_READING = {
     "temperature": 80.0,
     "pressure": 50.0,

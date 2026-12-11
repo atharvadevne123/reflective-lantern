@@ -11,7 +11,6 @@ from app.schemas import (
     AnomalyResult,
     BatchSensorReadings,
     DriftReport,
-    ForecastResult,
     MetricsResponse,
     SensorReading,
 )
