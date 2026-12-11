@@ -7,7 +7,6 @@ import pandas as pd
 import pytest
 
 from app.features import (
-    CLICKBAIT_PATTERNS,
     KNOWN_RELIABLE_DOMAINS,
     KNOWN_UNRELIABLE_DOMAINS,
     TextFeatureExtractor,

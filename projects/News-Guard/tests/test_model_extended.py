@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pandas as pd
 import pytest
 
 from app.model import NewsGuardModel, generate_synthetic_data

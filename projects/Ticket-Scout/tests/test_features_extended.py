@@ -9,7 +9,6 @@ import pytest
 from app.features import (
     CATEGORY_KEYWORDS,
     PRIORITY_MAP,
-    URGENCY_KEYWORDS,
     TextFeatureTransformer,
     _category_keyword_scores,
     _clean_text,

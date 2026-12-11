@@ -1,8 +1,8 @@
 """Extended similarity search tests for Quake-Net — batch 3."""
 from __future__ import annotations
 
-import pytest
 import numpy as np
+import pytest
 
 
 class TestSeismicSimilarityExtended:
