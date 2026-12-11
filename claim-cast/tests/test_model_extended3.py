@@ -1,8 +1,8 @@
 """Extended model prediction tests for Claim-Cast — batch 3."""
 from __future__ import annotations
 
-import pytest
 import numpy as np
+import pytest
 
 
 class TestClaimModelExtended:

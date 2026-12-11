@@ -6,7 +6,6 @@ import pytest
 
 from app.validation import ValidationIssue, check_temporal_coherence
 
-
 VALID_PAYLOAD = {
     "days_since_registration": 180,
     "days_since_last_purchase": 30,

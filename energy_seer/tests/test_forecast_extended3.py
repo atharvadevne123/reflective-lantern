@@ -1,8 +1,8 @@
 """Extended energy demand forecast tests for Energy-Seer — batch 3."""
 from __future__ import annotations
 
-import pytest
 import numpy as np
+import pytest
 
 
 class TestEnergyForecastExtended:

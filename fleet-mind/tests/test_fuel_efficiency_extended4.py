@@ -11,7 +11,6 @@ from app.fuel_efficiency import (
     fleet_average_efficiency,
     km_per_litre,
     litres_per_100km,
-    load_adjusted_consumption,
     mpg_to_l_per_100km,
 )
 

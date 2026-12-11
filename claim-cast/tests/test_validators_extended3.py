@@ -6,7 +6,6 @@ import pytest
 
 from app.validators import validate_claim_data
 
-
 VALID_CLAIM = {
     "claim_id": "CLM-001",
     "claim_age_days": 30.0,
