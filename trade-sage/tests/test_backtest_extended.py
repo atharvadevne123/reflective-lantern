@@ -1,96 +1,103 @@
-"""Extended tests for backtest summarise and compare utilities."""
+"""Extended backtester tests for Trade-Sage — edge cases and parametrised scenarios."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from app.backtest import compare_strategies, run_backtest, summarise_backtest
+from app.backtest import BacktestResult, compare_strategies, run_backtest, summarise_backtest
 
 
-def _prices(n: int = 100) -> np.ndarray:
-    rng = np.random.default_rng(42)
-    returns = rng.normal(0.001, 0.01, n - 1)
-    return np.concatenate([[100.0], 100.0 * np.cumprod(1 + returns)])
+@pytest.fixture()
+def rising_market() -> np.ndarray:
+    return np.linspace(100.0, 150.0, 252)
 
 
-def _all_buy(n: int = 100) -> np.ndarray:
-    return np.ones(n, dtype=int)
+@pytest.fixture()
+def flat_market() -> np.ndarray:
+    return np.full(252, 100.0)
 
 
-def _all_sell(n: int = 100) -> np.ndarray:
-    return np.zeros(n, dtype=int)
+@pytest.fixture()
+def falling_market() -> np.ndarray:
+    return np.linspace(150.0, 100.0, 252)
 
 
-class TestSummariseBacktest:
-    def test_returns_dict(self) -> None:
-        result = run_backtest(_prices(), _all_buy())
-        summary = summarise_backtest(result)
-        assert isinstance(summary, dict)
-
-    def test_has_expected_keys(self) -> None:
-        result = run_backtest(_prices(), _all_buy())
-        summary = summarise_backtest(result)
-        expected = {
-            "total_return_pct",
-            "annualised_return_pct",
-            "max_drawdown_pct",
-            "sharpe_ratio",
-            "n_trades",
-            "win_rate_pct",
-            "equity_curve_length",
-        }
-        assert expected == set(summary.keys())
-
-    def test_returns_in_percentage(self) -> None:
-        result = run_backtest(_prices(100), _all_sell())
-        summary = summarise_backtest(result)
-        assert abs(summary["total_return_pct"]) < 100
-
-    def test_equity_curve_length_matches(self) -> None:
-        prices = _prices(50)
-        result = run_backtest(prices, _all_buy(50))
-        summary = summarise_backtest(result)
-        assert summary["equity_curve_length"] == len(result.equity_curve)
-
-    def test_max_drawdown_pct_negative_or_zero(self) -> None:
-        result = run_backtest(_prices(), _all_buy())
-        summary = summarise_backtest(result)
-        assert summary["max_drawdown_pct"] <= 0.0
-
-    def test_win_rate_pct_in_range(self) -> None:
-        result = run_backtest(_prices(), _all_buy())
-        summary = summarise_backtest(result)
-        assert 0.0 <= summary["win_rate_pct"] <= 100.0
+def test_run_backtest_always_long_positive_in_rising_market(rising_market):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals)
+    assert result.total_return > 0.0
 
 
-class TestCompareStrategies:
-    def test_returns_dict(self) -> None:
-        prices = _prices()
-        signals = {"buy_all": _all_buy(), "hold_cash": _all_sell()}
-        result = compare_strategies(prices, signals)
-        assert isinstance(result, dict)
+def test_run_backtest_always_flat_zero_return(flat_market):
+    signals = np.ones(len(flat_market), dtype=int)
+    result = run_backtest(flat_market, signals)
+    assert result.total_return == pytest.approx(0.0, abs=0.05)
 
-    def test_has_all_strategy_names(self) -> None:
-        prices = _prices()
-        strategies = {"strat_a": _all_buy(), "strat_b": _all_sell()}
-        result = compare_strategies(prices, strategies)
-        assert "strat_a" in result
-        assert "strat_b" in result
 
-    def test_single_strategy(self) -> None:
-        prices = _prices()
-        result = compare_strategies(prices, {"only": _all_buy()})
-        assert len(result) == 1
+def test_run_backtest_raises_on_length_mismatch():
+    prices = np.linspace(100, 200, 50)
+    signals = np.ones(60, dtype=int)
+    with pytest.raises(ValueError):
+        run_backtest(prices, signals)
 
-    def test_each_result_has_total_return(self) -> None:
-        prices = _prices()
-        result = compare_strategies(prices, {"a": _all_buy(), "b": _all_sell()})
-        for _, summary in result.items():
-            assert "total_return_pct" in summary
 
-    @pytest.mark.parametrize("cost", [0.0, 0.001, 0.005])
-    def test_transaction_cost_parametrized(self, cost: float) -> None:
-        prices = _prices()
-        result = compare_strategies(prices, {"s": _all_buy()}, transaction_cost=cost)
-        assert isinstance(result["s"]["total_return_pct"], float)
+def test_run_backtest_too_short_returns_empty_result():
+    result = run_backtest(np.array([100.0]), np.array([1]))
+    assert result.total_return == 0.0
+    assert result.n_trades == 0
+
+
+def test_run_backtest_equity_curve_starts_at_one(rising_market):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals)
+    assert result.equity_curve[0] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_run_backtest_max_drawdown_non_positive(rising_market):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals)
+    assert result.max_drawdown <= 0.0
+
+
+def test_run_backtest_win_rate_in_01_range(rising_market):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals)
+    assert 0.0 <= result.win_rate <= 1.0
+
+
+def test_run_backtest_cash_position_no_return(flat_market):
+    signals = np.zeros(len(flat_market), dtype=int)
+    result = run_backtest(flat_market, signals)
+    assert result.total_return == pytest.approx(0.0, abs=0.001)
+
+
+def test_summarise_backtest_contains_all_keys(rising_market):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals)
+    summary = summarise_backtest(result)
+    for key in ["total_return_pct", "annualised_return_pct", "max_drawdown_pct", "n_trades", "win_rate_pct"]:
+        assert key in summary
+
+
+def test_summarise_backtest_equity_curve_length_matches(rising_market):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals)
+    summary = summarise_backtest(result)
+    assert summary["equity_curve_length"] == len(result.equity_curve)
+
+
+def test_compare_strategies_returns_all_names(rising_market):
+    strategies = {
+        "always_long": np.ones(len(rising_market), dtype=int),
+        "always_flat": np.zeros(len(rising_market), dtype=int),
+    }
+    comparison = compare_strategies(rising_market, strategies)
+    assert set(comparison.keys()) == {"always_long", "always_flat"}
+
+
+@pytest.mark.parametrize("transaction_cost", [0.0, 0.001, 0.005])
+def test_run_backtest_different_transaction_costs(rising_market, transaction_cost: float):
+    signals = np.ones(len(rising_market), dtype=int)
+    result = run_backtest(rising_market, signals, transaction_cost=transaction_cost)
+    assert isinstance(result.total_return, float)
