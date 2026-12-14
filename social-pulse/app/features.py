@@ -288,6 +288,35 @@ def hashtag_diversity_score(text: str) -> float:
     return len(set(all_tags)) / len(all_tags)
 
 
+def word_count(text: str) -> int:
+    """Return the number of whitespace-delimited tokens in *text*.
+
+    Args:
+        text: Raw post text.
+
+    Returns:
+        Non-negative integer word count.
+    """
+    return len(text.split())
+
+
+def unique_word_ratio(text: str) -> float:
+    """Return the fraction of unique words to total words.
+
+    A score near 1.0 indicates high lexical diversity.
+
+    Args:
+        text: Raw post text.
+
+    Returns:
+        Float in [0, 1], or 0.0 for empty text.
+    """
+    words = [w.lower().strip(".,!?;:\"'") for w in text.split() if w.strip(".,!?;:\"'")]
+    if not words:
+        return 0.0
+    return len(set(words)) / len(words)
+
+
 def build_feature_pipeline(tfidf_features: int = 200) -> FeatureUnion:
     """Combine hand-crafted stats with TF-IDF into a single transformer.
 
