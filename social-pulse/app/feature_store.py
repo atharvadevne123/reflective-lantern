@@ -131,6 +131,23 @@ class FeatureCache:
         """
         return list(self._store.keys())
 
+    def evict_expired(self) -> int:
+        """Scan the entire cache and remove all expired entries.
+
+        Returns:
+            Number of entries evicted.
+        """
+        now = time.monotonic()
+        expired_keys = [
+            k for k, (_, ts) in self._store.items()
+            if now - ts > self.ttl_seconds
+        ]
+        for k in expired_keys:
+            del self._store[k]
+        if expired_keys:
+            logger.debug("evict_expired: removed %d entries", len(expired_keys))
+        return len(expired_keys)
+
     def warm(self, entries: dict[str, dict[str, Any]]) -> int:
         """Pre-populate the cache from a mapping of key → feature-dict.
 
