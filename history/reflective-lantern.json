@@ -1091,6 +1091,6 @@
     ],
     "tests_passed": true,
     "commits": 61,
-    "email_status": "pending"
+    "email_status": "failed-network-blocked"
   }
 ]
