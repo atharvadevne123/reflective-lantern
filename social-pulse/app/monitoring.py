@@ -207,6 +207,20 @@ def should_retrain(db: Session, min_new_samples: int = 1000) -> bool:
     return count >= min_new_samples
 
 
+def count_predictions_by_label(db: Session) -> dict[str, int]:
+    """Return counts of predictions split by viral_label.
+
+    Args:
+        db: Active SQLAlchemy session.
+
+    Returns:
+        Dict with keys "viral" and "not_viral" mapped to their counts.
+    """
+    total = db.query(Prediction).count()
+    viral = db.query(Prediction).filter(Prediction.viral_label.is_(True)).count()
+    return {"viral": viral, "not_viral": total - viral}
+
+
 def get_feature_distribution(
     db: Session,
     feature: str = "viral_probability",
