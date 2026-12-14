@@ -39,7 +39,7 @@ def test_post_index_size_starts_zero():
     from app.faiss_index import PostIndex
 
     idx = PostIndex(dim=8)
-    assert idx.size() == 0
+    assert idx.size == 0
 
 
 def test_post_index_size_after_add():
@@ -49,7 +49,7 @@ def test_post_index_size_after_add():
     idx = PostIndex(dim=4)
     idx.add(np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32))
     idx.add(np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float32))
-    assert idx.size() == 2
+    assert idx.size == 2
 
 
 def test_post_index_search_returns_list():
@@ -96,7 +96,7 @@ def test_post_index_clear():
     idx = PostIndex(dim=4)
     idx.add(np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32))
     idx.clear()
-    assert idx.size() == 0
+    assert idx.size == 0
 
 
 def test_post_index_metadata_preserved():
