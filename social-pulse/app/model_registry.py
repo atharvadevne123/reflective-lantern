@@ -127,6 +127,24 @@ def get_model_by_id(run_id: str) -> dict[str, Any] | None:
     return None
 
 
+def model_count() -> int:
+    """Return the total number of registered models.
+
+    Returns:
+        Integer count of all entries in the registry.
+    """
+    return len(_load_registry())
+
+
+def promoted_count() -> int:
+    """Return the number of models currently marked as promoted.
+
+    Returns:
+        Integer count of promoted model entries.
+    """
+    return sum(1 for e in _load_registry() if e.get("promoted"))
+
+
 def promote_model(run_id: str) -> bool:
     """Mark the model with *run_id* as promoted and demote all others.
 
