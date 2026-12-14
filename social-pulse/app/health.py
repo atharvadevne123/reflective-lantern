@@ -46,6 +46,18 @@ class HealthStatus:
         }
 
 
+def is_healthy(status: HealthStatus) -> bool:
+    """Return True when a HealthStatus represents a fully healthy service.
+
+    Args:
+        status: The HealthStatus to evaluate.
+
+    Returns:
+        True if status.status == 'ok', False otherwise.
+    """
+    return status.status == "ok"
+
+
 def check_db(db: Session) -> bool:
     """Execute a trivial query to verify the database is reachable.
 
