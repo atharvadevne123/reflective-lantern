@@ -219,6 +219,33 @@ def score_distribution(scores: list[TrendScore]) -> dict[str, int]:
     return dict(counts)
 
 
+def batch_score_posts(posts: list[dict[str, Any]]) -> list[TrendScore]:
+    """Score a list of post dicts and return them pre-ranked.
+
+    Each dict must include the keys expected by :func:`score_post`:
+    ``post_id``, ``viral_probability``, ``author_followers``,
+    ``hashtag_count``, ``has_media``, and ``mention_count``.
+
+    Args:
+        posts: List of post feature dicts.
+
+    Returns:
+        List of :class:`TrendScore` instances sorted by trend_score descending.
+    """
+    scores = [
+        score_post(
+            post_id=p.get("post_id", str(i)),
+            viral_probability=float(p.get("viral_probability", 0.0)),
+            author_followers=int(p.get("author_followers", 0)),
+            hashtag_count=int(p.get("hashtag_count", 0)),
+            has_media=bool(p.get("has_media", False)),
+            mention_count=int(p.get("mention_count", 0)),
+        )
+        for i, p in enumerate(posts)
+    ]
+    return rank_posts(scores)
+
+
 def weighted_avg_score(scores: list[TrendScore], weights: list[float] | None = None) -> float:
     """Return the weighted average trend_score across *scores*.
 
