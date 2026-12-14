@@ -326,3 +326,19 @@ def generate_synthetic_data(n: int = 500) -> tuple[list[dict[str, Any]], list[in
         labels.append(viral)
 
     return samples, labels
+
+
+def format_train_summary(result: "TrainResult") -> str:  # noqa: F821
+    """Return a human-readable one-line summary of a training result.
+
+    Args:
+        result: The completed training run result.
+
+    Returns:
+        A string such as "run_id=... version=1.0.0 AUC=0.8800 F1=0.7500 samples=1000".
+    """
+    return (
+        f"run_id={result.run_id} version={result.model_version} "
+        f"AUC={result.auc_roc:.4f} F1={result.f1:.4f} "
+        f"samples={result.train_samples}"
+    )
