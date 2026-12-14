@@ -2,6 +2,18 @@
 
 All notable changes to Social-Pulse are documented here.
 
+## [Unreleased] — 2026-12-14
+
+### Added
+- `batch_score_posts()` convenience wrapper to `trend_scorer.py` for bulk scoring
+- `weighted_avg_score()` helper with configurable weights to `trend_scorer.py`
+- `text_complexity_score()` composite readability metric to `features.py`
+- `format_train_summary()` and `model_metrics_summary()` helpers to `model.py`
+- `latest_training_run()` ORM query helper to `database.py`
+- `prediction_count()` aggregate query to `database.py`
+- `default_security_headers()` CSP and security header factory to `middleware.py`
+- 53+ new test methods across 20+ new test files covering all utility helpers
+
 ## [Unreleased] — 2026-11-20
 
 ### Added
