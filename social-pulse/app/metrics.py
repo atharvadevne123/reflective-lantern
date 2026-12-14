@@ -141,6 +141,28 @@ def compute_confidence_distribution(db: Session) -> dict[str, int]:
     return counts
 
 
+def prediction_metrics_empty(model_version: str = "1.0.0") -> PredictionMetrics:
+    """Return a zero-value PredictionMetrics instance.
+
+    Useful as a safe default when no predictions have been logged yet.
+
+    Args:
+        model_version: Model version string to embed in the result.
+
+    Returns:
+        A :class:`PredictionMetrics` instance with all counters set to zero.
+    """
+    return PredictionMetrics(
+        total_predictions=0,
+        viral_count=0,
+        viral_rate=0.0,
+        avg_confidence=0.0,
+        avg_latency_ms=0.0,
+        model_version=model_version,
+        drifted_features=[],
+    )
+
+
 def format_metrics_prometheus(metrics: PredictionMetrics) -> str:
     """Format *metrics* as Prometheus-compatible text exposition.
 
