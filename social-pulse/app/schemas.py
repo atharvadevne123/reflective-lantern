@@ -88,3 +88,16 @@ class ErrorResponse(BaseModel):
 
     detail: str
     code: str = "INTERNAL_ERROR"
+
+
+def make_error_response(detail: str, code: str = "INTERNAL_ERROR") -> dict[str, str]:
+    """Build a plain dict error payload compatible with ErrorResponse.
+
+    Args:
+        detail: Human-readable error description.
+        code: Machine-readable error code string.
+
+    Returns:
+        Dict with 'detail' and 'code' keys.
+    """
+    return {"detail": detail, "code": code}
