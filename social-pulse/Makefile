@@ -1,4 +1,4 @@
-.PHONY: install test lint run docker-build docker-up clean
+.PHONY: install test lint lint-fix format type-check coverage run docker-build docker-up clean
 
 install:
 	pip install -r requirements.txt
@@ -21,7 +21,17 @@ docker-build:
 docker-up:
 	docker compose up --build
 
+format:
+	python -m ruff format .
+
+type-check:
+	python -m mypy app/ --ignore-missing-imports --no-error-summary
+
+coverage:
+	python -m pytest tests/ -v --tb=short --cov=app --cov-report=term-missing --cov-report=html
+
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null; true
 	find . -name "*.pyc" -delete
 	rm -f social_pulse.db test_social_pulse.db
+	rm -rf htmlcov/ .coverage
