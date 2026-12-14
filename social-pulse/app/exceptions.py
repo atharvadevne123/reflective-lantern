@@ -90,6 +90,32 @@ class RateLimitExceededError(SocialPulseError):
         self.client_ip = client_ip
 
 
+def is_social_pulse_error(exc: BaseException) -> bool:
+    """Return True if *exc* is an instance of SocialPulseError.
+
+    Args:
+        exc: Any exception instance.
+
+    Returns:
+        Boolean indicating whether the exception is a SocialPulseError.
+    """
+    return isinstance(exc, SocialPulseError)
+
+
+def error_code(exc: BaseException) -> str:
+    """Return the error code from a SocialPulseError, or 'UNKNOWN' otherwise.
+
+    Args:
+        exc: Any exception instance.
+
+    Returns:
+        The .code attribute if exc is a SocialPulseError, else 'UNKNOWN'.
+    """
+    if isinstance(exc, SocialPulseError):
+        return exc.code
+    return "UNKNOWN"
+
+
 class InvalidFeatureVectorError(SocialPulseError):
     """Raised when a feature vector has incorrect dimensionality."""
 
