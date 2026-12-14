@@ -163,6 +163,18 @@ def prediction_metrics_empty(model_version: str = "1.0.0") -> PredictionMetrics:
     )
 
 
+def metrics_to_dict(metrics: PredictionMetrics) -> dict[str, object]:
+    """Alias for :meth:`PredictionMetrics.to_dict` as a module-level function.
+
+    Args:
+        metrics: The metrics snapshot to serialise.
+
+    Returns:
+        JSON-compatible dict representation.
+    """
+    return metrics.to_dict()
+
+
 def format_metrics_prometheus(metrics: PredictionMetrics) -> str:
     """Format *metrics* as Prometheus-compatible text exposition.
 
