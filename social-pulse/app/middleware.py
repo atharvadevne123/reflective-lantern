@@ -86,6 +86,21 @@ class ContentSecurityPolicyMiddleware(BaseHTTPMiddleware):
         return response
 
 
+def default_security_headers() -> dict[str, str]:
+    """Return the default security headers as a plain dict.
+
+    Useful for testing or for injecting into non-middleware responses.
+
+    Returns:
+        Dict mapping header name to value for all three security headers.
+    """
+    return {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+    }
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Add minimal security response headers to every HTTP response.
 
