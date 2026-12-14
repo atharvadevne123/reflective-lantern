@@ -159,3 +159,24 @@ class PostIndex:
     def size(self) -> int:
         """Number of vectors currently in the index."""
         return len(self._vectors)
+
+    def is_empty(self) -> bool:
+        """Return True when the index holds no vectors.
+
+        Returns:
+            True if size == 0, False otherwise.
+        """
+        return len(self._vectors) == 0
+
+    def get_metadata(self, idx: int) -> dict[str, Any]:
+        """Return the metadata dict stored at position *idx*.
+
+        Args:
+            idx: Zero-based index into the metadata list.
+
+        Returns:
+            Metadata dict, or empty dict if index is out of range.
+        """
+        if 0 <= idx < len(self._metadata):
+            return self._metadata[idx]
+        return {}
