@@ -58,6 +58,18 @@ def is_healthy(status: HealthStatus) -> bool:
     return status.status == "ok"
 
 
+def degraded_checks(status: HealthStatus) -> list[str]:
+    """Return the names of checks that failed in *status*.
+
+    Args:
+        status: The HealthStatus instance to inspect.
+
+    Returns:
+        List of check name strings whose value is False.
+    """
+    return [name for name, ok in status.checks.items() if not ok]
+
+
 def check_db(db: Session) -> bool:
     """Execute a trivial query to verify the database is reachable.
 
