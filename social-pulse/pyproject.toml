@@ -13,13 +13,26 @@ license = {text = "MIT"}
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-exclude = ["__pycache__", ".venv", "venv", "dist", "build"]
+exclude = ["__pycache__", ".venv", "venv", "dist", "build", "migrations"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I"]
-ignore = ["E501"]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501", "B008", "B904"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-addopts = "-v --tb=short"
+addopts = "-v --tb=short --strict-markers"
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+no_error_summary = true
+warn_return_any = false
