@@ -136,6 +136,23 @@ def word_count(text: str) -> int:
     return len(text.split())
 
 
+def is_suspicious_text(text: str, max_consecutive: int = _MAX_CONSECUTIVE_CHARS) -> bool:
+    """Return True when *text* looks like spam or adversarial input.
+
+    Combines repetitive-content detection with a minimum alpha-character check.
+
+    Args:
+        text: Raw post text to inspect.
+        max_consecutive: Maximum consecutive identical characters before flagging.
+
+    Returns:
+        True when the text is suspected to be spammy or adversarial.
+    """
+    if not is_alpha_text(text):
+        return True
+    return check_repetitive_content(text, threshold=max_consecutive)
+
+
 def validate_sample(sample: dict[str, Any]) -> dict[str, Any]:
     """Validate and normalise a feature dict before inference.
 
