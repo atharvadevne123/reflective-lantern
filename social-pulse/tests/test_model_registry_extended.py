@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-import json
-import os
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
 from app.model_registry import (
-    REGISTRY_PATH,
     delete_model,
     get_latest_promoted,
     get_model_by_id,

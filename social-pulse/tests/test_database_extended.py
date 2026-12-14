@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
-import pytest
-
 
 def test_table_names_contains_expected():
     """table_names returns all three registered ORM table names."""
@@ -59,7 +55,6 @@ def test_training_run_model_columns():
 def test_init_db_creates_tables():
     """init_db creates all tables in an in-memory SQLite database."""
     from sqlalchemy import create_engine, inspect
-    from sqlalchemy.orm import sessionmaker
 
     from app.database import Base
 
@@ -74,10 +69,11 @@ def test_init_db_creates_tables():
 
 def test_get_db_yields_session():
     """get_db yields a Session and closes it after use."""
-    from app.database import Base, get_db
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
+
     import app.database as db_mod
+    from app.database import Base, get_db
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(bind=engine)
@@ -99,9 +95,10 @@ def test_get_db_yields_session():
 
 def test_prediction_created_at_default():
     """Prediction created_at defaults to utcnow when not explicitly set."""
-    from app.database import Base, Prediction
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
+
+    from app.database import Base, Prediction
 
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(bind=engine)

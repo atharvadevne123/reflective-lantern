@@ -5,10 +5,8 @@ from __future__ import annotations
 import pytest
 
 from app.trend_scorer import (
-    TrendScore,
     avg_score,
     batch_score_posts,
-    score_post,
     weighted_avg_score,
 )
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 
@@ -83,8 +82,8 @@ def test_avg_word_length_basic():
 
 def test_encode_cyclical_zero():
     """encode_cyclical at 0 returns (0, 1)."""
+
     from app.features import encode_cyclical
-    import math
 
     s, c = encode_cyclical(0, 24)
     assert s == pytest.approx(0.0)
@@ -93,8 +92,8 @@ def test_encode_cyclical_zero():
 
 def test_encode_cyclical_quarter():
     """encode_cyclical at period/4 returns (1, ~0)."""
+
     from app.features import encode_cyclical
-    import math
 
     s, c = encode_cyclical(6, 24)  # 6/24 = quarter period
     assert s == pytest.approx(1.0, abs=1e-6)

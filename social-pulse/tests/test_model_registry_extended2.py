@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import json
-import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -29,7 +26,7 @@ class TestRegisterModel:
 
     def test_creates_registry_file(self) -> None:
         """register_model should create the registry file if absent."""
-        entry = register_model("run-1", "1.0.0", auc_roc=0.85, f1=0.80, train_samples=500)
+        register_model("run-1", "1.0.0", auc_roc=0.85, f1=0.80, train_samples=500)
         assert registry_mod.REGISTRY_PATH.exists()
 
     def test_entry_contains_expected_fields(self) -> None:

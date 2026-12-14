@@ -7,7 +7,6 @@ import pytest
 
 from app.faiss_index import PostIndex
 
-
 DIM = 8
 
 
