@@ -108,6 +108,18 @@ def init_db() -> None:
     Base.metadata.create_all(bind=engine)
 
 
+def prediction_count(db: Session) -> int:
+    """Return the total number of prediction records in the database.
+
+    Args:
+        db: An active SQLAlchemy session.
+
+    Returns:
+        Integer count of rows in the predictions table.
+    """
+    return db.query(Prediction).count()
+
+
 def table_names() -> list[str]:
     """Return the names of all tables registered in the declarative base.
 
