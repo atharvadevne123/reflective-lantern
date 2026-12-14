@@ -204,6 +204,21 @@ def avg_score(scores: list[TrendScore]) -> float:
     return sum(s.trend_score for s in scores) / len(scores)
 
 
+def score_distribution(scores: list[TrendScore]) -> dict[str, int]:
+    """Return a count of TrendScore instances per tier.
+
+    Args:
+        scores: List of TrendScore instances.
+
+    Returns:
+        Dict mapping tier name to count of posts in that tier.
+    """
+    from collections import Counter
+
+    counts: Counter[str] = Counter(s.tier for s in scores)
+    return dict(counts)
+
+
 def get_trending_hashtags(
     scores: list[TrendScore], posts: list[dict[str, Any]], top_k: int = 5
 ) -> list[str]:
