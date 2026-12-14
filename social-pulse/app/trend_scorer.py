@@ -219,6 +219,29 @@ def score_distribution(scores: list[TrendScore]) -> dict[str, int]:
     return dict(counts)
 
 
+def weighted_avg_score(scores: list[TrendScore], weights: list[float] | None = None) -> float:
+    """Return the weighted average trend_score across *scores*.
+
+    If *weights* is None or mismatched in length, falls back to a simple
+    unweighted average.
+
+    Args:
+        scores: List of TrendScore instances to average.
+        weights: Optional list of weights, one per score.
+
+    Returns:
+        Weighted average trend_score, or 0.0 for an empty list.
+    """
+    if not scores:
+        return 0.0
+    if weights is None or len(weights) != len(scores):
+        return avg_score(scores)
+    total_w = sum(weights)
+    if total_w == 0:
+        return avg_score(scores)
+    return sum(s.trend_score * w for s, w in zip(scores, weights)) / total_w
+
+
 def get_trending_hashtags(
     scores: list[TrendScore], posts: list[dict[str, Any]], top_k: int = 5
 ) -> list[str]:
