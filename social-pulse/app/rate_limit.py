@@ -51,6 +51,21 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         """
         return self.rate / (self.window / 60.0)
 
+    def bucket_size(self, client_ip: str) -> int:
+        """Return the number of valid timestamps in the sliding window for *client_ip*.
+
+        Does not prune stale entries; use for read-only inspection.
+
+        Args:
+            client_ip: The client IP address string.
+
+        Returns:
+            Current request count within the window for that IP.
+        """
+        now = time.monotonic()
+        window_start = now - self.window
+        return sum(1 for t in self._buckets.get(client_ip, []) if t > window_start)
+
     def _get_client_ip(self, request: Request) -> str:
         """Extract the real client IP, honoring X-Forwarded-For."""
         forwarded = request.headers.get("X-Forwarded-For")
