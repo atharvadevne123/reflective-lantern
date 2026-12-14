@@ -263,6 +263,29 @@ def predict(
     )
 
 
+def model_metrics_summary(result: TrainResult) -> dict[str, float]:
+    """Return a compact metrics dict suitable for logging or registry storage.
+
+    Args:
+        result: A completed TrainResult from :func:`train`.
+
+    Returns:
+        Dict with keys auc_roc, f1, precision, recall, cv_mean, cv_std.
+    """
+    import statistics
+
+    cv_mean = sum(result.cv_auc_scores) / len(result.cv_auc_scores) if result.cv_auc_scores else 0.0
+    cv_std = statistics.stdev(result.cv_auc_scores) if len(result.cv_auc_scores) > 1 else 0.0
+    return {
+        "auc_roc": round(result.auc_roc, 4),
+        "f1": round(result.f1, 4),
+        "precision": round(result.precision, 4),
+        "recall": round(result.recall, 4),
+        "cv_mean": round(cv_mean, 4),
+        "cv_std": round(cv_std, 4),
+    }
+
+
 def generate_synthetic_data(n: int = 500) -> tuple[list[dict[str, Any]], list[int]]:
     """Generate synthetic training data for bootstrapping the model.
 
