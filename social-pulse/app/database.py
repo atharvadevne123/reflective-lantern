@@ -120,6 +120,18 @@ def prediction_count(db: Session) -> int:
     return db.query(Prediction).count()
 
 
+def latest_training_run(db: Session) -> "TrainingRun | None":
+    """Return the most recently started TrainingRun, or None if none exist.
+
+    Args:
+        db: An active SQLAlchemy session.
+
+    Returns:
+        The TrainingRun with the latest started_at, or None.
+    """
+    return db.query(TrainingRun).order_by(TrainingRun.started_at.desc()).first()
+
+
 def table_names() -> list[str]:
     """Return the names of all tables registered in the declarative base.
 
