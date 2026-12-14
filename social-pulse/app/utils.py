@@ -151,6 +151,30 @@ def sanitize_text(text: str, max_length: int = 2000) -> str:
     return stripped[:max_length]
 
 
+def flatten_dict(data: dict[str, Any], sep: str = ".") -> dict[str, Any]:
+    """Flatten a nested dict into a single-level dict using *sep* as key separator.
+
+    Args:
+        data: Potentially nested dictionary to flatten.
+        sep: Separator to join parent and child keys.
+
+    Returns:
+        Flat dict where nested keys are joined by *sep*.
+    """
+    result: dict[str, Any] = {}
+
+    def _recurse(d: dict[str, Any], prefix: str) -> None:
+        for k, v in d.items():
+            new_key = f"{prefix}{sep}{k}" if prefix else k
+            if isinstance(v, dict):
+                _recurse(v, new_key)
+            else:
+                result[new_key] = v
+
+    _recurse(data, "")
+    return result
+
+
 def safe_json_dumps(data: Any, default: str = "{}") -> str:
     """Serialise *data* to a JSON string, returning *default* on failure.
 
