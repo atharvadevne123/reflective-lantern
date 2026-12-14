@@ -297,3 +297,24 @@ def get_prediction_percentiles(
         key = f"p{int(round(p * 100))}"
         result[key] = round(float(np.percentile(values, p * 100)), 4)
     return result
+
+
+def recent_drift_count(db: "Session", limit: int = 100) -> int:  # noqa: F821
+    """Return the number of drift records flagging actual drift in the most recent *limit* checks.
+
+    Args:
+        db: An active SQLAlchemy session.
+        limit: How many most-recent drift records to inspect.
+
+    Returns:
+        Count of records where drift_detected is True.
+    """
+    from app.database import DriftRecord
+
+    rows = (
+        db.query(DriftRecord)
+        .order_by(DriftRecord.checked_at.desc())
+        .limit(limit)
+        .all()
+    )
+    return sum(1 for r in rows if r.drift_detected)
