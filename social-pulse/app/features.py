@@ -317,6 +317,23 @@ def unique_word_ratio(text: str) -> float:
     return len(set(words)) / len(words)
 
 
+def text_complexity_score(text: str) -> float:
+    """Return a normalised text complexity score based on lexical diversity and word length.
+
+    Combines unique-word ratio and average word length into a single
+    value that proxies for how "sophisticated" a post's vocabulary is.
+
+    Args:
+        text: Raw post text.
+
+    Returns:
+        Float in [0, 1] where higher values indicate more complex text.
+    """
+    uwr = unique_word_ratio(text)
+    avg_len_norm = min(1.0, avg_word_length(text) / 10.0)
+    return round((uwr + avg_len_norm) / 2.0, 4)
+
+
 def build_feature_pipeline(tfidf_features: int = 200) -> FeatureUnion:
     """Combine hand-crafted stats with TF-IDF into a single transformer.
 
