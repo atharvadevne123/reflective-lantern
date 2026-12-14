@@ -56,6 +56,23 @@ def reset_settings() -> None:
     _settings = None
 
 
+def settings_summary() -> dict[str, object]:
+    """Return a dict summary of the current settings for logging or diagnostics.
+
+    Returns:
+        Dict with key setting names and their current values.
+    """
+    s = get_settings()
+    return {
+        "model_version": s.model_version,
+        "log_level": s.log_level,
+        "rate_limit": s.rate_limit,
+        "rate_window": s.rate_window,
+        "drift_threshold": s.drift_threshold,
+        "min_retrain_samples": s.min_retrain_samples,
+    }
+
+
 def is_valid_model_version(version: str) -> bool:
     """Return True if *version* follows the MAJOR.MINOR.PATCH semver pattern.
 
