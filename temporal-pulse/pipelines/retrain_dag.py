@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ def extract_recent_readings(lookback_days: int = LOOKBACK_DAYS) -> list[dict[str
     """Pull recent sensor readings from the database for retraining."""
     from sqlalchemy import create_engine, text
 
-    cutoff = datetime.utcnow() - timedelta(days=lookback_days)
+    cutoff = datetime.now(UTC) - timedelta(days=lookback_days)
     try:
         engine = create_engine(DATABASE_URL)
         with engine.connect() as conn:

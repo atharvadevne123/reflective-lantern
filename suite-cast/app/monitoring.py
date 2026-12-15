@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from scipy.stats import ks_2samp
@@ -37,7 +37,7 @@ def log_prediction(
     request_id = str(uuid.uuid4())
     pred = Prediction(
         request_id=request_id,
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         input_features=input_features,
         demand_score=demand_score,
         suggested_rate=suggested_rate,
@@ -167,7 +167,7 @@ def log_model_metrics(db: Session, model_version: str, metrics: dict[str, Any]) 
         auc_mean=float(metrics.get("auc_mean", 0.0)),
         auc_std=float(metrics.get("auc_std", 0.0)),
         n_features=int(metrics.get("n_features", 0)),
-        trained_at=datetime.utcnow(),
+        trained_at=datetime.now(UTC),
     )
     db.add(record)
     db.commit()

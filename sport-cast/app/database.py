@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -56,7 +56,7 @@ class MatchRecord(Base):
     sport = Column(String(64), default="football")
     match_date = Column(DateTime, nullable=True)
     result = Column(String(16), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class PredictionLog(Base):
@@ -74,7 +74,7 @@ class PredictionLog(Base):
     away_win_prob = Column(Float)
     confidence = Column(Float)
     model_version = Column(String(32), default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -87,7 +87,7 @@ class DriftLog(Base):
     ks_statistic = Column(Float)
     p_value = Column(Float)
     drift_detected = Column(Boolean)
-    checked_at = Column(DateTime, default=datetime.utcnow)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class PlayerPerformance(Base):
@@ -104,7 +104,7 @@ class PlayerPerformance(Base):
     fatigue_index = Column(Float)
     form_rating = Column(Float)
     raw_features = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> Session:  # type: ignore[return]

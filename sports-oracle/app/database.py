@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
@@ -60,7 +60,7 @@ class Match(Base):
     h2h_away_wins = Column(Integer, default=0)
     home_rest_days = Column(Integer, default=7)
     away_rest_days = Column(Integer, default=7)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class PredictionLog(Base):
@@ -81,7 +81,7 @@ class PredictionLog(Base):
     confidence = Column(Float)
     model_version = Column(String(32))
     latency_ms = Column(Float)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -95,7 +95,7 @@ class DriftLog(Base):
     p_value = Column(Float)
     drift_detected = Column(Boolean)
     window_size = Column(Integer)
-    checked_at = Column(DateTime, default=datetime.utcnow)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ModelMetrics(Base):
@@ -110,7 +110,7 @@ class ModelMetrics(Base):
     accuracy = Column(Float)
     n_features = Column(Integer)
     n_samples = Column(Integer)
-    trained_at = Column(DateTime, default=datetime.utcnow)
+    trained_at = Column(DateTime, default=lambda: datetime.now(UTC))
     metrics_json = Column(JSON)
 
 

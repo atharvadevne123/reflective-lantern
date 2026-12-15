@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import random
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from app.database import MatchRecord, _get_session_factory, init_db
 
@@ -36,7 +36,7 @@ def seed(n: int = 20) -> None:
                     home_team=home,
                     away_team=away,
                     sport="football",
-                    match_date=datetime.utcnow() - timedelta(days=i * 7),
+                    match_date=datetime.now(UTC) - timedelta(days=i * 7),
                     result=random.choice(["home_win", "draw", "away_win"]),
                 )
             )

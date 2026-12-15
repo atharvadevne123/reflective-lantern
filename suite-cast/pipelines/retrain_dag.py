@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -54,7 +54,7 @@ def extract_booking_data(**context: object) -> int:
         from app.database import Prediction, SessionLocal
 
         db = SessionLocal()
-        cutoff = datetime.utcnow() - timedelta(days=90)
+        cutoff = datetime.now(UTC) - timedelta(days=90)
         records = db.query(Prediction).filter(Prediction.timestamp >= cutoff).all()
         db.close()
         logger.info("Extracted %d booking records for retraining", len(records))

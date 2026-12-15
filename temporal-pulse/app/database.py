@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
@@ -45,7 +45,7 @@ class SensorReading(Base):
     sensor_id = Column(String(64), nullable=False, index=True)
     timestamp = Column(DateTime, nullable=False, index=True)
     values = Column(JSON, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
     __table_args__ = (Index("ix_sensor_timestamp", "sensor_id", "timestamp"),)
 
@@ -61,7 +61,7 @@ class AnomalyEvent(Base):
     anomaly_score = Column(Float, nullable=False)
     root_cause = Column(Text)
     features_snapshot = Column(JSON)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
     __table_args__ = (Index("ix_anomaly_sensor_ts", "sensor_id", "timestamp"),)
 
@@ -77,7 +77,7 @@ class Prediction(Base):
     predicted_values = Column(JSON, nullable=False)
     confidence_interval = Column(JSON)
     model_version = Column(String(32))
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
 
 class DriftLog(Base):
@@ -91,7 +91,7 @@ class DriftLog(Base):
     ks_statistic = Column(Float, nullable=False)
     p_value = Column(Float, nullable=False)
     drift_detected = Column(Integer, nullable=False, default=0)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
 
 def get_db() -> Generator[Session, None, None]:

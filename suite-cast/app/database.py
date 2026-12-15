@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, create_engine
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
@@ -28,7 +28,7 @@ class Prediction(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     request_id = Column(String(36), default=lambda: str(uuid.uuid4()), unique=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
     input_features = Column(JSON, nullable=False)
     demand_score = Column(Float, nullable=False)
     suggested_rate = Column(Float, nullable=False)
@@ -45,7 +45,7 @@ class ModelMetrics(Base):
     auc_mean = Column(Float, nullable=False)
     auc_std = Column(Float, nullable=False)
     n_features = Column(Integer, nullable=False)
-    trained_at = Column(DateTime, default=datetime.utcnow)
+    trained_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> Generator[Session, None, None]:

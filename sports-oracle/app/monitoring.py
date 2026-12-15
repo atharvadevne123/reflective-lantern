@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -69,7 +69,7 @@ def check_feature_drift(
                 p_value=drift["p_value"],
                 drift_detected=drift["drift_detected"],
                 window_size=len(cur_vals),
-                checked_at=datetime.utcnow(),
+                checked_at=datetime.now(UTC),
             )
             session.add(log)
 
@@ -110,7 +110,7 @@ def log_prediction(
             confidence=prediction.get("confidence", 0.0),
             model_version=model_version,
             latency_ms=latency_ms,
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(UTC),
         )
         session.add(rec)
         session.commit()
