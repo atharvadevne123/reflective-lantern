@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ def format_prediction_report(
         "similar_periods_count": len(similar_periods),
         "similar_periods": similar_periods[:3],
         "model_version": model_version,
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
 
 

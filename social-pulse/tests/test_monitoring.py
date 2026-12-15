@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy.orm import Session
@@ -105,7 +105,7 @@ class TestRunDriftCheck:
 
     def test_returns_drift_records_with_enough_data(self, db_session: Session) -> None:
         # Insert data spread across reference and current windows
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         ref_time = now - timedelta(days=20)
         cur_time = now - timedelta(days=3)
 

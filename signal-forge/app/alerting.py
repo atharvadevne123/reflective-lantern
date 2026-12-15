@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ def check_risk_alert(ticker: str, risk_score: float, regime: str) -> Alert | Non
         level=level,
         message=message,
         context={"ticker": ticker, "risk_score": risk_score, "regime": regime},
-        triggered_at=datetime.utcnow().isoformat(),
+        triggered_at=datetime.now(UTC).isoformat(),
     )
 
 
@@ -76,5 +76,5 @@ def check_drift_alert(feature: str, p_value: float) -> Alert | None:
         level=level,
         message=message,
         context={"feature": feature, "p_value": p_value},
-        triggered_at=datetime.utcnow().isoformat(),
+        triggered_at=datetime.now(UTC).isoformat(),
     )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -91,7 +91,7 @@ def run_drift_check(
     Returns:
         List of DriftRecord instances written to the database.
     """
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
     ref_start = now - timedelta(days=reference_window_days)
     cur_start = now - timedelta(days=current_window_days)
 

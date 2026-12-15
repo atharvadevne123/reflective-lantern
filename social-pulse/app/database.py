@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
@@ -56,7 +56,7 @@ class Prediction(Base):
     ensemble_confidence = Column(Float, nullable=False)
     model_version = Column(String(32), nullable=False)
     latency_ms = Column(Float, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     feature_vector = Column(JSON, nullable=True)
 
 
@@ -71,7 +71,7 @@ class DriftRecord(Base):
     p_value = Column(Float, nullable=False)
     drift_detected = Column(Boolean, nullable=False)
     sample_size = Column(Integer, nullable=False)
-    checked_at = Column(DateTime, default=datetime.utcnow, index=True)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
 
 
 class TrainingRun(Base):
@@ -89,7 +89,7 @@ class TrainingRun(Base):
     train_samples = Column(Integer, nullable=False)
     feature_names = Column(JSON, nullable=True)
     hyperparameters = Column(JSON, nullable=True)
-    started_at = Column(DateTime, default=datetime.utcnow)
+    started_at = Column(DateTime, default=lambda: datetime.now(UTC))
     finished_at = Column(DateTime, nullable=True)
     status = Column(String(32), default="running")
 

@@ -1,7 +1,7 @@
 """Automated retraining pipeline for Signal-Forge (Airflow-compatible DAG)."""
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -36,7 +36,7 @@ def fetch_training_data(**context: Any) -> dict[str, Any]:
 
     db = SessionLocal()
     try:
-        cutoff = datetime.utcnow() - timedelta(days=90)
+        cutoff = datetime.now(UTC) - timedelta(days=90)
         rows = (
             db.query(MarketRegimePrediction)
             .filter(MarketRegimePrediction.created_at >= cutoff)

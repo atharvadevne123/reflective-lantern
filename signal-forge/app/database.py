@@ -2,7 +2,7 @@
 
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -42,7 +42,7 @@ class MarketRegimePrediction(Base):
     beta = Column(Float)
     features_json = Column(Text)
     model_version = Column(String(20), default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftEvent(Base):
@@ -57,7 +57,7 @@ class DriftEvent(Base):
     drift_detected = Column(Integer, default=0)
     reference_mean = Column(Float)
     current_mean = Column(Float)
-    detected_at = Column(DateTime, default=datetime.utcnow)
+    detected_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> Session:

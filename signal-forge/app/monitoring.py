@@ -1,7 +1,7 @@
 """Drift detection and prediction logging for Signal-Forge."""
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -108,7 +108,7 @@ def fetch_feature_values(
     days: int,
 ) -> list[float]:
     """Fetch historical feature values from the predictions table."""
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = datetime.now(UTC) - timedelta(days=days)
     col_map = {
         "volatility": MarketRegimePrediction.volatility,
         "momentum": MarketRegimePrediction.momentum,
@@ -146,7 +146,7 @@ def monitor_all_features(db: Session) -> list[dict[str, Any]]:
 def get_drift_summary(db: Session) -> dict[str, Any]:
     """Return summary of recent drift events."""
     try:
-        cutoff = datetime.utcnow() - timedelta(days=7)
+        cutoff = datetime.now(UTC) - timedelta(days=7)
         total = db.query(DriftEvent).filter(DriftEvent.detected_at >= cutoff).count()
         detected = (
             db.query(DriftEvent)

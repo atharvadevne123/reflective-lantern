@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -63,7 +63,7 @@ def register_model(
         "f1": round(f1, 4),
         "train_samples": train_samples,
         "promoted": promoted,
-        "registered_at": datetime.utcnow().isoformat(),
+        "registered_at": datetime.now(UTC).isoformat(),
     }
     entries = _load_registry()
     entries.append(entry)

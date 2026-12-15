@@ -6,7 +6,7 @@ import json
 import logging
 import os
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +84,7 @@ class ModelRegistry:
         record = ModelRecord(
             version=version,
             path=path,
-            trained_at=datetime.utcnow().isoformat(),
+            trained_at=datetime.now(UTC).isoformat(),
             metrics=metrics or {},
             active=set_active,
         )
