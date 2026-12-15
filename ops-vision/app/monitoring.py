@@ -3,7 +3,7 @@
 import logging
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TypedDict
 
 import numpy as np
@@ -53,7 +53,7 @@ class DriftResult:
     ks_statistic: float
     p_value: float
     drifted: bool
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def __repr__(self) -> str:
         """Return a concise string representation."""
