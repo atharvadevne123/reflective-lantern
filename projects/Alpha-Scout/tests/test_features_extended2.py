@@ -14,18 +14,21 @@ def ohlcv_df():
     rng = np.random.default_rng(42)
     n = 60
     close = 100.0 + rng.normal(0, 2, n).cumsum()
-    return pd.DataFrame({
-        "open": close * (1 + rng.uniform(-0.005, 0.005, n)),
-        "high": close * (1 + rng.uniform(0, 0.02, n)),
-        "low": close * (1 - rng.uniform(0, 0.02, n)),
-        "close": close,
-        "volume": rng.integers(100_000, 1_000_000, n).astype(float),
-    })
+    return pd.DataFrame(
+        {
+            "open": close * (1 + rng.uniform(-0.005, 0.005, n)),
+            "high": close * (1 + rng.uniform(0, 0.02, n)),
+            "low": close * (1 - rng.uniform(0, 0.02, n)),
+            "close": close,
+            "volume": rng.integers(100_000, 1_000_000, n).astype(float),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # StockFeatureEngineer
 # ---------------------------------------------------------------------------
+
 
 def test_stock_feature_engineer_adds_lag_returns(ohlcv_df):
     result = StockFeatureEngineer().fit_transform(ohlcv_df)
@@ -83,11 +86,16 @@ def test_stock_feature_engineer_pe_ratio_from_data():
     rng = np.random.default_rng(1)
     n = 40
     close = 100.0 + rng.normal(0, 1, n).cumsum()
-    df = pd.DataFrame({
-        "open": close, "high": close * 1.01, "low": close * 0.99,
-        "close": close, "volume": np.ones(n) * 100_000,
-        "pe_ratio": rng.uniform(10, 30, n),
-    })
+    df = pd.DataFrame(
+        {
+            "open": close,
+            "high": close * 1.01,
+            "low": close * 0.99,
+            "close": close,
+            "volume": np.ones(n) * 100_000,
+            "pe_ratio": rng.uniform(10, 30, n),
+        }
+    )
     result = StockFeatureEngineer().fit_transform(df)
     assert "pe_ratio" in result.columns
     assert not (result["pe_ratio"] == 15.0).all()

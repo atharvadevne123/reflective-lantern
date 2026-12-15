@@ -19,7 +19,9 @@ class TestComputeRsi:
         assert len(rsi) == len(prices)
 
     def test_rsi_bounded_0_100(self) -> None:
-        prices = pd.Series([10, 12, 11, 13, 14, 12, 15, 16, 14, 17, 18, 16, 19, 20, 18], dtype=float)
+        prices = pd.Series(
+            [10, 12, 11, 13, 14, 12, 15, 16, 14, 17, 18, 16, 19, 20, 18], dtype=float
+        )
         rsi = compute_rsi(prices, period=14)
         valid = rsi.dropna()
         assert (valid >= 0).all() and (valid <= 100).all()

@@ -56,7 +56,14 @@ def test_drift_threshold_default() -> None:
 
 def test_settings_summary_has_required_keys() -> None:
     summary = settings_summary()
-    for key in ("model_version", "log_level", "rate_limit", "rate_window", "drift_threshold", "min_retrain_samples"):
+    for key in (
+        "model_version",
+        "log_level",
+        "rate_limit",
+        "rate_window",
+        "drift_threshold",
+        "min_retrain_samples",
+    ):
         assert key in summary
 
 

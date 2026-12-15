@@ -1,4 +1,5 @@
 """Extended anomaly detection tests for Ops-Vision — batch 3."""
+
 from __future__ import annotations
 
 import pytest
@@ -10,12 +11,14 @@ class TestOpsAnomalyDetectionExtended:
             from ops_vision.anomaly_detection import detect_anomaly
         except ImportError:
             pytest.skip("module not available")
-        result = detect_anomaly({
-            "cpu_usage_pct": 35.0,
-            "memory_usage_pct": 42.0,
-            "error_rate_per_min": 1.5,
-            "latency_p99_ms": 120.0,
-        })
+        result = detect_anomaly(
+            {
+                "cpu_usage_pct": 35.0,
+                "memory_usage_pct": 42.0,
+                "error_rate_per_min": 1.5,
+                "latency_p99_ms": 120.0,
+            }
+        )
         assert result.get("is_anomaly") is False or result.get("anomaly_score", 0.0) < 0.5
 
     def test_extreme_cpu_is_anomalous(self) -> None:
@@ -23,12 +26,14 @@ class TestOpsAnomalyDetectionExtended:
             from ops_vision.anomaly_detection import detect_anomaly
         except ImportError:
             pytest.skip("module not available")
-        result = detect_anomaly({
-            "cpu_usage_pct": 99.9,
-            "memory_usage_pct": 98.0,
-            "error_rate_per_min": 500.0,
-            "latency_p99_ms": 10_000.0,
-        })
+        result = detect_anomaly(
+            {
+                "cpu_usage_pct": 99.9,
+                "memory_usage_pct": 98.0,
+                "error_rate_per_min": 500.0,
+                "latency_p99_ms": 10_000.0,
+            }
+        )
         assert result.get("is_anomaly") is True or result.get("anomaly_score", 0.0) >= 0.5
 
     def test_returns_dict(self) -> None:

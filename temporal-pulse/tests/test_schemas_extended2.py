@@ -1,4 +1,5 @@
 """Extended schema validation tests for Temporal-Pulse — batch 2."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone

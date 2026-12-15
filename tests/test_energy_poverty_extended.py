@@ -49,10 +49,8 @@ class TestFuelPovertyRate:
             (7, 7, 1.0),
         ],
     )
-    def test_parametrized(
-        self, poor_count: int, total: int, expected_rate: float
-    ) -> None:
-        assessments = [_make_assessment(True)] * poor_count + [
-            _make_assessment(False)
-        ] * (total - poor_count)
+    def test_parametrized(self, poor_count: int, total: int, expected_rate: float) -> None:
+        assessments = [_make_assessment(True)] * poor_count + [_make_assessment(False)] * (
+            total - poor_count
+        )
         assert fuel_poverty_rate(assessments) == pytest.approx(expected_rate, rel=1e-4)

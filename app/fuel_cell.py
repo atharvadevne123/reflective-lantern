@@ -381,9 +381,7 @@ def fuel_cell_cop(
         ValueError: If any argument is negative or hydrogen_power_input_w is zero.
     """
     if electrical_power_w < 0 or heat_recovered_w < 0 or hydrogen_power_input_w <= 0:
-        raise ValueError(
-            "Power values must be non-negative; hydrogen_power_input_w must be > 0"
-        )
+        raise ValueError("Power values must be non-negative; hydrogen_power_input_w must be > 0")
     return round((electrical_power_w + heat_recovered_w) / hydrogen_power_input_w, 6)
 
 

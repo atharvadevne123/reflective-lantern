@@ -31,6 +31,7 @@ VALID_READING = {
 # validate_sensor_reading
 # ---------------------------------------------------------------------------
 
+
 def test_validate_sensor_reading_valid():
     assert validate_sensor_reading(VALID_READING) == []
 
@@ -41,12 +42,15 @@ def test_validate_sensor_reading_missing_field():
     assert any("temperature" in e for e in errors)
 
 
-@pytest.mark.parametrize("field,bad_value", [
-    ("temperature", -100.0),
-    ("pressure", 300.0),
-    ("vibration", -1.0),
-    ("humidity", 101.0),
-])
+@pytest.mark.parametrize(
+    "field,bad_value",
+    [
+        ("temperature", -100.0),
+        ("pressure", 300.0),
+        ("vibration", -1.0),
+        ("humidity", 101.0),
+    ],
+)
 def test_validate_sensor_reading_out_of_range(field, bad_value):
     data = {**VALID_READING, field: bad_value}
     errors = validate_sensor_reading(data)
@@ -76,6 +80,7 @@ def test_validate_sensor_reading_cross_field():
 # is_valid_sensor_reading
 # ---------------------------------------------------------------------------
 
+
 def test_is_valid_sensor_reading_true():
     assert is_valid_sensor_reading(VALID_READING) is True
 
@@ -87,6 +92,7 @@ def test_is_valid_sensor_reading_false():
 # ---------------------------------------------------------------------------
 # sanitize_sensor_reading
 # ---------------------------------------------------------------------------
+
 
 def test_sanitize_sensor_reading_fills_missing():
     data = {k: v for k, v in VALID_READING.items() if k != "temperature"}
@@ -111,6 +117,7 @@ def test_sanitize_sensor_reading_clamps_low():
 # sensor_z_score
 # ---------------------------------------------------------------------------
 
+
 def test_sensor_z_score_typical():
     assert sensor_z_score(10.0, 10.0, 2.0) == pytest.approx(0.0)
     assert sensor_z_score(12.0, 10.0, 2.0) == pytest.approx(1.0)
@@ -126,11 +133,15 @@ def test_sensor_z_score_zero_std_raises():
 # clamp_to_range
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("field,value,expected", [
-    ("temperature", -100.0, -50.0),
-    ("temperature", 500.0, 300.0),
-    ("humidity", 50.0, 50.0),
-])
+
+@pytest.mark.parametrize(
+    "field,value,expected",
+    [
+        ("temperature", -100.0, -50.0),
+        ("temperature", 500.0, 300.0),
+        ("humidity", 50.0, 50.0),
+    ],
+)
 def test_clamp_to_range(field, value, expected):
     assert clamp_to_range(field, value) == expected
 
@@ -143,6 +154,7 @@ def test_clamp_to_range_unknown_field():
 # ---------------------------------------------------------------------------
 # sensor_drift_detected
 # ---------------------------------------------------------------------------
+
 
 def test_sensor_drift_detected_no_drift():
     baseline = [10.0] * 20

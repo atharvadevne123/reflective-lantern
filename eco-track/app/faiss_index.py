@@ -16,6 +16,7 @@ INDEX_PATH = Path("/tmp/eco_track_faiss.pkl")
 # Lazy import of faiss to avoid import errors when not installed
 try:
     import faiss
+
     FAISS_AVAILABLE = True
 except ImportError:
     FAISS_AVAILABLE = False
@@ -40,9 +41,13 @@ class ActivityIndex:
     def _record_to_vector(self, record: dict[str, float]) -> np.ndarray:
         """Convert a raw activity dict to a normalised float32 vector."""
         keys = [
-            "transport_km", "flight_hours", "electricity_kwh",
-            "natural_gas_m3", "meat_meals_per_week",
-            "dairy_servings_per_day", "recycling_rate",
+            "transport_km",
+            "flight_hours",
+            "electricity_kwh",
+            "natural_gas_m3",
+            "meat_meals_per_week",
+            "dairy_servings_per_day",
+            "recycling_rate",
         ]
         vec = np.array([float(record.get(k, 0.0)) for k in keys], dtype=np.float32)
         norm = np.linalg.norm(vec)
@@ -77,7 +82,9 @@ class ActivityIndex:
             return
         try:
             with open(target, "wb") as f:
-                pickle.dump({"index": faiss.serialize_index(self.index), "records": self.records}, f)
+                pickle.dump(
+                    {"index": faiss.serialize_index(self.index), "records": self.records}, f
+                )
             logger.info("FAISS index saved to %s", target)
         except Exception:  # noqa: BLE001
             logger.exception("Failed to save FAISS index")

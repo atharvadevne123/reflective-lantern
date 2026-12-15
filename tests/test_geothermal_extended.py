@@ -43,9 +43,7 @@ class TestReservoirVolumeM3:
             (1.0, 100.0, 0.05),
         ],
     )
-    def test_parametrized(
-        self, area: float, thick: float, porosity: float
-    ) -> None:
+    def test_parametrized(self, area: float, thick: float, porosity: float) -> None:
         result = reservoir_volume_m3(area, thick, porosity)
         expected = area * 1_000_000.0 * thick * porosity
         assert result == pytest.approx(expected, rel=1e-5)

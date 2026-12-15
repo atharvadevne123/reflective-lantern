@@ -1,4 +1,5 @@
 """Extended model prediction tests for Claim-Cast — batch 3."""
+
 from __future__ import annotations
 
 import numpy as np

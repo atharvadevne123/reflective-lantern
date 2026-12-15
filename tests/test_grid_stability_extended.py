@@ -38,7 +38,5 @@ class TestShortCircuitRatio:
             (100.0, 250.0, 2.5),
         ],
     )
-    def test_parametrized(
-        self, rated: float, sc: float, expected: float
-    ) -> None:
+    def test_parametrized(self, rated: float, sc: float, expected: float) -> None:
         assert short_circuit_ratio(rated, sc) == pytest.approx(expected, rel=1e-4)

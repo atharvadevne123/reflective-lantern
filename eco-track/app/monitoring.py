@@ -88,9 +88,7 @@ def run_ks_drift_check(
     db.commit()
 
     if drift:
-        logger.warning(
-            "Drift detected for %s: KS=%.4f p=%.6f", feature_name, ks_stat, p_val
-        )
+        logger.warning("Drift detected for %s: KS=%.4f p=%.6f", feature_name, ks_stat, p_val)
 
     return {
         "feature_name": feature_name,

@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 try:
     from airflow import DAG
     from airflow.operators.python import PythonOperator
+
     AIRFLOW_AVAILABLE = True
 except ImportError:
     AIRFLOW_AVAILABLE = False
@@ -29,6 +30,7 @@ DEFAULT_ARGS = {
 def task_check_data_quality(**context: object) -> dict[str, int]:
     """Verify that enough activity records exist to warrant retraining."""
     import sys
+
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
     from app.database import ActivityRecord, SessionLocal
 
@@ -46,6 +48,7 @@ def task_check_data_quality(**context: object) -> dict[str, int]:
 def task_run_drift_detection(**context: object) -> list[dict]:
     """Run KS-test drift checks and log results."""
     import sys
+
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
     from app.database import ActivityRecord, SessionLocal
     from app.monitoring import run_all_drift_checks
@@ -53,10 +56,7 @@ def task_run_drift_detection(**context: object) -> list[dict]:
     db = SessionLocal()
     try:
         records = (
-            db.query(ActivityRecord)
-            .order_by(ActivityRecord.created_at.desc())
-            .limit(500)
-            .all()
+            db.query(ActivityRecord).order_by(ActivityRecord.created_at.desc()).limit(500).all()
         )
         raw_records = [
             {
@@ -82,17 +82,21 @@ def task_run_drift_detection(**context: object) -> list[dict]:
 def task_retrain_model(**context: object) -> dict:
     """Retrain the model and persist updated artifacts."""
     import sys
+
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
     from app.model import train_model
 
     metrics = train_model()
-    logger.info("Retraining complete: R²=%.4f MAE=%.2f", metrics.get("r2", 0), metrics.get("mae", 0))
+    logger.info(
+        "Retraining complete: R²=%.4f MAE=%.2f", metrics.get("r2", 0), metrics.get("mae", 0)
+    )
     return metrics
 
 
 def task_validate_model(**context: object) -> bool:
     """Reject the new model if R² drops below threshold."""
     import sys
+
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
     from app.model import get_metrics
 

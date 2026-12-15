@@ -1,4 +1,5 @@
 """Extended energy demand forecast tests for Energy-Seer — batch 3."""
+
 from __future__ import annotations
 
 import numpy as np

@@ -36,12 +36,15 @@ def test_safe_divide_custom_default():
     assert safe_divide(5.0, 0.0, default=-1.0) == -1.0
 
 
-@pytest.mark.parametrize("value,low,high,expected", [
-    (0.5, 0, 1, 0.5),
-    (-1.0, 0, 1, 0.0),
-    (2.0, 0, 1, 1.0),
-    (5, 1, 10, 5),
-])
+@pytest.mark.parametrize(
+    "value,low,high,expected",
+    [
+        (0.5, 0, 1, 0.5),
+        (-1.0, 0, 1, 0.0),
+        (2.0, 0, 1, 1.0),
+        (5, 1, 10, 5),
+    ],
+)
 def test_clamp(value, low, high, expected):
     assert clamp(value, low, high) == expected
 

@@ -1,4 +1,5 @@
 """Extended recommendation engine tests for Cart-Mind — batch 3."""
+
 from __future__ import annotations
 
 import pytest

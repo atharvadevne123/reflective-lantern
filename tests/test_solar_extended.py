@@ -36,9 +36,7 @@ class TestDegradationAdjustedOutputKwh:
         rate: float,
         expected: float,
     ) -> None:
-        assert degradation_adjusted_output_kwh(kwh, year, rate) == pytest.approx(
-            expected, rel=1e-4
-        )
+        assert degradation_adjusted_output_kwh(kwh, year, rate) == pytest.approx(expected, rel=1e-4)
 
     def test_negative_kwh_raises(self) -> None:
         with pytest.raises(ValueError):
@@ -53,6 +51,4 @@ class TestDegradationAdjustedOutputKwh:
             degradation_adjusted_output_kwh(1000.0, 1, 1.5)
 
     def test_zero_degradation_rate_no_loss(self) -> None:
-        assert degradation_adjusted_output_kwh(8_000.0, 25, 0.0) == pytest.approx(
-            8_000.0, rel=1e-6
-        )
+        assert degradation_adjusted_output_kwh(8_000.0, 25, 0.0) == pytest.approx(8_000.0, rel=1e-6)

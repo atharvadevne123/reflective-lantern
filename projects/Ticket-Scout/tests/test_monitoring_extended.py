@@ -14,6 +14,7 @@ from app.monitoring import (
 def test_set_reference_distribution_stores_values():
     set_reference_distribution("test_feature", [0.1, 0.2, 0.3, 0.4, 0.5])
     from app.monitoring import _reference_features
+
     assert "test_feature" in _reference_features
     assert len(_reference_features["test_feature"]) == 5
 
@@ -93,5 +94,6 @@ def test_multiple_reference_distributions():
     set_reference_distribution("feature_a", [0.1] * 20)
     set_reference_distribution("feature_b", [0.5] * 20)
     from app.monitoring import _reference_features
+
     assert "feature_a" in _reference_features
     assert "feature_b" in _reference_features

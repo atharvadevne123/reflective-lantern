@@ -106,7 +106,13 @@ class TestIsCriticalBreach:
 class TestSlaSummary:
     def test_has_all_keys(self) -> None:
         summary = sla_summary("P2", "Standard", 10.0)
-        for key in ("priority", "customer_tier", "sla_window_hours", "minutes_remaining", "breached"):
+        for key in (
+            "priority",
+            "customer_tier",
+            "sla_window_hours",
+            "minutes_remaining",
+            "breached",
+        ):
             assert key in summary
 
     def test_not_breached_when_young(self) -> None:

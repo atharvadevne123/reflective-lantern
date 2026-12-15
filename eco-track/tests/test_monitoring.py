@@ -53,9 +53,13 @@ def test_log_prediction_creates_record(db):
 
 def test_log_prediction_stored_in_db(db):
     log_prediction(
-        db=db, user_id="u2", input_hash="xyz",
-        predicted_co2_kg=3000.0, sustainability_score=70.0,
-        model_version="1.0.0", latency_ms=5.0,
+        db=db,
+        user_id="u2",
+        input_hash="xyz",
+        predicted_co2_kg=3000.0,
+        sustainability_score=70.0,
+        model_version="1.0.0",
+        latency_ms=5.0,
     )
     count = db.query(PredictionLog).filter_by(user_id="u2").count()
     assert count == 1
@@ -63,6 +67,7 @@ def test_log_prediction_stored_in_db(db):
 
 def test_ks_drift_check_no_drift_for_similar_distribution(db):
     import numpy as np
+
     rng = np.random.default_rng(1)
     ref = REFERENCE_STATS["transport_km"]
     sample = rng.normal(ref["mean"], ref["std"], size=200).clip(0).tolist()
@@ -97,6 +102,7 @@ def test_run_all_drift_checks_insufficient_samples(db):
 
 def test_run_all_drift_checks_with_enough_data(db):
     import numpy as np
+
     rng = np.random.default_rng(42)
     records = [
         {

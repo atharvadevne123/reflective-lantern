@@ -39,9 +39,5 @@ class TestCarbonAvoidedPerKwh:
             (0.10, 0.10, 0.0),
         ],
     )
-    def test_parametrized(
-        self, renewable: float, displaced: float, expected: float
-    ) -> None:
-        assert carbon_avoided_per_kwh(renewable, displaced) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, renewable: float, displaced: float, expected: float) -> None:
+        assert carbon_avoided_per_kwh(renewable, displaced) == pytest.approx(expected, rel=1e-5)

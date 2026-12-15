@@ -1,4 +1,5 @@
 """Extended ticket routing tests for Ticket-Oracle — batch 2."""
+
 from __future__ import annotations
 
 import pytest

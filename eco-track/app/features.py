@@ -15,15 +15,15 @@ logger = logging.getLogger(__name__)
 
 # Emission factors (kg CO2-equivalent per unit)
 EMISSION_FACTORS = {
-    "car_km": 0.21,         # kg CO2 per km (average petrol car)
-    "bus_km": 0.089,        # kg CO2 per km
-    "train_km": 0.041,      # kg CO2 per km
-    "flight_hour": 255.0,   # kg CO2 per flight hour (short-haul average)
+    "car_km": 0.21,  # kg CO2 per km (average petrol car)
+    "bus_km": 0.089,  # kg CO2 per km
+    "train_km": 0.041,  # kg CO2 per km
+    "flight_hour": 255.0,  # kg CO2 per flight hour (short-haul average)
     "electricity_kwh": 0.233,  # kg CO2 per kWh (global average grid)
     "natural_gas_m3": 1.9,  # kg CO2 per m3
-    "beef_meal": 6.6,       # kg CO2 per meal
+    "beef_meal": 6.6,  # kg CO2 per meal
     "dairy_serving": 0.72,  # kg CO2 per serving
-    "recycling_saved": 0.5, # kg CO2 saved per recycling_rate unit
+    "recycling_saved": 0.5,  # kg CO2 saved per recycling_rate unit
 }
 
 FEATURE_NAMES = [
@@ -50,12 +50,8 @@ class EmissionCalculator(BaseEstimator, TransformerMixin):
         """Add emission columns derived from activity measurements."""
         df = X.copy()
         ef = EMISSION_FACTORS
-        df["transport_co2"] = (
-            df.get("transport_km", pd.Series(0, index=df.index)) * ef["car_km"]
-        )
-        df["flight_co2"] = (
-            df.get("flight_hours", pd.Series(0, index=df.index)) * ef["flight_hour"]
-        )
+        df["transport_co2"] = df.get("transport_km", pd.Series(0, index=df.index)) * ef["car_km"]
+        df["flight_co2"] = df.get("flight_hours", pd.Series(0, index=df.index)) * ef["flight_hour"]
         df["electricity_co2"] = (
             df.get("electricity_kwh", pd.Series(0, index=df.index)) * ef["electricity_kwh"]
         )
@@ -64,7 +60,9 @@ class EmissionCalculator(BaseEstimator, TransformerMixin):
         )
         df["food_co2"] = (
             df.get("meat_meals_per_week", pd.Series(0, index=df.index)) * ef["beef_meal"]
-            + df.get("dairy_servings_per_day", pd.Series(0, index=df.index)) * ef["dairy_serving"] * 7
+            + df.get("dairy_servings_per_day", pd.Series(0, index=df.index))
+            * ef["dairy_serving"]
+            * 7
         )
         df["recycling_offset"] = (
             df.get("recycling_rate", pd.Series(0, index=df.index)) * ef["recycling_saved"]
@@ -109,12 +107,14 @@ class FeatureSelector(BaseEstimator, TransformerMixin):
 
 def build_feature_pipeline() -> Pipeline:
     """Return the full sklearn feature-engineering pipeline."""
-    return Pipeline([
-        ("emission_calc", EmissionCalculator()),
-        ("ratio_features", RatioFeatures()),
-        ("selector", FeatureSelector()),
-        ("scaler", StandardScaler()),
-    ])
+    return Pipeline(
+        [
+            ("emission_calc", EmissionCalculator()),
+            ("ratio_features", RatioFeatures()),
+            ("selector", FeatureSelector()),
+            ("scaler", StandardScaler()),
+        ]
+    )
 
 
 def prepare_input(raw: dict[str, float]) -> pd.DataFrame:
@@ -145,8 +145,12 @@ def compute_sustainability_score(co2_kg: float) -> float:
     thresholds = [(2000, 100), (4000, 89), (6000, 69), (9000, 49)]
     for limit, max_score in thresholds:
         if co2_kg < limit:
-            prev_limit = 0 if limit == 2000 else thresholds[thresholds.index((limit, max_score)) - 1][0]
-            prev_max = 100 if limit == 2000 else thresholds[thresholds.index((limit, max_score)) - 1][1]
+            prev_limit = (
+                0 if limit == 2000 else thresholds[thresholds.index((limit, max_score)) - 1][0]
+            )
+            prev_max = (
+                100 if limit == 2000 else thresholds[thresholds.index((limit, max_score)) - 1][1]
+            )
             ratio = (co2_kg - prev_limit) / (limit - prev_limit)
             return round(max(0.0, prev_max - ratio * (prev_max - max_score)), 1)
     return max(0.0, round(29.0 - (co2_kg - 9000) / 1000, 1))

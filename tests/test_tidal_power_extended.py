@@ -34,9 +34,5 @@ class TestTidalCapacityFactor:
             (500_000.0, 100.0, 8760.0, min(1.0, 500_000.0 / (100.0 * 8760.0))),
         ],
     )
-    def test_parametrized(
-        self, actual: float, rated: float, hours: float, expected: float
-    ) -> None:
-        assert tidal_capacity_factor(actual, rated, hours) == pytest.approx(
-            expected, rel=1e-4
-        )
+    def test_parametrized(self, actual: float, rated: float, hours: float, expected: float) -> None:
+        assert tidal_capacity_factor(actual, rated, hours) == pytest.approx(expected, rel=1e-4)

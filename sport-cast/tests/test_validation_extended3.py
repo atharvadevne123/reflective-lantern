@@ -1,4 +1,5 @@
 """Extended validation tests for Sport-Cast — batch 3."""
+
 from __future__ import annotations
 
 import pytest
@@ -32,7 +33,12 @@ class TestMatchFeatureValidationExtended:
             from sport_cast.validation import validate_match_features
         except ImportError:
             pytest.skip("module not available")
-        payload = {**_valid_payload(), "home_wins_last5": 0, "home_draws_last5": 0, "home_losses_last5": 5}
+        payload = {
+            **_valid_payload(),
+            "home_wins_last5": 0,
+            "home_draws_last5": 0,
+            "home_losses_last5": 5,
+        }
         warnings = validate_match_features(payload)
         assert isinstance(warnings, list)
 
@@ -69,6 +75,11 @@ class TestMatchFeatureValidationExtended:
             from sport_cast.validation import validate_match_features
         except ImportError:
             pytest.skip("module not available")
-        payload = {**_valid_payload(), "home_wins_last5": 4, "home_draws_last5": 3, "home_losses_last5": 2}
+        payload = {
+            **_valid_payload(),
+            "home_wins_last5": 4,
+            "home_draws_last5": 3,
+            "home_losses_last5": 2,
+        }
         warnings = validate_match_features(payload)
         assert isinstance(warnings, list)

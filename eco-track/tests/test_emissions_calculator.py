@@ -53,7 +53,9 @@ def test_recycling_reduces_total():
 
 
 def test_emission_breakdown_total():
-    b = EmissionBreakdown(transport=1000, flights=500, electricity=800, heating=600, food=1200, waste_savings=100)
+    b = EmissionBreakdown(
+        transport=1000, flights=500, electricity=800, heating=600, food=1200, waste_savings=100
+    )
     assert b.total == pytest.approx(4000.0, abs=1.0)
 
 

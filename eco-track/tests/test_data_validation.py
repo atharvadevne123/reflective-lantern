@@ -52,12 +52,15 @@ def test_cleaned_record_clamps_out_of_bounds(valid_record):
     assert result.cleaned_record["recycling_rate"] == 1.0
 
 
-@pytest.mark.parametrize("field,value", [
-    ("transport_km", -10),
-    ("transport_km", 6000),
-    ("recycling_rate", -0.5),
-    ("recycling_rate", 1.5),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("transport_km", -10),
+        ("transport_km", 6000),
+        ("recycling_rate", -0.5),
+        ("recycling_rate", 1.5),
+    ],
+)
 def test_out_of_bounds_various_fields(valid_record, field, value):
     record = {**valid_record, field: value}
     result = validate_record(record)
@@ -81,5 +84,6 @@ def test_batch_validation_counts_invalid():
 
 def test_field_bounds_has_all_required_fields():
     from app.data_validation import REQUIRED_FIELDS
+
     for f in REQUIRED_FIELDS:
         assert f in FIELD_BOUNDS

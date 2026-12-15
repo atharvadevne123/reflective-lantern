@@ -81,13 +81,16 @@ def test_generate_training_data_positive_targets():
     assert (y > 0).all()
 
 
-@pytest.mark.parametrize("co2_kg,expected_range", [
-    (1000, (90, 100)),
-    (3000, (70, 89)),
-    (5000, (50, 69)),
-    (7500, (30, 49)),
-    (10000, (0, 29)),
-])
+@pytest.mark.parametrize(
+    "co2_kg,expected_range",
+    [
+        (1000, (90, 100)),
+        (3000, (70, 89)),
+        (5000, (50, 69)),
+        (7500, (30, 49)),
+        (10000, (0, 29)),
+    ],
+)
 def test_sustainability_score_bands(co2_kg, expected_range):
     score = compute_sustainability_score(co2_kg)
     low, high = expected_range
@@ -95,17 +98,21 @@ def test_sustainability_score_bands(co2_kg, expected_range):
 
 
 def test_high_carbon_vs_low_carbon_scores():
-    low = predict({
-        "transport_km": 5.0,
-        "flight_hours": 0.0,
-        "electricity_kwh": 80.0,
-        "recycling_rate": 0.9,
-    })
-    high = predict({
-        "transport_km": 400.0,
-        "flight_hours": 8.0,
-        "electricity_kwh": 1000.0,
-        "recycling_rate": 0.0,
-    })
+    low = predict(
+        {
+            "transport_km": 5.0,
+            "flight_hours": 0.0,
+            "electricity_kwh": 80.0,
+            "recycling_rate": 0.9,
+        }
+    )
+    high = predict(
+        {
+            "transport_km": 400.0,
+            "flight_hours": 8.0,
+            "electricity_kwh": 1000.0,
+            "recycling_rate": 0.0,
+        }
+    )
     assert low["sustainability_score"] > high["sustainability_score"]
     assert low["predicted_co2_kg"] < high["predicted_co2_kg"]

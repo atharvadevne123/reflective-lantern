@@ -36,9 +36,5 @@ class TestCurtailmentIndex:
             (100.0, 400.0, 0.25),
         ],
     )
-    def test_parametrized(
-        self, curtailed: float, available: float, expected: float
-    ) -> None:
-        assert curtailment_index(curtailed, available) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, curtailed: float, available: float, expected: float) -> None:
+        assert curtailment_index(curtailed, available) == pytest.approx(expected, rel=1e-5)

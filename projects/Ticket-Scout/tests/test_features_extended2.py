@@ -20,14 +20,18 @@ from app.features import (
 # _clean_text
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("raw,expected", [
-    ("Hello World!", "hello world"),
-    ("URGENT: fix it NOW!!!", "urgent fix it now"),
-    ("   spaces   around  ", "spaces around"),
-    ("no-punct-here", "no punct here"),
-    ("123 numbers 456", "123 numbers 456"),
-    ("", ""),
-])
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("Hello World!", "hello world"),
+        ("URGENT: fix it NOW!!!", "urgent fix it now"),
+        ("   spaces   around  ", "spaces around"),
+        ("no-punct-here", "no punct here"),
+        ("123 numbers 456", "123 numbers 456"),
+        ("", ""),
+    ],
+)
 def test_clean_text(raw, expected):
     assert _clean_text(raw) == expected
 
@@ -43,12 +47,16 @@ def test_clean_text_preserves_alphanumeric():
 # _count_urgency
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("text,expected_min", [
-    ("urgent asap broken", 3),
-    ("no keywords here", 0),
-    ("critical outage emergency", 3),
-    ("failed error cannot connect", 3),
-])
+
+@pytest.mark.parametrize(
+    "text,expected_min",
+    [
+        ("urgent asap broken", 3),
+        ("no keywords here", 0),
+        ("critical outage emergency", 3),
+        ("failed error cannot connect", 3),
+    ],
+)
 def test_count_urgency(text, expected_min):
     count = _count_urgency(text)
     assert count >= expected_min
@@ -66,6 +74,7 @@ def test_count_urgency_empty():
 # PRIORITY_MAP completeness
 # ---------------------------------------------------------------------------
 
+
 def test_priority_map_keys():
     assert set(PRIORITY_MAP.keys()) == {"low", "medium", "high", "critical"}
 
@@ -80,6 +89,7 @@ def test_priority_map_ordering():
 # URGENCY_KEYWORDS
 # ---------------------------------------------------------------------------
 
+
 def test_urgency_keywords_nonempty():
     assert len(URGENCY_KEYWORDS) > 0
     for kw in URGENCY_KEYWORDS:
@@ -89,6 +99,7 @@ def test_urgency_keywords_nonempty():
 # ---------------------------------------------------------------------------
 # _category_keyword_scores
 # ---------------------------------------------------------------------------
+
 
 def test_category_keyword_scores_keys():
     scores = _category_keyword_scores("vpn connection issue")
@@ -110,18 +121,23 @@ def test_category_keyword_scores_no_match():
 # extract_structured_features
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def sample_df():
-    return pd.DataFrame({
-        "subject": ["Urgent VPN broken", "Password reset needed", "Laptop screen flickering"],
-        "body": ["Cannot connect to VPN, outage!",
-                 "Login access locked, permission denied",
-                 "Monitor hardware issue, keyboard broken"],
-        "priority": ["high", "medium", "low"],
-        "created_hour": [9, 18, 7],
-        "created_dow": [1, 5, 6],
-        "org_size": [100, 500, 1000],
-    })
+    return pd.DataFrame(
+        {
+            "subject": ["Urgent VPN broken", "Password reset needed", "Laptop screen flickering"],
+            "body": [
+                "Cannot connect to VPN, outage!",
+                "Login access locked, permission denied",
+                "Monitor hardware issue, keyboard broken",
+            ],
+            "priority": ["high", "medium", "low"],
+            "created_hour": [9, 18, 7],
+            "created_dow": [1, 5, 6],
+            "org_size": [100, 500, 1000],
+        }
+    )
 
 
 def test_extract_structured_features_shape(sample_df):
@@ -174,10 +190,12 @@ def test_extract_structured_features_org_size_log(sample_df):
 
 
 def test_extract_structured_features_missing_priority():
-    df = pd.DataFrame({
-        "subject": ["test"],
-        "body": ["body text"],
-        "priority": [None],
-    })
+    df = pd.DataFrame(
+        {
+            "subject": ["test"],
+            "body": ["body text"],
+            "priority": [None],
+        }
+    )
     result = extract_structured_features(df)
     assert result.loc[0, "priority_num"] == PRIORITY_MAP["medium"]

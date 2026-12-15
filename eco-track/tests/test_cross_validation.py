@@ -60,5 +60,7 @@ def test_compute_regression_metrics_empty():
 @pytest.mark.parametrize("n_splits", [3, 5])
 def test_kfold_cv_different_splits(synthetic_data, n_splits):
     X, y = synthetic_data
-    result = run_kfold_cv(RandomForestRegressor(n_estimators=10, random_state=42), X, y, n_splits=n_splits)
+    result = run_kfold_cv(
+        RandomForestRegressor(n_estimators=10, random_state=42), X, y, n_splits=n_splits
+    )
     assert result["n_folds"] == n_splits

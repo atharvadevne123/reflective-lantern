@@ -1,4 +1,5 @@
 """Extended similarity search tests for Quake-Net — batch 3."""
+
 from __future__ import annotations
 
 import numpy as np

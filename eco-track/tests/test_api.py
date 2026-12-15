@@ -70,12 +70,15 @@ def test_predict_returns_model_version(client, sample_activity):
     assert "model_version" in resp.json()
 
 
-@pytest.mark.parametrize("bad_field,bad_value", [
-    ("transport_km", -10),
-    ("recycling_rate", 2.0),
-    ("flight_hours", -1),
-    ("meat_meals_per_week", 100),
-])
+@pytest.mark.parametrize(
+    "bad_field,bad_value",
+    [
+        ("transport_km", -10),
+        ("recycling_rate", 2.0),
+        ("flight_hours", -1),
+        ("meat_meals_per_week", 100),
+    ],
+)
 def test_predict_rejects_invalid_input(client, sample_activity, bad_field, bad_value):
     payload = {**sample_activity, bad_field: bad_value}
     resp = client.post("/api/v1/predict", json=payload)

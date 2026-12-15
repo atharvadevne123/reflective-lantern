@@ -1,4 +1,5 @@
 """Extended trust scoring tests for Veritas-RAG — batch 2."""
+
 from __future__ import annotations
 
 import pytest
@@ -41,12 +42,15 @@ class TestTrustScoreExtended:
         )
         assert 0.0 <= score <= 1.0
 
-    @pytest.mark.parametrize("reliability,consistency,coverage", [
-        (0.5, 0.5, 0.5),
-        (0.9, 0.3, 0.7),
-        (0.1, 0.9, 0.5),
-        (1.0, 1.0, 0.0),
-    ])
+    @pytest.mark.parametrize(
+        "reliability,consistency,coverage",
+        [
+            (0.5, 0.5, 0.5),
+            (0.9, 0.3, 0.7),
+            (0.1, 0.9, 0.5),
+            (1.0, 1.0, 0.0),
+        ],
+    )
     def test_various_input_combinations(
         self, reliability: float, consistency: float, coverage: float
     ) -> None:

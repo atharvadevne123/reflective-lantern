@@ -20,26 +20,36 @@ from app.cost_optimizer import (
 
 @pytest.fixture()
 def default_model() -> CostModel:
-    return CostModel(labour_rate_per_hour=85.0, downtime_cost_per_hour=200.0, preventive_discount=0.20)
+    return CostModel(
+        labour_rate_per_hour=85.0, downtime_cost_per_hour=200.0, preventive_discount=0.20
+    )
 
 
 @pytest.fixture()
 def cheap_option() -> RepairOption:
-    return RepairOption(description="oil change", cost=50.0, downtime_hours=0.5, reliability_gain=0.1)
+    return RepairOption(
+        description="oil change", cost=50.0, downtime_hours=0.5, reliability_gain=0.1
+    )
 
 
 @pytest.fixture()
 def expensive_option() -> RepairOption:
-    return RepairOption(description="engine overhaul", cost=5000.0, downtime_hours=24.0, reliability_gain=0.9)
+    return RepairOption(
+        description="engine overhaul", cost=5000.0, downtime_hours=24.0, reliability_gain=0.9
+    )
 
 
 def test_total_repair_cost_includes_downtime(default_model, cheap_option):
-    expected = cheap_option.cost + cheap_option.downtime_hours * default_model.downtime_cost_per_hour
+    expected = (
+        cheap_option.cost + cheap_option.downtime_hours * default_model.downtime_cost_per_hour
+    )
     assert total_repair_cost(cheap_option, default_model) == pytest.approx(expected, abs=0.01)
 
 
 def test_total_repair_cost_zero_downtime():
-    opt = RepairOption(description="filter swap", cost=30.0, downtime_hours=0.0, reliability_gain=0.05)
+    opt = RepairOption(
+        description="filter swap", cost=30.0, downtime_hours=0.0, reliability_gain=0.05
+    )
     model = CostModel()
     assert total_repair_cost(opt, model) == pytest.approx(30.0, abs=0.01)
 

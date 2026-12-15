@@ -1,4 +1,5 @@
 """Extended risk management tests for Trade-Sage — batch 2."""
+
 from __future__ import annotations
 
 import pytest

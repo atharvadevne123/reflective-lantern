@@ -71,9 +71,7 @@ class TestCheckRiskAlert:
             (1.00, "CRITICAL"),
         ],
     )
-    def test_risk_score_to_level_mapping(
-        self, score: float, expected_level: str | None
-    ) -> None:
+    def test_risk_score_to_level_mapping(self, score: float, expected_level: str | None) -> None:
         result = check_risk_alert("X", score, "regime")
         if expected_level is None:
             assert result is None
@@ -126,9 +124,7 @@ class TestCheckDriftAlert:
             (0.10, None),
         ],
     )
-    def test_p_value_to_level_mapping(
-        self, p_value: float, expected_level: str | None
-    ) -> None:
+    def test_p_value_to_level_mapping(self, p_value: float, expected_level: str | None) -> None:
         result = check_drift_alert("feat", p_value)
         if expected_level is None:
             assert result is None

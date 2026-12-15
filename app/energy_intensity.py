@@ -347,7 +347,9 @@ def eui_trend_slope(
     xs = list(range(n))
     x_mean = sum(xs) / n
     y_mean = sum(annual_eui_values) / n
-    numerator = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, annual_eui_values, strict=False))
+    numerator = sum(
+        (x - x_mean) * (y - y_mean) for x, y in zip(xs, annual_eui_values, strict=False)
+    )
     denominator = sum((x - x_mean) ** 2 for x in xs)
     if denominator == 0.0:
         return 0.0

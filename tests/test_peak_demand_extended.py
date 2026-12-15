@@ -38,9 +38,5 @@ class TestDemandDiversityFactor:
             ([200.0], 200.0, 1.0),
         ],
     )
-    def test_parametrized(
-        self, peaks: list[float], coincident: float, expected: float
-    ) -> None:
-        assert demand_diversity_factor(peaks, coincident) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, peaks: list[float], coincident: float, expected: float) -> None:
+        assert demand_diversity_factor(peaks, coincident) == pytest.approx(expected, rel=1e-5)

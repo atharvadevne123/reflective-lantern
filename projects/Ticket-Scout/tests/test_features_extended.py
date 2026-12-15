@@ -106,10 +106,26 @@ def test_transformer_transform_no_nan(transformer, simple_ticket_df):
 def test_transformer_transform_multiple_rows(transformer):
     df = pd.DataFrame(
         [
-            {"subject": "Password reset needed", "body": "Account locked.", "priority": "critical",
-             "created_hour": 8, "created_dow": 0, "org_size": 200, "lag_resolution_hours": 2.0, "rolling_breach_rate": 0.4},
-            {"subject": "Laptop screen flickering", "body": "Screen issue.", "priority": "medium",
-             "created_hour": 10, "created_dow": 2, "org_size": 750, "lag_resolution_hours": 8.0, "rolling_breach_rate": 0.1},
+            {
+                "subject": "Password reset needed",
+                "body": "Account locked.",
+                "priority": "critical",
+                "created_hour": 8,
+                "created_dow": 0,
+                "org_size": 200,
+                "lag_resolution_hours": 2.0,
+                "rolling_breach_rate": 0.4,
+            },
+            {
+                "subject": "Laptop screen flickering",
+                "body": "Screen issue.",
+                "priority": "medium",
+                "created_hour": 10,
+                "created_dow": 2,
+                "org_size": 750,
+                "lag_resolution_hours": 8.0,
+                "rolling_breach_rate": 0.1,
+            },
         ]
     )
     transformer.fit(df)

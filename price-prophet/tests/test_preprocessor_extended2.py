@@ -1,4 +1,5 @@
 """Extended preprocessor tests for Price-Prophet — batch 2."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -10,13 +11,15 @@ class TestPriceProphetPreprocessorExtended:
     def _make_ohlcv(self, n: int = 100, seed: int = 42) -> pd.DataFrame:
         rng = np.random.default_rng(seed)
         close = 100 + np.cumsum(rng.normal(0, 1, n))
-        return pd.DataFrame({
-            "open": close + rng.normal(0, 0.5, n),
-            "high": close + rng.uniform(0.5, 2.0, n),
-            "low": close - rng.uniform(0.5, 2.0, n),
-            "close": close,
-            "volume": rng.integers(1_000_000, 10_000_000, n).astype(float),
-        })
+        return pd.DataFrame(
+            {
+                "open": close + rng.normal(0, 0.5, n),
+                "high": close + rng.uniform(0.5, 2.0, n),
+                "low": close - rng.uniform(0.5, 2.0, n),
+                "close": close,
+                "volume": rng.integers(1_000_000, 10_000_000, n).astype(float),
+            }
+        )
 
     def test_no_nans_after_preprocessing(self) -> None:
         try:

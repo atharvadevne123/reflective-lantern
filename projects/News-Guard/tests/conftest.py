@@ -80,7 +80,9 @@ def real_article_df() -> pd.DataFrame:
 
 
 @pytest.fixture
-def api_client(trained_model: NewsGuardModel, db_session: Session) -> Generator[TestClient, None, None]:
+def api_client(
+    trained_model: NewsGuardModel, db_session: Session
+) -> Generator[TestClient, None, None]:
     import app.main as main_module
     from app.main import app, get_db
 

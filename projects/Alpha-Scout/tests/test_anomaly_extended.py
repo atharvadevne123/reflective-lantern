@@ -25,6 +25,7 @@ def fitted_detector(fitted_features):
 
 def test_fit_anomaly_detector_returns_isolation_forest(fitted_detector):
     from sklearn.ensemble import IsolationForest
+
     assert isinstance(fitted_detector, IsolationForest)
 
 
@@ -74,6 +75,7 @@ def test_predict_anomaly_normal_sample_not_anomaly(fitted_detector, fitted_featu
 
 def test_predict_anomaly_without_fitting_returns_error():
     import app.anomaly as anomaly_module
+
     original = anomaly_module._detector
     anomaly_module._detector = None
     df = pd.DataFrame({col: [0.0] for col in FEATURE_COLUMNS})

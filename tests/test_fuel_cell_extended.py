@@ -39,7 +39,5 @@ class TestFuelCellCop:
             (200.0, 100.0, 500.0, 0.6),
         ],
     )
-    def test_parametrized(
-        self, elec: float, heat: float, h2: float, expected: float
-    ) -> None:
+    def test_parametrized(self, elec: float, heat: float, h2: float, expected: float) -> None:
         assert fuel_cell_cop(elec, heat, h2) == pytest.approx(expected, rel=1e-5)

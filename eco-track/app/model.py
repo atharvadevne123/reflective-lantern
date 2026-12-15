@@ -50,15 +50,17 @@ def _build_estimator() -> VotingRegressor:
 def _generate_training_data(n: int = 2000, seed: int = 42) -> tuple[pd.DataFrame, np.ndarray]:
     """Generate synthetic training data with realistic emission profiles."""
     rng = np.random.default_rng(seed)
-    df = pd.DataFrame({
-        "transport_km": rng.exponential(scale=25, size=n).clip(0, 300),
-        "flight_hours": rng.exponential(scale=1.5, size=n).clip(0, 20),
-        "electricity_kwh": rng.normal(loc=350, scale=120, size=n).clip(50, 1200),
-        "natural_gas_m3": rng.normal(loc=40, scale=20, size=n).clip(0, 200),
-        "meat_meals_per_week": rng.uniform(0, 14, size=n),
-        "dairy_servings_per_day": rng.uniform(0, 5, size=n),
-        "recycling_rate": rng.uniform(0, 1, size=n),
-    })
+    df = pd.DataFrame(
+        {
+            "transport_km": rng.exponential(scale=25, size=n).clip(0, 300),
+            "flight_hours": rng.exponential(scale=1.5, size=n).clip(0, 20),
+            "electricity_kwh": rng.normal(loc=350, scale=120, size=n).clip(50, 1200),
+            "natural_gas_m3": rng.normal(loc=40, scale=20, size=n).clip(0, 200),
+            "meat_meals_per_week": rng.uniform(0, 14, size=n),
+            "dairy_servings_per_day": rng.uniform(0, 5, size=n),
+            "recycling_rate": rng.uniform(0, 1, size=n),
+        }
+    )
     # Synthetic target: weighted sum of emission components + noise
     targets = (
         df["transport_km"] * 0.21 * 52

@@ -61,7 +61,9 @@ def compare_to_benchmarks(
         "relative_diff_pct": round(pct_diff, 1),
         "vs_paris_target_kg": round(predicted_co2_kg - paris_benchmark, 1),
         "rating": _rate_vs_benchmark(pct_diff),
-        "all_benchmarks": {k: round(predicted_co2_kg / v * 100, 1) for k, v in REGIONAL_BENCHMARKS.items() if v > 0},
+        "all_benchmarks": {
+            k: round(predicted_co2_kg / v * 100, 1) for k, v in REGIONAL_BENCHMARKS.items() if v > 0
+        },
     }
 
 
@@ -101,9 +103,11 @@ def reduction_pathway(
         progress = y / years
         year_target = current_co2_kg - (current_co2_kg - target_co2_kg) * progress
         reduction_pct = (current_co2_kg - year_target) / current_co2_kg * 100
-        pathway.append({
-            "year": y,
-            "target_co2_kg": round(year_target, 1),
-            "required_reduction_pct": round(reduction_pct, 1),
-        })
+        pathway.append(
+            {
+                "year": y,
+                "target_co2_kg": round(year_target, 1),
+                "required_reduction_pct": round(reduction_pct, 1),
+            }
+        )
     return pathway

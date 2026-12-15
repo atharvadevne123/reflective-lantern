@@ -44,9 +44,5 @@ class TestFrequencyReserveRequirement:
             (2000.0, 300.0, 15.0, 300.0),
         ],
     )
-    def test_parametrized(
-        self, gen: float, infeed: float, pct: float, expected: float
-    ) -> None:
-        assert frequency_reserve_requirement(gen, infeed, pct) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, gen: float, infeed: float, pct: float, expected: float) -> None:
+        assert frequency_reserve_requirement(gen, infeed, pct) == pytest.approx(expected, rel=1e-5)

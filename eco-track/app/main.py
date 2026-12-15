@@ -75,36 +75,51 @@ async def correlation_id_middleware(request: Request, call_next: Any) -> Any:
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
 
+
 class ActivityInput(BaseModel):
     """Weekly activity data used to estimate carbon footprint."""
 
     user_id: str = Field(default="anonymous", description="User or session identifier")
     transport_km: float = Field(
-        default=0.0, ge=0, le=5000,
+        default=0.0,
+        ge=0,
+        le=5000,
         description="Weekly car/bus/train distance in kilometres",
     )
     flight_hours: float = Field(
-        default=0.0, ge=0, le=100,
+        default=0.0,
+        ge=0,
+        le=100,
         description="Weekly average flight hours",
     )
     electricity_kwh: float = Field(
-        default=0.0, ge=0, le=5000,
+        default=0.0,
+        ge=0,
+        le=5000,
         description="Monthly electricity consumption in kWh",
     )
     natural_gas_m3: float = Field(
-        default=0.0, ge=0, le=1000,
+        default=0.0,
+        ge=0,
+        le=1000,
         description="Monthly natural gas usage in cubic metres",
     )
     meat_meals_per_week: float = Field(
-        default=0.0, ge=0, le=21,
+        default=0.0,
+        ge=0,
+        le=21,
         description="Number of meat-containing meals per week",
     )
     dairy_servings_per_day: float = Field(
-        default=0.0, ge=0, le=10,
+        default=0.0,
+        ge=0,
+        le=10,
         description="Average dairy servings per day",
     )
     recycling_rate: float = Field(
-        default=0.5, ge=0, le=1,
+        default=0.5,
+        ge=0,
+        le=1,
         description="Fraction of waste recycled (0–1)",
     )
 
@@ -134,6 +149,7 @@ class MetricsResponse(BaseModel):
 
 
 # ── Routes ───────────────────────────────────────────────────────────────────
+
 
 @app.get("/health", response_model=HealthResponse, tags=["Operations"])
 def health_check() -> HealthResponse:
@@ -226,10 +242,7 @@ def drift_detection(
     """Pull the last 500 activity records and run KS-test drift detection."""
     try:
         records = (
-            db.query(ActivityRecord)
-            .order_by(ActivityRecord.created_at.desc())
-            .limit(500)
-            .all()
+            db.query(ActivityRecord).order_by(ActivityRecord.created_at.desc()).limit(500).all()
         )
         raw_records = [
             {

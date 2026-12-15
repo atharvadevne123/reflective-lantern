@@ -1,4 +1,5 @@
 """Extended validator tests for Social-Pulse — batch 3."""
+
 from __future__ import annotations
 
 import pytest

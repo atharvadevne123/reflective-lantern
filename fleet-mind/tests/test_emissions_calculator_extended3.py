@@ -14,37 +14,57 @@ from app.emissions_calculator import (
 
 
 def test_co2_kg_petrol_basic():
-    emission = VehicleEmission(vehicle_id="V001", fuel_type=FuelType.PETROL, fuel_consumed_litres=10.0)
+    emission = VehicleEmission(
+        vehicle_id="V001", fuel_type=FuelType.PETROL, fuel_consumed_litres=10.0
+    )
     result = co2_kg(emission)
     assert result == pytest.approx(23.1, abs=0.1)
 
 
 def test_co2_kg_diesel_higher_than_petrol():
-    petrol = VehicleEmission(vehicle_id="V001", fuel_type=FuelType.PETROL, fuel_consumed_litres=10.0)
-    diesel = VehicleEmission(vehicle_id="V002", fuel_type=FuelType.DIESEL, fuel_consumed_litres=10.0)
+    petrol = VehicleEmission(
+        vehicle_id="V001", fuel_type=FuelType.PETROL, fuel_consumed_litres=10.0
+    )
+    diesel = VehicleEmission(
+        vehicle_id="V002", fuel_type=FuelType.DIESEL, fuel_consumed_litres=10.0
+    )
     assert co2_kg(diesel) > co2_kg(petrol)
 
 
 def test_co2_kg_electric_zero_fuel():
-    emission = VehicleEmission(vehicle_id="V003", fuel_type=FuelType.ELECTRIC, fuel_consumed_litres=0.0, electricity_consumed_kwh=0.0)
+    emission = VehicleEmission(
+        vehicle_id="V003",
+        fuel_type=FuelType.ELECTRIC,
+        fuel_consumed_litres=0.0,
+        electricity_consumed_kwh=0.0,
+    )
     result = co2_kg(emission)
     assert result == 0.0
 
 
 def test_co2_kg_electric_with_electricity():
-    emission = VehicleEmission(vehicle_id="V004", fuel_type=FuelType.ELECTRIC, fuel_consumed_litres=0.0, electricity_consumed_kwh=100.0)
+    emission = VehicleEmission(
+        vehicle_id="V004",
+        fuel_type=FuelType.ELECTRIC,
+        fuel_consumed_litres=0.0,
+        electricity_consumed_kwh=100.0,
+    )
     result = co2_kg(emission)
     assert result == pytest.approx(100.0 * ELECTRICITY_EMISSION_KG_PER_KWH)
 
 
 def test_co2_kg_zero_consumption():
-    emission = VehicleEmission(vehicle_id="V005", fuel_type=FuelType.PETROL, fuel_consumed_litres=0.0)
+    emission = VehicleEmission(
+        vehicle_id="V005", fuel_type=FuelType.PETROL, fuel_consumed_litres=0.0
+    )
     result = co2_kg(emission)
     assert result == 0.0
 
 
 def test_co2_kg_non_negative():
-    emission = VehicleEmission(vehicle_id="V006", fuel_type=FuelType.DIESEL, fuel_consumed_litres=50.0)
+    emission = VehicleEmission(
+        vehicle_id="V006", fuel_type=FuelType.DIESEL, fuel_consumed_litres=50.0
+    )
     result = co2_kg(emission)
     assert result >= 0.0
 

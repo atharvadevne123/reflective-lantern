@@ -10,9 +10,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
-def compute_rolling_average(
-    values: list[float], window: int = 4
-) -> list[float | None]:
+def compute_rolling_average(values: list[float], window: int = 4) -> list[float | None]:
     """Return a list of rolling averages over *window* observations.
 
     Positions with insufficient history are returned as None.
@@ -55,9 +53,7 @@ def linear_trend(values: list[float]) -> dict[str, float]:
     return {"slope": round(float(slope), 6), "intercept": round(float(intercept), 4)}
 
 
-def forecast_next_n(
-    values: list[float], n: int = 4
-) -> list[float]:
+def forecast_next_n(values: list[float], n: int = 4) -> list[float]:
     """Forecast the next *n* periods using a linear extrapolation.
 
     Args:
@@ -71,10 +67,7 @@ def forecast_next_n(
         raise ValueError("Need at least 2 observations for forecasting")
     trend = linear_trend(values)
     last_index = len(values) - 1
-    return [
-        round(trend["intercept"] + trend["slope"] * (last_index + i + 1), 4)
-        for i in range(n)
-    ]
+    return [round(trend["intercept"] + trend["slope"] * (last_index + i + 1), 4) for i in range(n)]
 
 
 def anomaly_scores_zscore(values: list[float]) -> list[float]:
@@ -110,7 +103,13 @@ def summarise_trend(values: list[float]) -> dict[str, Any]:
     if len(values) < 2:
         return {"mean": mean, "std": std, "direction": "unknown", "slope": 0.0}
     trend = linear_trend(values)
-    direction = "increasing" if trend["slope"] > 0.01 else "decreasing" if trend["slope"] < -0.01 else "stable"
+    direction = (
+        "increasing"
+        if trend["slope"] > 0.01
+        else "decreasing"
+        if trend["slope"] < -0.01
+        else "stable"
+    )
     forecast = forecast_next_n(values, n=4)
     return {
         "mean": mean,

@@ -30,7 +30,9 @@ class TestBruteForceIndex:
         result = brute_index.search(query, top_k=5)
         assert len(result) == 5
 
-    def test_each_entry_has_all_keys(self, brute_index: _BruteForceIndex, vectors: np.ndarray) -> None:
+    def test_each_entry_has_all_keys(
+        self, brute_index: _BruteForceIndex, vectors: np.ndarray
+    ) -> None:
         query = vectors[0:1]
         results = brute_index.search(query, top_k=3)
         for entry in results:
@@ -44,13 +46,17 @@ class TestBruteForceIndex:
         ranks = [r["rank"] for r in results]
         assert ranks == list(range(1, len(ranks) + 1))
 
-    def test_distances_non_negative(self, brute_index: _BruteForceIndex, vectors: np.ndarray) -> None:
+    def test_distances_non_negative(
+        self, brute_index: _BruteForceIndex, vectors: np.ndarray
+    ) -> None:
         query = vectors[0:1]
         results = brute_index.search(query, top_k=5)
         for r in results:
             assert r["distance"] >= 0.0
 
-    def test_distances_sorted_ascending(self, brute_index: _BruteForceIndex, vectors: np.ndarray) -> None:
+    def test_distances_sorted_ascending(
+        self, brute_index: _BruteForceIndex, vectors: np.ndarray
+    ) -> None:
         query = vectors[0:1]
         results = brute_index.search(query, top_k=10)
         dists = [r["distance"] for r in results]

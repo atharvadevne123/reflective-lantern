@@ -70,11 +70,14 @@ def test_anomaly_scores_outlier_has_high_z():
     assert abs(scores[-1]) > 1.5
 
 
-@pytest.mark.parametrize("values,expected_direction", [
-    ([1, 2, 3, 4, 5], "increasing"),
-    ([5, 4, 3, 2, 1], "decreasing"),
-    ([3, 3, 3, 3, 3], "stable"),
-])
+@pytest.mark.parametrize(
+    "values,expected_direction",
+    [
+        ([1, 2, 3, 4, 5], "increasing"),
+        ([5, 4, 3, 2, 1], "decreasing"),
+        ([3, 3, 3, 3, 3], "stable"),
+    ],
+)
 def test_summarise_trend_direction(values, expected_direction):
     summary = summarise_trend(values)
     assert summary["direction"] == expected_direction

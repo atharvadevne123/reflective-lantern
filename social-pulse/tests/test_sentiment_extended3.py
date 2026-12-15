@@ -1,4 +1,5 @@
 """Extended sentiment analysis tests for Social-Pulse — batch 3."""
+
 from __future__ import annotations
 
 import pytest
@@ -37,12 +38,15 @@ class TestSentimentAnalysisExtended:
         result = analyze_sentiment("test text")
         assert isinstance(result, dict)
 
-    @pytest.mark.parametrize("text", [
-        "Great product!",
-        "Terrible service.",
-        "It's okay I guess.",
-        "No comment.",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Great product!",
+            "Terrible service.",
+            "It's okay I guess.",
+            "No comment.",
+        ],
+    )
     def test_various_texts_no_crash(self, text: str) -> None:
         try:
             from social_pulse.sentiment import analyze_sentiment

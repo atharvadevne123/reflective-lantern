@@ -41,9 +41,5 @@ class TestStateOfHealthPct:
             (3.5, 7.0, 50.0),
         ],
     )
-    def test_parametrized(
-        self, current: float, original: float, expected_pct: float
-    ) -> None:
-        assert state_of_health_pct(current, original) == pytest.approx(
-            expected_pct, rel=1e-4
-        )
+    def test_parametrized(self, current: float, original: float, expected_pct: float) -> None:
+        assert state_of_health_pct(current, original) == pytest.approx(expected_pct, rel=1e-4)

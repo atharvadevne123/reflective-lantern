@@ -67,9 +67,7 @@ def score_anomaly(record: dict[str, float]) -> dict[str, Any]:
     if _iso_forest is None:
         return {"is_anomaly": False, "anomaly_score": 0.0, "reason": "detector_not_fitted"}
 
-    vec = np.array(
-        [[float(record.get(f, 0.0)) for f in ANOMALY_FEATURES]], dtype=np.float32
-    )
+    vec = np.array([[float(record.get(f, 0.0)) for f in ANOMALY_FEATURES]], dtype=np.float32)
     score = float(_iso_forest.score_samples(vec)[0])
     is_anomaly = _iso_forest.predict(vec)[0] == -1
 

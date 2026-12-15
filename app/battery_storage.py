@@ -281,9 +281,7 @@ def storage_adequacy_ratio(
         ValueError: If any argument is non-positive.
     """
     if storage_capacity_kwh < 0 or peak_demand_kw <= 0 or target_duration_hours <= 0:
-        raise ValueError(
-            "storage_capacity_kwh must be >= 0; other args must be positive"
-        )
+        raise ValueError("storage_capacity_kwh must be >= 0; other args must be positive")
     return round(storage_capacity_kwh / (peak_demand_kw * target_duration_hours), 6)
 
 

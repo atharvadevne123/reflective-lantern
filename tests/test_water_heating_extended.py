@@ -40,7 +40,5 @@ class TestSolarFraction:
             (750.0, 1500.0, 0.5),
         ],
     )
-    def test_parametrized(
-        self, solar: float, total: float, expected: float
-    ) -> None:
+    def test_parametrized(self, solar: float, total: float, expected: float) -> None:
         assert solar_fraction(solar, total) == pytest.approx(expected, rel=1e-5)

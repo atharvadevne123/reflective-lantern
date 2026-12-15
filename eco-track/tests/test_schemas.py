@@ -31,15 +31,18 @@ def test_activity_input_strips_whitespace():
     assert obj.user_id == "bob"
 
 
-@pytest.mark.parametrize("field,value", [
-    ("transport_km", -1),
-    ("transport_km", 6000),
-    ("recycling_rate", -0.1),
-    ("recycling_rate", 1.1),
-    ("flight_hours", -5),
-    ("flight_hours", 200),
-    ("meat_meals_per_week", 50),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("transport_km", -1),
+        ("transport_km", 6000),
+        ("recycling_rate", -0.1),
+        ("recycling_rate", 1.1),
+        ("flight_hours", -5),
+        ("flight_hours", 200),
+        ("meat_meals_per_week", 50),
+    ],
+)
 def test_activity_input_rejects_out_of_range(field, value):
     with pytest.raises(ValidationError):
         ActivityInput(**{field: value})

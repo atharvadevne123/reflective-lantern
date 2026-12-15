@@ -336,9 +336,7 @@ def chp_utilization_factor(
         ValueError: If either argument is negative or maximum_operating_hours is zero.
     """
     if actual_operating_hours < 0 or maximum_operating_hours <= 0:
-        raise ValueError(
-            "actual_operating_hours must be >= 0; maximum_operating_hours must be > 0"
-        )
+        raise ValueError("actual_operating_hours must be >= 0; maximum_operating_hours must be > 0")
     return round(min(1.0, actual_operating_hours / maximum_operating_hours), 6)
 
 

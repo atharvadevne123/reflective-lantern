@@ -54,7 +54,15 @@ class EmissionBreakdown:
     @property
     def total(self) -> float:
         """Return total annual CO2 footprint in kg."""
-        return max(0.0, self.transport + self.flights + self.electricity + self.heating + self.food - self.waste_savings)
+        return max(
+            0.0,
+            self.transport
+            + self.flights
+            + self.electricity
+            + self.heating
+            + self.food
+            - self.waste_savings,
+        )
 
     def as_dict(self) -> dict[str, Any]:
         """Return breakdown as a serialisable dict with totals."""
@@ -111,7 +119,10 @@ def calculate_annual_footprint(
 
     heating_annual = natural_gas_m3_monthly * 12 * EF["natural_gas_m3"]
 
-    food_annual = meat_meals_per_week * 52 * EF["beef_meal"] + dairy_servings_per_day * 365 * EF["dairy_serving"]
+    food_annual = (
+        meat_meals_per_week * 52 * EF["beef_meal"]
+        + dairy_servings_per_day * 365 * EF["dairy_serving"]
+    )
 
     waste_savings = recycling_rate * 200.0
 

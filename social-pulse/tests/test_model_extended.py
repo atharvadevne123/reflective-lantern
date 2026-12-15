@@ -78,8 +78,14 @@ def test_generate_synthetic_data_sample_keys():
 
     samples, _ = generate_synthetic_data(n=10)
     required = {
-        "text", "author_followers", "has_media", "has_link",
-        "hashtag_count", "mention_count", "hour_of_day", "day_of_week",
+        "text",
+        "author_followers",
+        "has_media",
+        "has_link",
+        "hashtag_count",
+        "mention_count",
+        "hour_of_day",
+        "day_of_week",
     }
     for s in samples:
         assert required.issubset(s.keys())

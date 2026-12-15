@@ -121,10 +121,22 @@ def test_text_stat_transformer_shape():
 
     t = TextStatTransformer()
     samples = [
-        {"text": "Hello #world", "hour_of_day": 10, "day_of_week": 3,
-         "author_followers": 500, "has_media": True, "has_link": False},
-        {"text": "Another post", "hour_of_day": 20, "day_of_week": 1,
-         "author_followers": 100, "has_media": False, "has_link": True},
+        {
+            "text": "Hello #world",
+            "hour_of_day": 10,
+            "day_of_week": 3,
+            "author_followers": 500,
+            "has_media": True,
+            "has_link": False,
+        },
+        {
+            "text": "Another post",
+            "hour_of_day": 20,
+            "day_of_week": 1,
+            "author_followers": 100,
+            "has_media": False,
+            "has_link": True,
+        },
     ]
     out = t.fit_transform(samples)
     assert out.shape == (2, len(TextStatTransformer.FEATURE_NAMES))

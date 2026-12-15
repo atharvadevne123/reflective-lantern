@@ -32,13 +32,16 @@ def test_compare_unknown_region_fallback():
     assert result["region"] == "global_average"
 
 
-@pytest.mark.parametrize("co2_kg,expected_rating", [
-    (500, "outstanding"),
-    (3500, "good"),
-    (4800, "average"),
-    (7000, "below_average"),
-    (12000, "poor"),
-])
+@pytest.mark.parametrize(
+    "co2_kg,expected_rating",
+    [
+        (500, "outstanding"),
+        (3500, "good"),
+        (4800, "average"),
+        (7000, "below_average"),
+        (12000, "poor"),
+    ],
+)
 def test_rating_bands(co2_kg, expected_rating):
     result = compare_to_benchmarks(co2_kg, region="global_average")
     assert result["rating"] == expected_rating

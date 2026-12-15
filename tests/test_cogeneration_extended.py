@@ -36,9 +36,5 @@ class TestChpUtilizationFactor:
             (1_000.0, 2_000.0, 0.5),
         ],
     )
-    def test_parametrized(
-        self, actual: float, maximum: float, expected: float
-    ) -> None:
-        assert chp_utilization_factor(actual, maximum) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, actual: float, maximum: float, expected: float) -> None:
+        assert chp_utilization_factor(actual, maximum) == pytest.approx(expected, rel=1e-5)

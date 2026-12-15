@@ -16,34 +16,42 @@ from app.features import (
 
 @pytest.fixture
 def base_df():
-    return pd.DataFrame({
-        "user_age": [30, 45, 25],
-        "purchase_count": [10, 2, 50],
-        "avg_order_value": [120.0, 60.0, 30.0],
-        "days_since_last_purchase": [5, 60, 1],
-        "days_since_registration": [365, 30, 730],
-        "session_count_7d": [8, 1, 15],
-        "cart_abandon_rate": [0.2, 0.5, 0.1],
-        "item_price": [100.0, 25.0, 200.0],
-        "item_avg_rating": [4.5, 3.0, 4.8],
-        "item_review_count": [200, 10, 5000],
-        "item_inventory_level": [50, 5, 100],
-        "item_discount_pct": [10.0, 25.0, 60.0],
-        "view_count": [20, 3, 100],
-        "click_count": [5, 1, 40],
-        "wishlist_flag": [1, 0, 0],
-        "same_category_purchases": [3, 0, 10],
-    })
+    return pd.DataFrame(
+        {
+            "user_age": [30, 45, 25],
+            "purchase_count": [10, 2, 50],
+            "avg_order_value": [120.0, 60.0, 30.0],
+            "days_since_last_purchase": [5, 60, 1],
+            "days_since_registration": [365, 30, 730],
+            "session_count_7d": [8, 1, 15],
+            "cart_abandon_rate": [0.2, 0.5, 0.1],
+            "item_price": [100.0, 25.0, 200.0],
+            "item_avg_rating": [4.5, 3.0, 4.8],
+            "item_review_count": [200, 10, 5000],
+            "item_inventory_level": [50, 5, 100],
+            "item_discount_pct": [10.0, 25.0, 60.0],
+            "view_count": [20, 3, 100],
+            "click_count": [5, 1, 40],
+            "wishlist_flag": [1, 0, 0],
+            "same_category_purchases": [3, 0, 10],
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # RatioFeatures
 # ---------------------------------------------------------------------------
 
+
 def test_ratio_features_adds_columns(base_df):
     result = RatioFeatures().fit_transform(base_df)
-    for col in ("price_per_rating", "value_score", "engagement_rate",
-                "purchase_intensity", "spend_per_purchase"):
+    for col in (
+        "price_per_rating",
+        "value_score",
+        "engagement_rate",
+        "purchase_intensity",
+        "spend_per_purchase",
+    ):
         assert col in result.columns
 
 
@@ -62,6 +70,7 @@ def test_ratio_features_no_null(base_df):
 # ---------------------------------------------------------------------------
 # InteractionFeatures
 # ---------------------------------------------------------------------------
+
 
 def test_interaction_features_adds_columns(base_df):
     result = InteractionFeatures().fit_transform(base_df)
@@ -90,6 +99,7 @@ def test_interaction_features_affinity_nonnegative(base_df):
 # LagRollingFeatures
 # ---------------------------------------------------------------------------
 
+
 def test_lag_rolling_fit_transform(base_df):
     lrf = LagRollingFeatures()
     lrf.fit(base_df)
@@ -114,6 +124,7 @@ def test_lag_rolling_purchase_velocity_positive(base_df):
 # ---------------------------------------------------------------------------
 # DiscountEncoder
 # ---------------------------------------------------------------------------
+
 
 def test_discount_encoder_adds_columns(base_df):
     result = DiscountEncoder().fit_transform(base_df)

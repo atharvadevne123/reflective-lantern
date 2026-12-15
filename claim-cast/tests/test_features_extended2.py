@@ -14,21 +14,24 @@ from app.features import (
 
 @pytest.fixture
 def sample_df():
-    return pd.DataFrame({
-        "claim_age_days": [5.0, 60.0, 400.0],
-        "policy_limit": [100_000.0, 50_000.0, 200_000.0],
-        "claimed_amount": [10_000.0, 48_000.0, 5_000.0],
-        "num_prior_claims": [0, 2, 5],
-        "policy_tenure_years": [3.0, 1.0, 10.0],
-        "geo_risk_tier": [1.5, 3.0, 5.0],
-        "days_since_last_claim": [200.0, 45.0, 365.0],
-        "policy_type": ["home", "auto", "commercial"],
-    })
+    return pd.DataFrame(
+        {
+            "claim_age_days": [5.0, 60.0, 400.0],
+            "policy_limit": [100_000.0, 50_000.0, 200_000.0],
+            "claimed_amount": [10_000.0, 48_000.0, 5_000.0],
+            "num_prior_claims": [0, 2, 5],
+            "policy_tenure_years": [3.0, 1.0, 10.0],
+            "geo_risk_tier": [1.5, 3.0, 5.0],
+            "days_since_last_claim": [200.0, 45.0, 365.0],
+            "policy_type": ["home", "auto", "commercial"],
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # ActuarialFeatureEngineer
 # ---------------------------------------------------------------------------
+
 
 def test_feature_engineer_output_columns(sample_df):
     result = ActuarialFeatureEngineer().fit_transform(sample_df)
@@ -98,6 +101,7 @@ def test_feature_engineer_defaults_on_missing_cols():
 # get_feature_names
 # ---------------------------------------------------------------------------
 
+
 def test_get_feature_names_returns_list():
     names = get_feature_names()
     assert isinstance(names, list)
@@ -107,6 +111,7 @@ def test_get_feature_names_returns_list():
 # ---------------------------------------------------------------------------
 # prepare_input
 # ---------------------------------------------------------------------------
+
 
 def test_prepare_input_single_row():
     raw = {"claim_age_days": 5.0, "claimed_amount": 1000.0}

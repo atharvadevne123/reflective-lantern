@@ -68,9 +68,7 @@ def run_kfold_cv(
     }
 
 
-def compute_regression_metrics(
-    y_true: np.ndarray, y_pred: np.ndarray
-) -> dict[str, float]:
+def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     """Compute standard regression metrics for a single train/test split.
 
     Args:

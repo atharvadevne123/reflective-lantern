@@ -19,11 +19,23 @@ def test_prediction_model_columns():
 
     cols = {c.name for c in Prediction.__table__.columns}
     required = {
-        "id", "request_id", "text", "author_followers",
-        "has_media", "has_link", "hashtag_count", "mention_count",
-        "hour_of_day", "day_of_week", "viral_probability",
-        "viral_label", "ensemble_confidence", "model_version",
-        "latency_ms", "created_at", "feature_vector",
+        "id",
+        "request_id",
+        "text",
+        "author_followers",
+        "has_media",
+        "has_link",
+        "hashtag_count",
+        "mention_count",
+        "hour_of_day",
+        "day_of_week",
+        "viral_probability",
+        "viral_label",
+        "ensemble_confidence",
+        "model_version",
+        "latency_ms",
+        "created_at",
+        "feature_vector",
     }
     assert required.issubset(cols)
 
@@ -34,8 +46,13 @@ def test_drift_record_model_columns():
 
     cols = {c.name for c in DriftRecord.__table__.columns}
     required = {
-        "id", "feature_name", "ks_statistic", "p_value",
-        "drift_detected", "sample_size", "checked_at",
+        "id",
+        "feature_name",
+        "ks_statistic",
+        "p_value",
+        "drift_detected",
+        "sample_size",
+        "checked_at",
     }
     assert required.issubset(cols)
 
@@ -46,8 +63,15 @@ def test_training_run_model_columns():
 
     cols = {c.name for c in TrainingRun.__table__.columns}
     required = {
-        "id", "run_id", "model_version", "auc_roc", "f1_score",
-        "precision", "recall", "train_samples", "status",
+        "id",
+        "run_id",
+        "model_version",
+        "auc_roc",
+        "f1_score",
+        "precision",
+        "recall",
+        "train_samples",
+        "status",
     }
     assert required.issubset(cols)
 

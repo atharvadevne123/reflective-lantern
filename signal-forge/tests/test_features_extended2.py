@@ -19,15 +19,18 @@ def price_df():
     rng = np.random.default_rng(42)
     n = 60
     close = 100.0 + rng.normal(0, 1, n).cumsum()
-    return pd.DataFrame({
-        "close": close,
-        "volume": rng.integers(50_000, 500_000, n).astype(float),
-    })
+    return pd.DataFrame(
+        {
+            "close": close,
+            "volume": rng.integers(50_000, 500_000, n).astype(float),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # VolatilityFeature
 # ---------------------------------------------------------------------------
+
 
 def test_volatility_adds_column(price_df):
     result = VolatilityFeature(window=10).fit_transform(price_df)
@@ -53,6 +56,7 @@ def test_volatility_annualised(price_df):
 # ---------------------------------------------------------------------------
 # MomentumFeature
 # ---------------------------------------------------------------------------
+
 
 def test_momentum_adds_column(price_df):
     result = MomentumFeature(window=5).fit_transform(price_df)
@@ -81,6 +85,7 @@ def test_momentum_shape(price_df):
 # VolumeRatioFeature
 # ---------------------------------------------------------------------------
 
+
 def test_volume_ratio_adds_column(price_df):
     result = VolumeRatioFeature(window=10).fit_transform(price_df)
     assert "volume_ratio" in result.columns
@@ -93,10 +98,12 @@ def test_volume_ratio_positive(price_df):
 
 
 def test_volume_ratio_constant_volume():
-    df = pd.DataFrame({
-        "close": [100.0] * 20,
-        "volume": [1000.0] * 20,
-    })
+    df = pd.DataFrame(
+        {
+            "close": [100.0] * 20,
+            "volume": [1000.0] * 20,
+        }
+    )
     result = VolumeRatioFeature(window=5).fit_transform(df)
     # Constant volume → ratio ≈ 1.0 after warm-up
     warm = result["volume_ratio"].dropna()
@@ -106,6 +113,7 @@ def test_volume_ratio_constant_volume():
 # ---------------------------------------------------------------------------
 # MarketCorrelationFeature
 # ---------------------------------------------------------------------------
+
 
 def test_market_correlation_no_benchmark(price_df):
     result = MarketCorrelationFeature(window=10).fit_transform(price_df)

@@ -30,7 +30,11 @@ def test_gold_tier_outage_triggers_p1():
 
 def test_silver_tier_outage_no_keyword_no_override():
     prediction = {"priority": "P3", "sla_breach_risk": 0.1}
-    payload = {"description": "minor slowdown", "customer_tier": "Silver", "incident_type": "outage"}
+    payload = {
+        "description": "minor slowdown",
+        "customer_tier": "Silver",
+        "incident_type": "outage",
+    }
     result = apply_priority_rules(prediction, payload)
     assert result["priority"] == "P3"
 
@@ -49,14 +53,17 @@ def test_sla_breach_risk_boosted_to_at_least_0_9_on_override():
     assert result["sla_breach_risk"] >= 0.9
 
 
-@pytest.mark.parametrize("priority,expected", [
-    ("P1", "Critical"),
-    ("P2", "High"),
-    ("P3", "Medium"),
-    ("P4", "Low"),
-    ("P5", "Unknown"),
-    ("", "Unknown"),
-])
+@pytest.mark.parametrize(
+    "priority,expected",
+    [
+        ("P1", "Critical"),
+        ("P2", "High"),
+        ("P3", "Medium"),
+        ("P4", "Low"),
+        ("P5", "Unknown"),
+        ("", "Unknown"),
+    ],
+)
 def test_severity_label_known_and_unknown(priority: str, expected: str):
     assert severity_label(priority) == expected
 

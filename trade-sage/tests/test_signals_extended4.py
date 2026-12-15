@@ -15,6 +15,7 @@ from app.signals import (
 # classify_signal — direction
 # ---------------------------------------------------------------------------
 
+
 def test_classify_signal_buy():
     sig = classify_signal(1, 0.80, 5)
     assert sig.direction == "BUY"
@@ -29,14 +30,18 @@ def test_classify_signal_sell():
 # classify_signal — strength
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("confidence,expected_strength", [
-    (0.76, SignalStrength.STRONG),
-    (0.75, SignalStrength.STRONG),
-    (0.70, SignalStrength.MODERATE),
-    (0.60, SignalStrength.MODERATE),
-    (0.59, SignalStrength.WEAK),
-    (0.0, SignalStrength.WEAK),
-])
+
+@pytest.mark.parametrize(
+    "confidence,expected_strength",
+    [
+        (0.76, SignalStrength.STRONG),
+        (0.75, SignalStrength.STRONG),
+        (0.70, SignalStrength.MODERATE),
+        (0.60, SignalStrength.MODERATE),
+        (0.59, SignalStrength.WEAK),
+        (0.0, SignalStrength.WEAK),
+    ],
+)
 def test_classify_signal_strength_thresholds(confidence, expected_strength):
     sig = classify_signal(1, confidence, 3)
     assert sig.strength == expected_strength
@@ -45,6 +50,7 @@ def test_classify_signal_strength_thresholds(confidence, expected_strength):
 # ---------------------------------------------------------------------------
 # TradingSignal.is_actionable
 # ---------------------------------------------------------------------------
+
 
 def test_is_actionable_strong():
     sig = TradingSignal("BUY", 0.80, SignalStrength.STRONG, 5)
@@ -64,6 +70,7 @@ def test_is_actionable_weak():
 # ---------------------------------------------------------------------------
 # aggregate_signals
 # ---------------------------------------------------------------------------
+
 
 def test_aggregate_signals_buy_majority():
     signals = [

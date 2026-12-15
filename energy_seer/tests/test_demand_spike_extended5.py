@@ -15,6 +15,7 @@ from app.demand_spike import (
 # detect_spike
 # ---------------------------------------------------------------------------
 
+
 def test_detect_spike_insufficient_data():
     result = detect_spike([1.0, 2.0])
     assert result["method"] == "insufficient_data"
@@ -56,12 +57,16 @@ def test_detect_spike_custom_threshold():
 # spike_severity
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("z_mult,expected", [
-    (3.5, "critical"),
-    (2.5, "high"),
-    (1.5, "moderate"),
-    (0.5, "normal"),
-])
+
+@pytest.mark.parametrize(
+    "z_mult,expected",
+    [
+        (3.5, "critical"),
+        (2.5, "high"),
+        (1.5, "moderate"),
+        (0.5, "normal"),
+    ],
+)
 def test_spike_severity_levels(z_mult, expected):
     mean, std, z_threshold = 10.0, 2.0, 1.0
     value = mean + std * z_mult * z_threshold
@@ -82,6 +87,7 @@ def test_spike_severity_below_mean():
 # ---------------------------------------------------------------------------
 # spike_ratio
 # ---------------------------------------------------------------------------
+
 
 def test_spike_ratio_empty():
     assert spike_ratio([]) == 0.0
@@ -111,6 +117,7 @@ def test_spike_ratio_in_range():
 # ---------------------------------------------------------------------------
 # rolling_spike_count
 # ---------------------------------------------------------------------------
+
 
 def test_rolling_spike_count_length():
     values = [10.0] * 30

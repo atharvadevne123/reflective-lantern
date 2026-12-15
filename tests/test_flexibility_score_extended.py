@@ -40,9 +40,5 @@ class TestFlexibilityPotential:
             (1000.0, 2000.0, 0.5),
         ],
     )
-    def test_parametrized(
-        self, shiftable: float, total: float, expected: float
-    ) -> None:
-        assert flexibility_potential(shiftable, total) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, shiftable: float, total: float, expected: float) -> None:
+        assert flexibility_potential(shiftable, total) == pytest.approx(expected, rel=1e-5)

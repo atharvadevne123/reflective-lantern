@@ -1,4 +1,5 @@
 """Extended monitoring tests for Suite-Cast — batch 2."""
+
 from __future__ import annotations
 
 import numpy as np

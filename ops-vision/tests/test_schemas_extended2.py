@@ -28,6 +28,7 @@ VALID_METRICS = {
 # MetricsPayload validation
 # ---------------------------------------------------------------------------
 
+
 def test_metrics_payload_valid():
     mp = MetricsPayload(**VALID_METRICS)
     assert mp.service_name == "auth-service"
@@ -64,16 +65,16 @@ def test_metrics_payload_disk_io_over_100():
 
 
 def test_metrics_payload_zero_values_valid():
-    mp = MetricsPayload(**{**VALID_METRICS,
-                           "cpu_usage_pct": 0.0,
-                           "error_rate_per_min": 0.0,
-                           "latency_p99_ms": 0.0})
+    mp = MetricsPayload(
+        **{**VALID_METRICS, "cpu_usage_pct": 0.0, "error_rate_per_min": 0.0, "latency_p99_ms": 0.0}
+    )
     assert mp.cpu_usage_pct == 0.0
 
 
 # ---------------------------------------------------------------------------
 # SeverityLevel
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("level", ["low", "medium", "high", "critical"])
 def test_severity_level_values(level):
@@ -90,6 +91,7 @@ def test_severity_level_invalid():
 # MetricsResponse
 # ---------------------------------------------------------------------------
 
+
 def test_metrics_response_valid():
     mr = MetricsResponse(
         total_predictions=100,
@@ -104,6 +106,7 @@ def test_metrics_response_valid():
 # ---------------------------------------------------------------------------
 # RunbookSearchRequest
 # ---------------------------------------------------------------------------
+
 
 def test_runbook_search_request_valid():
     r = RunbookSearchRequest(query="database connection failure", top_k=5)
@@ -128,6 +131,7 @@ def test_runbook_search_request_top_k_too_high():
 # ---------------------------------------------------------------------------
 # BatchPredictRequest
 # ---------------------------------------------------------------------------
+
 
 def test_batch_predict_request_valid():
     items = [MetricsPayload(**VALID_METRICS)] * 3

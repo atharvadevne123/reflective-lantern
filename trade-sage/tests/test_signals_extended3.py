@@ -44,17 +44,23 @@ def test_classify_signal_horizon_preserved():
 
 
 def test_trading_signal_is_actionable_strong():
-    signal = TradingSignal(direction="BUY", confidence=0.80, strength=SignalStrength.STRONG, horizon_days=5)
+    signal = TradingSignal(
+        direction="BUY", confidence=0.80, strength=SignalStrength.STRONG, horizon_days=5
+    )
     assert signal.is_actionable is True
 
 
 def test_trading_signal_is_actionable_moderate():
-    signal = TradingSignal(direction="SELL", confidence=0.65, strength=SignalStrength.MODERATE, horizon_days=5)
+    signal = TradingSignal(
+        direction="SELL", confidence=0.65, strength=SignalStrength.MODERATE, horizon_days=5
+    )
     assert signal.is_actionable is True
 
 
 def test_trading_signal_not_actionable_weak():
-    signal = TradingSignal(direction="BUY", confidence=0.50, strength=SignalStrength.WEAK, horizon_days=5)
+    signal = TradingSignal(
+        direction="BUY", confidence=0.50, strength=SignalStrength.WEAK, horizon_days=5
+    )
     assert signal.is_actionable is False
 
 

@@ -42,9 +42,5 @@ class TestStorageAdequacyRatio:
             (1000.0, 50.0, 2.0, 10.0),
         ],
     )
-    def test_parametrized(
-        self, cap: float, peak: float, hours: float, expected: float
-    ) -> None:
-        assert storage_adequacy_ratio(cap, peak, hours) == pytest.approx(
-            expected, rel=1e-5
-        )
+    def test_parametrized(self, cap: float, peak: float, hours: float, expected: float) -> None:
+        assert storage_adequacy_ratio(cap, peak, hours) == pytest.approx(expected, rel=1e-5)

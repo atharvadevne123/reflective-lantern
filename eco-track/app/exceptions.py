@@ -42,7 +42,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(InsufficientDataError)
-    async def insufficient_data_handler(request: Request, exc: InsufficientDataError) -> JSONResponse:
+    async def insufficient_data_handler(
+        request: Request, exc: InsufficientDataError
+    ) -> JSONResponse:
         logger.warning("InsufficientDataError: %s", exc)
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

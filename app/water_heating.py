@@ -212,9 +212,7 @@ def solar_fraction(
         ValueError: If either argument is negative or total_demand_kwh is zero.
     """
     if solar_contribution_kwh < 0 or total_demand_kwh <= 0:
-        raise ValueError(
-            "solar_contribution_kwh must be >= 0 and total_demand_kwh must be > 0"
-        )
+        raise ValueError("solar_contribution_kwh must be >= 0 and total_demand_kwh must be > 0")
     return round(min(1.0, solar_contribution_kwh / total_demand_kwh), 6)
 
 

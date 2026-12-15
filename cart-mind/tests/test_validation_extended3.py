@@ -81,7 +81,11 @@ def test_validation_issue_is_exception():
     ],
 )
 def test_temporal_coherence_parametrized(since_reg, since_purchase, should_warn):
-    payload = {**VALID_PAYLOAD, "days_since_registration": since_reg, "days_since_last_purchase": since_purchase}
+    payload = {
+        **VALID_PAYLOAD,
+        "days_since_registration": since_reg,
+        "days_since_last_purchase": since_purchase,
+    }
     result = check_temporal_coherence(payload)
     if should_warn:
         assert len(result) >= 1

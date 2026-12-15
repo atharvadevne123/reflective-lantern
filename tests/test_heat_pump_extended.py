@@ -16,7 +16,9 @@ class TestAnnualSavingsVsBoiler:
         assert savings > 0
 
     def test_very_low_scop_may_cost_more(self) -> None:
-        savings = annual_savings_vs_boiler(10_000.0, 1.0, electricity_price_per_kwh=0.30, gas_price_per_kwh=0.04)
+        savings = annual_savings_vs_boiler(
+            10_000.0, 1.0, electricity_price_per_kwh=0.30, gas_price_per_kwh=0.04
+        )
         assert savings < 0
 
     def test_negative_demand_raises(self) -> None:

@@ -1,4 +1,5 @@
 """Extended property price index tests for Property-Sage — batch 2."""
+
 from __future__ import annotations
 
 import numpy as np

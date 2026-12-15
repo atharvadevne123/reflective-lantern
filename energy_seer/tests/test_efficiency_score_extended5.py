@@ -16,6 +16,7 @@ from app.efficiency_score import (
 # compute_efficiency_score
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("building_type", list(BUILDING_BENCHMARKS.keys()))
 def test_compute_efficiency_score_known_types(building_type):
     result = compute_efficiency_score(100.0, building_type, floor_area_sqm=100.0)
@@ -52,11 +53,14 @@ def test_compute_efficiency_score_case_insensitive():
     assert r1["score"] == r2["score"]
 
 
-@pytest.mark.parametrize("grade,min_score", [
-    ("A", GRADE_THRESHOLDS["A"]),
-    ("B", GRADE_THRESHOLDS["B"]),
-    ("C", GRADE_THRESHOLDS["C"]),
-])
+@pytest.mark.parametrize(
+    "grade,min_score",
+    [
+        ("A", GRADE_THRESHOLDS["A"]),
+        ("B", GRADE_THRESHOLDS["B"]),
+        ("C", GRADE_THRESHOLDS["C"]),
+    ],
+)
 def test_grade_thresholds_respected(grade, min_score):
     # Very low consumption → high score → A grade
     result = compute_efficiency_score(0.001, "office", 1000.0)
@@ -73,11 +77,15 @@ def test_compute_efficiency_score_zero_consumption():
 # efficiency_delta
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("before,after,direction", [
-    (50.0, 70.0, "improved"),
-    (70.0, 50.0, "degraded"),
-    (60.0, 60.0, "unchanged"),
-])
+
+@pytest.mark.parametrize(
+    "before,after,direction",
+    [
+        (50.0, 70.0, "improved"),
+        (70.0, 50.0, "degraded"),
+        (60.0, 60.0, "unchanged"),
+    ],
+)
 def test_efficiency_delta_direction(before, after, direction):
     result = efficiency_delta(before, after)
     assert result["direction"] == direction
@@ -94,6 +102,7 @@ def test_efficiency_delta_values():
 # efficiency_trend
 # ---------------------------------------------------------------------------
 
+
 def test_efficiency_trend_empty():
     result = efficiency_trend([])
     assert result["trend"] == "stable"
@@ -106,11 +115,14 @@ def test_efficiency_trend_single():
     assert result["latest_grade"] == "A"
 
 
-@pytest.mark.parametrize("scores,expected_trend", [
-    ([50.0, 55.0, 60.0, 65.0, 70.0], "improving"),
-    ([70.0, 65.0, 60.0, 55.0, 50.0], "declining"),
-    ([60.0, 61.0, 60.5, 60.0, 60.2], "stable"),
-])
+@pytest.mark.parametrize(
+    "scores,expected_trend",
+    [
+        ([50.0, 55.0, 60.0, 65.0, 70.0], "improving"),
+        ([70.0, 65.0, 60.0, 55.0, 50.0], "declining"),
+        ([60.0, 61.0, 60.5, 60.0, 60.2], "stable"),
+    ],
+)
 def test_efficiency_trend_direction(scores, expected_trend):
     result = efficiency_trend(scores)
     assert result["trend"] == expected_trend

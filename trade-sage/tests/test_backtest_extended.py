@@ -76,7 +76,13 @@ def test_summarise_backtest_contains_all_keys(rising_market):
     signals = np.ones(len(rising_market), dtype=int)
     result = run_backtest(rising_market, signals)
     summary = summarise_backtest(result)
-    for key in ["total_return_pct", "annualised_return_pct", "max_drawdown_pct", "n_trades", "win_rate_pct"]:
+    for key in [
+        "total_return_pct",
+        "annualised_return_pct",
+        "max_drawdown_pct",
+        "n_trades",
+        "win_rate_pct",
+    ]:
         assert key in summary
 
 

@@ -88,7 +88,7 @@ def test_exponential_smoothing_various_alphas(price_series, alpha):
 def test_rolling_z_score_various_windows(price_series, window):
     result = rolling_z_score(price_series, window=window)
     assert len(result) == len(price_series)
-    assert result.iloc[:window - 1].isna().all()
+    assert result.iloc[: window - 1].isna().all()
 
 
 @pytest.mark.parametrize("horizon", [1, 5, 10])

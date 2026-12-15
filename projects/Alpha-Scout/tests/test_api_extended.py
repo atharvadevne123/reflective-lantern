@@ -91,8 +91,15 @@ def test_drift_endpoint_ok(client):
     ],
 )
 def test_predict_various_tickers(client, ticker, close, volume):
-    payload = {**VALID_PAYLOAD, "ticker": ticker, "close": close, "volume": volume,
-               "open": close - 1, "high": close + 2, "low": close - 2}
+    payload = {
+        **VALID_PAYLOAD,
+        "ticker": ticker,
+        "close": close,
+        "volume": volume,
+        "open": close - 1,
+        "high": close + 2,
+        "low": close - 2,
+    }
     resp = client.post("/api/v1/predict", json=payload)
     assert resp.status_code == 200
     assert resp.json()["ticker"] == ticker

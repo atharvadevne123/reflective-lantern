@@ -1,4 +1,5 @@
 """Extended property validator tests for Property-Sage — batch 2."""
+
 from __future__ import annotations
 
 import pytest

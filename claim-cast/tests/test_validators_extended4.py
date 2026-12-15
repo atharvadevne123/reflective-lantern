@@ -109,9 +109,7 @@ class TestSeverityRatio:
             (10000.0, 10000.0, 1.0),
         ],
     )
-    def test_parametrised_ratios(
-        self, claimed: float, limit: float, expected: float
-    ) -> None:
+    def test_parametrised_ratios(self, claimed: float, limit: float, expected: float) -> None:
         assert severity_ratio(claimed, limit) == pytest.approx(expected)
 
 

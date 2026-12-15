@@ -1,4 +1,5 @@
 """Extended validator tests for Signal-Forge — batch 4."""
+
 from __future__ import annotations
 
 import pytest

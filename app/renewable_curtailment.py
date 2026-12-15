@@ -324,9 +324,7 @@ def curtailment_index(
         ValueError: If either argument is negative or available_kwh is zero.
     """
     if curtailed_kwh < 0 or available_kwh <= 0:
-        raise ValueError(
-            "curtailed_kwh must be >= 0; available_kwh must be > 0"
-        )
+        raise ValueError("curtailed_kwh must be >= 0; available_kwh must be > 0")
     return round(min(1.0, curtailed_kwh / available_kwh), 6)
 
 

@@ -18,6 +18,7 @@ from app.validators import (
 # validate_neighborhood_value
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("hood", NEIGHBORHOODS)
 def test_validate_neighborhood_known(hood):
     result = validate_neighborhood_value(hood)
@@ -43,6 +44,7 @@ def test_validate_neighborhood_unknown_raises():
 # validate_property_type_value
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("ptype", PROPERTY_TYPES)
 def test_validate_property_type_known(ptype):
     result = validate_property_type_value(ptype)
@@ -62,6 +64,7 @@ def test_validate_property_type_unknown_raises():
 # ---------------------------------------------------------------------------
 # validate_sqft_vs_bedrooms
 # ---------------------------------------------------------------------------
+
 
 def test_validate_sqft_vs_bedrooms_valid():
     validate_sqft_vs_bedrooms(1200.0, 3)  # 400 sqft/bed → valid
@@ -84,6 +87,7 @@ def test_validate_sqft_vs_bedrooms_zero_bedrooms_treated_as_one():
 # ---------------------------------------------------------------------------
 # validate_year_built_value
 # ---------------------------------------------------------------------------
+
 
 def test_validate_year_built_valid():
     assert validate_year_built_value(1990) == 1990
@@ -108,12 +112,16 @@ def test_validate_year_built_boundary():
 # normalize_neighborhood
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("raw,expected", [
-    ("DOWNTOWN", "downtown"),
-    ("  suburb  ", "suburb"),
-    ("", "unknown"),
-    ("Waterfront", "waterfront"),
-])
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("DOWNTOWN", "downtown"),
+        ("  suburb  ", "suburb"),
+        ("", "unknown"),
+        ("Waterfront", "waterfront"),
+    ],
+)
 def test_normalize_neighborhood(raw, expected):
     assert normalize_neighborhood(raw) == expected
 
@@ -121,6 +129,7 @@ def test_normalize_neighborhood(raw, expected):
 # ---------------------------------------------------------------------------
 # sanitize_request_id
 # ---------------------------------------------------------------------------
+
 
 def test_sanitize_request_id_removes_special_chars():
     result = sanitize_request_id("req-123#abc!$%")

@@ -96,8 +96,7 @@ def test_km_remaining_clamped_at_zero(expired_by_km):
 
 def test_expiring_soon_includes_record_within_window(valid_warranty):
     near_expiry = WarrantyRecord(
-        "V006", "filter", date(2024, 1, 1),
-        TODAY + timedelta(days=15), current_km=0.0
+        "V006", "filter", date(2024, 1, 1), TODAY + timedelta(days=15), current_km=0.0
     )
     result = expiring_soon([near_expiry, valid_warranty], within_days=30, today=TODAY)
     assert near_expiry in result

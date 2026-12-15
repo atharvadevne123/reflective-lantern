@@ -110,7 +110,10 @@ def validate_batch(records: list[dict[str, Any]]) -> dict[str, Any]:
 
     logger.info(
         "Batch validation: %d/%d valid, %d invalid, %d warnings",
-        len(valid), len(records), len(all_errors), warnings_count,
+        len(valid),
+        len(records),
+        len(all_errors),
+        warnings_count,
     )
     return {
         "valid_records": valid,

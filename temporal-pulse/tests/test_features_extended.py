@@ -16,15 +16,18 @@ from app.features import (
 
 @pytest.fixture
 def sensor_df():
-    return pd.DataFrame({
-        "temperature": [20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 24.0, 23.0],
-        "pressure": [100.0, 101.0, 100.5, 102.0, 103.0, 101.5, 100.0, 99.0],
-    })
+    return pd.DataFrame(
+        {
+            "temperature": [20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 24.0, 23.0],
+            "pressure": [100.0, 101.0, 100.5, 102.0, 103.0, 101.5, 100.0, 99.0],
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # add_rolling_statistics
 # ---------------------------------------------------------------------------
+
 
 def test_add_rolling_statistics_adds_columns(sensor_df):
     result = add_rolling_statistics(sensor_df, ["temperature"])
@@ -55,8 +58,10 @@ def test_add_rolling_statistics_min_max_ordering(sensor_df):
 # add_lag_features
 # ---------------------------------------------------------------------------
 
+
 def test_add_lag_features_adds_columns(sensor_df):
     from app.features import LAG_STEPS
+
     result = add_lag_features(sensor_df, ["temperature"])
     for lag in LAG_STEPS:
         assert f"temperature_lag_{lag}" in result.columns
@@ -77,6 +82,7 @@ def test_add_lag_features_lag1_offset(sensor_df):
 # ---------------------------------------------------------------------------
 # add_rate_of_change
 # ---------------------------------------------------------------------------
+
 
 def test_add_rate_of_change_adds_columns(sensor_df):
     result = add_rate_of_change(sensor_df, ["temperature"])
@@ -100,21 +106,26 @@ def test_add_rate_of_change_values(sensor_df):
 # add_time_features
 # ---------------------------------------------------------------------------
 
+
 def test_add_time_features_adds_cyclical_columns():
-    df = pd.DataFrame({
-        "value": [1.0, 2.0],
-        "timestamp": ["2024-01-15 08:00:00", "2024-01-15 20:00:00"],
-    })
+    df = pd.DataFrame(
+        {
+            "value": [1.0, 2.0],
+            "timestamp": ["2024-01-15 08:00:00", "2024-01-15 20:00:00"],
+        }
+    )
     result = add_time_features(df, "timestamp")
     for col in ("hour_sin", "hour_cos", "dow_sin", "dow_cos"):
         assert col in result.columns
 
 
 def test_add_time_features_values_in_range():
-    df = pd.DataFrame({
-        "value": [1.0] * 24,
-        "timestamp": pd.date_range("2024-01-01", periods=24, freq="h"),
-    })
+    df = pd.DataFrame(
+        {
+            "value": [1.0] * 24,
+            "timestamp": pd.date_range("2024-01-01", periods=24, freq="h"),
+        }
+    )
     result = add_time_features(df, "timestamp")
     assert result["hour_sin"].between(-1.0, 1.0).all()
     assert result["hour_cos"].between(-1.0, 1.0).all()

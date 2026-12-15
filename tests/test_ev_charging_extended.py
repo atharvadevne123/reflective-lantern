@@ -41,9 +41,5 @@ class TestChargingEfficiencyPct:
             (5.0, 5.0, 100.0),
         ],
     )
-    def test_parametrized(
-        self, delivered: float, drawn: float, expected: float
-    ) -> None:
-        assert charging_efficiency_pct(delivered, drawn) == pytest.approx(
-            expected, rel=1e-4
-        )
+    def test_parametrized(self, delivered: float, drawn: float, expected: float) -> None:
+        assert charging_efficiency_pct(delivered, drawn) == pytest.approx(expected, rel=1e-4)

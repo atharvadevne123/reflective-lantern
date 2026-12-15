@@ -92,7 +92,15 @@ class TestExportPredictionsCsv:
         assert "risk_score" in csv
 
     def test_one_record_has_two_lines(self) -> None:
-        records = [{"applicant_id": "A1", "risk_score": 0.5, "risk_category": "high", "default_probability": 0.6, "created_at": "2026-01-01"}]
+        records = [
+            {
+                "applicant_id": "A1",
+                "risk_score": 0.5,
+                "risk_category": "high",
+                "default_probability": 0.6,
+                "created_at": "2026-01-01",
+            }
+        ]
         csv = export_predictions_csv(records)
         lines = [ln for ln in csv.strip().split("\n") if ln]
         assert len(lines) == 2
@@ -104,7 +112,13 @@ class TestExportPredictionsCsv:
 
     def test_multiple_records(self) -> None:
         records = [
-            {"applicant_id": f"A{i}", "risk_score": 0.5, "risk_category": "low", "default_probability": 0.3, "created_at": "2026-01-01"}
+            {
+                "applicant_id": f"A{i}",
+                "risk_score": 0.5,
+                "risk_category": "low",
+                "default_probability": 0.3,
+                "created_at": "2026-01-01",
+            }
             for i in range(5)
         ]
         csv = export_predictions_csv(records)

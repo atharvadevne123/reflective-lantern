@@ -33,7 +33,9 @@ def test_format_report_model_version_default():
 
 
 def test_format_report_custom_model_version():
-    report = format_prediction_report("GOOG", "sideways", 0.65, 0.4, FEATURES, [], model_version="2.3.1")
+    report = format_prediction_report(
+        "GOOG", "sideways", 0.65, 0.4, FEATURES, [], model_version="2.3.1"
+    )
     assert report["model_version"] == "2.3.1"
 
 
@@ -78,11 +80,14 @@ def test_log_report_summary_does_not_raise():
     log_report_summary(report)
 
 
-@pytest.mark.parametrize("confidence,risk_score", [
-    (0.0, 0.0),
-    (1.0, 1.0),
-    (0.5, 0.5),
-])
+@pytest.mark.parametrize(
+    "confidence,risk_score",
+    [
+        (0.0, 0.0),
+        (1.0, 1.0),
+        (0.5, 0.5),
+    ],
+)
 def test_format_report_boundary_confidence_and_risk(confidence: float, risk_score: float):
     report = format_prediction_report("TEST", "bull", confidence, risk_score, FEATURES, [])
     assert report["confidence"] == pytest.approx(confidence, abs=0.0001)

@@ -61,9 +61,7 @@ class TestApplyConstraints:
             (50.0, 100.0, 100.0),
         ],
     )
-    def test_parametrised_clipping(
-        self, price: float, base: float, expected_max: float
-    ) -> None:
+    def test_parametrised_clipping(self, price: float, base: float, expected_max: float) -> None:
         c = PricingConstraints(max_change_pct=50.0)
         result = apply_constraints(price, base, c)
         assert result <= expected_max

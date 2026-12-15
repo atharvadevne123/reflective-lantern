@@ -80,6 +80,7 @@ def test_threshold_summary_all_metrics_in_01_range():
 
 def test_metric_score_unsupported_metric_raises():
     from app.thresholds import _metric_score
+
     with pytest.raises(ValueError, match="Unknown metric"):
         _metric_score(np.array([1, 0]), np.array([1, 0]), metric="auc")
 

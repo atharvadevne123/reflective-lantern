@@ -19,7 +19,9 @@ def drift_result_stable() -> DriftResult:
 
 @pytest.fixture()
 def drift_result_drifted() -> DriftResult:
-    return DriftResult(feature_name="latency_p99_ms", ks_statistic=0.3, p_value=0.001, drifted=True)
+    return DriftResult(
+        feature_name="latency_p99_ms", ks_statistic=0.3, p_value=0.001, drifted=True
+    )
 
 
 def test_drift_result_to_dict_has_all_keys(drift_result_drifted):
@@ -49,21 +51,27 @@ def test_monitor_to_dict_has_expected_keys(monitor):
         assert key in d
 
 
-def test_monitor_drifted_features_returns_only_drifted(monitor, drift_result_stable, drift_result_drifted):
+def test_monitor_drifted_features_returns_only_drifted(
+    monitor, drift_result_stable, drift_result_drifted
+):
     results = [drift_result_stable, drift_result_drifted]
     drifted = monitor.drifted_features(results)
     assert "latency_p99_ms" in drifted
     assert "cpu_usage_pct" not in drifted
 
 
-def test_monitor_stable_features_returns_only_stable(monitor, drift_result_stable, drift_result_drifted):
+def test_monitor_stable_features_returns_only_stable(
+    monitor, drift_result_stable, drift_result_drifted
+):
     results = [drift_result_stable, drift_result_drifted]
     stable = monitor.stable_features(results)
     assert "cpu_usage_pct" in stable
     assert "latency_p99_ms" not in stable
 
 
-def test_monitor_any_drifted_true_when_at_least_one(monitor, drift_result_stable, drift_result_drifted):
+def test_monitor_any_drifted_true_when_at_least_one(
+    monitor, drift_result_stable, drift_result_drifted
+):
     assert monitor.any_drifted([drift_result_stable, drift_result_drifted])
 
 
@@ -87,7 +95,13 @@ def test_monitor_drift_rate_empty_returns_zero(monitor):
 
 def test_monitor_drift_summary_has_all_keys(monitor, drift_result_stable, drift_result_drifted):
     summary = monitor.drift_summary([drift_result_stable, drift_result_drifted])
-    for key in ["any_drifted", "drift_rate", "drifted_features", "stable_features", "total_features"]:
+    for key in [
+        "any_drifted",
+        "drift_rate",
+        "drifted_features",
+        "stable_features",
+        "total_features",
+    ]:
         assert key in summary
 
 

@@ -1,4 +1,5 @@
 """Extended trading strategy tests for Price-Prophet — batch 4."""
+
 from __future__ import annotations
 
 import pytest

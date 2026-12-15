@@ -14,16 +14,20 @@ from app.features import (
 
 # Columns: debt_to_income, payment_history, utilization, account_age,
 #          num_open_accounts, derogatory, annual_income
-SAMPLE = np.array([
-    [0.3, 750.0, 0.2, 60, 5, 0, 80_000.0],
-    [0.6, 600.0, 0.8, 24, 2, 3, 40_000.0],
-    [0.1, 820.0, 0.1, 120, 8, 0, 120_000.0],
-], dtype=float)
+SAMPLE = np.array(
+    [
+        [0.3, 750.0, 0.2, 60, 5, 0, 80_000.0],
+        [0.6, 600.0, 0.8, 24, 2, 3, 40_000.0],
+        [0.1, 820.0, 0.1, 120, 8, 0, 120_000.0],
+    ],
+    dtype=float,
+)
 
 
 # ---------------------------------------------------------------------------
 # LogIncomeTransformer
 # ---------------------------------------------------------------------------
+
 
 def test_log_income_transforms_col6():
     result = LogIncomeTransformer().fit_transform(SAMPLE)
@@ -56,6 +60,7 @@ def test_log_income_zero_income():
 # InteractionFeatureTransformer
 # ---------------------------------------------------------------------------
 
+
 def test_interaction_adds_two_columns():
     logged = LogIncomeTransformer().fit_transform(SAMPLE)
     result = InteractionFeatureTransformer().fit_transform(logged)
@@ -82,6 +87,7 @@ def test_interaction_income_per_account():
 # ---------------------------------------------------------------------------
 # ClipOutlierTransformer
 # ---------------------------------------------------------------------------
+
 
 def test_clip_outlier_fitted_then_transforms():
     cot = ClipOutlierTransformer(lower_pct=5.0, upper_pct=95.0)
@@ -111,8 +117,10 @@ def test_clip_outlier_no_effect_within_range():
 # build_pipeline
 # ---------------------------------------------------------------------------
 
+
 def test_build_pipeline_returns_pipeline():
     from sklearn.pipeline import Pipeline
+
     p = build_pipeline()
     assert isinstance(p, Pipeline)
     assert "log_income" in p.named_steps

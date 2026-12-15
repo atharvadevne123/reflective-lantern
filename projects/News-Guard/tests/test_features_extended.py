@@ -53,8 +53,16 @@ def test_extractor_no_nan_values(extractor, simple_df):
 def test_extractor_multiple_rows(extractor):
     df = pd.DataFrame(
         [
-            {"headline": "Real news headline from reliable source", "body": "Body text.", "source_domain": "bbc.com"},
-            {"headline": "SHOCKING FAKE NEWS YOU WONT BELIEVE!!!", "body": "Fake body.", "source_domain": "fake.net"},
+            {
+                "headline": "Real news headline from reliable source",
+                "body": "Body text.",
+                "source_domain": "bbc.com",
+            },
+            {
+                "headline": "SHOCKING FAKE NEWS YOU WONT BELIEVE!!!",
+                "body": "Fake body.",
+                "source_domain": "fake.net",
+            },
         ]
     )
     result = extractor.transform(df)
@@ -63,8 +71,12 @@ def test_extractor_multiple_rows(extractor):
 
 
 def test_extractor_caps_ratio_increases_with_caps(extractor):
-    df_caps = pd.DataFrame([{"headline": "ALL CAPS HEADLINE", "body": "", "source_domain": "test.com"}])
-    df_lower = pd.DataFrame([{"headline": "all lowercase headline", "body": "", "source_domain": "test.com"}])
+    df_caps = pd.DataFrame(
+        [{"headline": "ALL CAPS HEADLINE", "body": "", "source_domain": "test.com"}]
+    )
+    df_lower = pd.DataFrame(
+        [{"headline": "all lowercase headline", "body": "", "source_domain": "test.com"}]
+    )
     caps_result = extractor.transform(df_caps)
     lower_result = extractor.transform(df_lower)
     assert caps_result[0, 1] > lower_result[0, 1]
@@ -85,7 +97,9 @@ def test_extractor_unreliable_domain_flag(extractor):
 
 
 def test_extractor_unknown_domain_has_no_flag(extractor):
-    df = pd.DataFrame([{"headline": "Test headline", "body": "", "source_domain": "unknown-domain.xyz"}])
+    df = pd.DataFrame(
+        [{"headline": "Test headline", "body": "", "source_domain": "unknown-domain.xyz"}]
+    )
     result = extractor.transform(df)
     assert result[0, 10] == 0.0
     assert result[0, 11] == 0.0
@@ -134,7 +148,9 @@ def test_clickbait_score_parametrized(extractor, headline, expected_min_clickbai
 
 
 def test_extractor_handles_empty_headline(extractor):
-    df = pd.DataFrame([{"headline": "", "body": "Some body text here.", "source_domain": "test.com"}])
+    df = pd.DataFrame(
+        [{"headline": "", "body": "Some body text here.", "source_domain": "test.com"}]
+    )
     result = extractor.transform(df)
     assert result.shape == (1, 13)
     assert not np.isnan(result).any()

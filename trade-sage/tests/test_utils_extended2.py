@@ -116,11 +116,14 @@ def test_percentage_change_no_change_returns_zero():
     assert result == pytest.approx(0.0, abs=1e-4)
 
 
-@pytest.mark.parametrize("lo,hi,value,expected", [
-    (0, 1, 0.5, 0.5),
-    (0, 1, -1.0, 0.0),
-    (0, 1, 2.0, 1.0),
-    (-5, 5, 0, 0),
-])
+@pytest.mark.parametrize(
+    "lo,hi,value,expected",
+    [
+        (0, 1, 0.5, 0.5),
+        (0, 1, -1.0, 0.0),
+        (0, 1, 2.0, 1.0),
+        (-5, 5, 0, 0),
+    ],
+)
 def test_clamp_parametrised(lo: float, hi: float, value: float, expected: float):
     assert clamp(value, lo, hi) == pytest.approx(expected, abs=1e-9)

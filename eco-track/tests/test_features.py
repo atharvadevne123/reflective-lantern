@@ -19,15 +19,19 @@ from app.features import (
 
 @pytest.fixture()
 def sample_df():
-    return pd.DataFrame([{
-        "transport_km": 50.0,
-        "flight_hours": 2.0,
-        "electricity_kwh": 300.0,
-        "natural_gas_m3": 35.0,
-        "meat_meals_per_week": 5.0,
-        "dairy_servings_per_day": 2.0,
-        "recycling_rate": 0.6,
-    }])
+    return pd.DataFrame(
+        [
+            {
+                "transport_km": 50.0,
+                "flight_hours": 2.0,
+                "electricity_kwh": 300.0,
+                "natural_gas_m3": 35.0,
+                "meat_meals_per_week": 5.0,
+                "dairy_servings_per_day": 2.0,
+                "recycling_rate": 0.6,
+            }
+        ]
+    )
 
 
 def test_emission_calculator_adds_columns(sample_df):
@@ -83,10 +87,15 @@ def test_full_pipeline_output_is_array(sample_df):
 
 def test_full_pipeline_scales_to_zero_mean():
     rows = [
-        {"transport_km": i * 10, "flight_hours": i * 0.5,
-         "electricity_kwh": 300 + i * 20, "natural_gas_m3": 30 + i,
-         "meat_meals_per_week": i, "dairy_servings_per_day": i * 0.3,
-         "recycling_rate": 0.5}
+        {
+            "transport_km": i * 10,
+            "flight_hours": i * 0.5,
+            "electricity_kwh": 300 + i * 20,
+            "natural_gas_m3": 30 + i,
+            "meat_meals_per_week": i,
+            "dairy_servings_per_day": i * 0.3,
+            "recycling_rate": 0.5,
+        }
         for i in range(20)
     ]
     pipeline = build_feature_pipeline()
@@ -108,11 +117,14 @@ def test_prepare_input_fills_defaults():
         assert df[col].iloc[0] == 0.0
 
 
-@pytest.mark.parametrize("co2,expected_min,expected_max", [
-    (500, 90, 100),
-    (5000, 50, 69),
-    (20000, 0, 29),
-])
+@pytest.mark.parametrize(
+    "co2,expected_min,expected_max",
+    [
+        (500, 90, 100),
+        (5000, 50, 69),
+        (20000, 0, 29),
+    ],
+)
 def test_sustainability_score_range(co2, expected_min, expected_max):
     score = compute_sustainability_score(co2)
     assert expected_min <= score <= expected_max

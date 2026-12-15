@@ -138,10 +138,7 @@ class FeatureCache:
             Number of entries evicted.
         """
         now = time.monotonic()
-        expired_keys = [
-            k for k, (_, ts) in self._store.items()
-            if now - ts > self.ttl_seconds
-        ]
+        expired_keys = [k for k, (_, ts) in self._store.items() if now - ts > self.ttl_seconds]
         for k in expired_keys:
             del self._store[k]
         if expired_keys:

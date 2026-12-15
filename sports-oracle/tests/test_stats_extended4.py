@@ -50,7 +50,15 @@ def test_record_latency_buffer_capped_at_1000():
 def test_snapshot_includes_all_expected_keys():
     mc = MetricsCollector()
     snapshot = mc.snapshot()
-    expected = {"predict_total", "predict_errors", "health_checks", "uptime_seconds", "latency_p50_ms", "latency_p95_ms", "latency_p99_ms"}
+    expected = {
+        "predict_total",
+        "predict_errors",
+        "health_checks",
+        "uptime_seconds",
+        "latency_p50_ms",
+        "latency_p95_ms",
+        "latency_p99_ms",
+    }
     assert expected.issubset(set(snapshot.keys()))
 
 

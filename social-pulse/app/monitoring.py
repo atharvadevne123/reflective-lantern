@@ -311,10 +311,5 @@ def recent_drift_count(db: Session, limit: int = 100) -> int:  # noqa: F821
     """
     from app.database import DriftRecord
 
-    rows = (
-        db.query(DriftRecord)
-        .order_by(DriftRecord.checked_at.desc())
-        .limit(limit)
-        .all()
-    )
+    rows = db.query(DriftRecord).order_by(DriftRecord.checked_at.desc()).limit(limit).all()
     return sum(1 for r in rows if r.drift_detected)

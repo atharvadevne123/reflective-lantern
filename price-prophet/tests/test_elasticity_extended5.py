@@ -17,6 +17,7 @@ from app.pricing.elasticity import (
 # estimate_elasticity
 # ---------------------------------------------------------------------------
 
+
 def test_estimate_elasticity_mismatched_lengths():
     assert estimate_elasticity([1.0, 2.0], [3.0]) == 0.0
 
@@ -51,10 +52,14 @@ def test_estimate_elasticity_returns_float():
 # apply_elasticity
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("base_demand,base_price,new_price,elasticity,expected", [
-    (100.0, 10.0, 10.0, -1.5, 100.0),   # same price → same demand
-    (100.0, 10.0, 20.0, -1.0, 50.0),    # price doubles with unit elasticity → half demand
-])
+
+@pytest.mark.parametrize(
+    "base_demand,base_price,new_price,elasticity,expected",
+    [
+        (100.0, 10.0, 10.0, -1.5, 100.0),  # same price → same demand
+        (100.0, 10.0, 20.0, -1.0, 50.0),  # price doubles with unit elasticity → half demand
+    ],
+)
 def test_apply_elasticity_known_values(base_demand, base_price, new_price, elasticity, expected):
     result = apply_elasticity(base_demand, base_price, new_price, elasticity)
     assert result == pytest.approx(expected, rel=1e-3)
@@ -77,13 +82,17 @@ def test_apply_elasticity_positive_demand():
 # is_elastic
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("elasticity,expected", [
-    (-2.0, True),
-    (-1.5, True),
-    (-0.8, False),
-    (0.5, False),
-    (1.5, True),
-])
+
+@pytest.mark.parametrize(
+    "elasticity,expected",
+    [
+        (-2.0, True),
+        (-1.5, True),
+        (-0.8, False),
+        (0.5, False),
+        (1.5, True),
+    ],
+)
 def test_is_elastic(elasticity, expected):
     assert is_elastic(elasticity) == expected
 
@@ -96,6 +105,7 @@ def test_is_elastic_unit():
 # ---------------------------------------------------------------------------
 # revenue_at_price
 # ---------------------------------------------------------------------------
+
 
 def test_revenue_at_price_zero_price():
     assert revenue_at_price(0.0, 100.0, 10.0, -1.0) == 0.0
@@ -115,13 +125,17 @@ def test_revenue_at_price_base_equals_new():
 # optimal_price_direction
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("elasticity,direction", [
-    (-1.5, "lower"),
-    (-0.5, "raise"),
-    (-1.0, "hold"),
-    (1.5, "lower"),
-    (0.5, "raise"),
-])
+
+@pytest.mark.parametrize(
+    "elasticity,direction",
+    [
+        (-1.5, "lower"),
+        (-0.5, "raise"),
+        (-1.0, "hold"),
+        (1.5, "lower"),
+        (0.5, "raise"),
+    ],
+)
 def test_optimal_price_direction(elasticity, direction):
     assert optimal_price_direction(10.0, elasticity) == direction
 
@@ -129,6 +143,7 @@ def test_optimal_price_direction(elasticity, direction):
 # ---------------------------------------------------------------------------
 # price_sensitivity_index
 # ---------------------------------------------------------------------------
+
 
 def test_price_sensitivity_index_in_range():
     prices = [5.0, 8.0, 12.0, 20.0]

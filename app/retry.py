@@ -167,7 +167,13 @@ def retry_with_fallback(
         return fallback
 
 
-def retry_count(func: Callable, *args: Any, exceptions: tuple[type[Exception], ...] = (Exception,), max_attempts: int = 3, **kwargs: Any) -> tuple[Any, int]:
+def retry_count(
+    func: Callable,
+    *args: Any,
+    exceptions: tuple[type[Exception], ...] = (Exception,),
+    max_attempts: int = 3,
+    **kwargs: Any,
+) -> tuple[Any, int]:
     """Call *func* and return both the result and the number of attempts made.
 
     Args:

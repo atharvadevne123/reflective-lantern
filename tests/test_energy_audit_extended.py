@@ -33,7 +33,10 @@ class TestAuditSavingsEstimate:
         assert result["average_payback_years"] == pytest.approx(10.0)
 
     def test_multiple_opportunities_sum(self) -> None:
-        ops = [_make_opportunity(1000.0, 100.0, payback=5.0), _make_opportunity(2000.0, 200.0, payback=10.0)]
+        ops = [
+            _make_opportunity(1000.0, 100.0, payback=5.0),
+            _make_opportunity(2000.0, 200.0, payback=10.0),
+        ]
         result = audit_savings_estimate(ops)
         assert result["total_kwh"] == pytest.approx(3000.0)
         assert result["total_cost"] == pytest.approx(300.0)

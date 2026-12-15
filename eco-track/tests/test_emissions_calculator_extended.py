@@ -35,7 +35,9 @@ def test_food_meat_and_dairy_calculated():
 
 
 def test_emission_breakdown_all_categories_non_negative():
-    b = EmissionBreakdown(transport=100, flights=200, electricity=50, heating=80, food=300, waste_savings=30)
+    b = EmissionBreakdown(
+        transport=100, flights=200, electricity=50, heating=80, food=300, waste_savings=30
+    )
     assert b.transport >= 0
     assert b.flights >= 0
     assert b.electricity >= 0
@@ -44,7 +46,9 @@ def test_emission_breakdown_all_categories_non_negative():
 
 
 def test_as_dict_contains_all_expected_keys():
-    b = EmissionBreakdown(transport=200, flights=100, electricity=150, heating=50, food=400, waste_savings=20)
+    b = EmissionBreakdown(
+        transport=200, flights=100, electricity=150, heating=50, food=400, waste_savings=20
+    )
     d = b.as_dict()
     expected_keys = {
         "transport_kg",
@@ -70,11 +74,14 @@ def test_train_lower_emissions_than_car():
     assert train.transport < car.transport
 
 
-@pytest.mark.parametrize("grid_region,expected_ef_key", [
-    ("uk", "electricity_kwh_uk"),
-    ("us", "electricity_kwh_us"),
-    ("global", "electricity_kwh_global"),
-])
+@pytest.mark.parametrize(
+    "grid_region,expected_ef_key",
+    [
+        ("uk", "electricity_kwh_uk"),
+        ("us", "electricity_kwh_us"),
+        ("global", "electricity_kwh_global"),
+    ],
+)
 def test_grid_region_uses_correct_emission_factor(grid_region: str, expected_ef_key: str):
     result = calculate_annual_footprint(electricity_kwh_monthly=100.0, grid_region=grid_region)
     expected = 100.0 * 12 * EF[expected_ef_key]
@@ -89,15 +96,20 @@ def test_zero_recycling_adds_full_waste_baseline():
 
 
 def test_emission_breakdown_total_property_sums_categories():
-    b = EmissionBreakdown(transport=500, flights=300, electricity=200, heating=100, food=400, waste_savings=50)
+    b = EmissionBreakdown(
+        transport=500, flights=300, electricity=200, heating=100, food=400, waste_savings=50
+    )
     expected = 500 + 300 + 200 + 100 + 400 - 50
     assert b.total == pytest.approx(expected, abs=0.1)
 
 
-@pytest.mark.parametrize("flight_type,ef_key", [
-    ("short", "flight_short_hour"),
-    ("long", "flight_long_hour"),
-])
+@pytest.mark.parametrize(
+    "flight_type,ef_key",
+    [
+        ("short", "flight_short_hour"),
+        ("long", "flight_long_hour"),
+    ],
+)
 def test_flight_type_selects_correct_factor(flight_type: str, ef_key: str):
     result = calculate_annual_footprint(flight_hours_annual=5.0, flight_type=flight_type)
     expected = 5.0 * EF[ef_key]

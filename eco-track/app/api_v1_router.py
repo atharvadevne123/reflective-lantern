@@ -79,10 +79,7 @@ def drift_detection(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
     """Check the last 500 activity records for data drift using KS tests."""
     try:
         records = (
-            db.query(ActivityRecord)
-            .order_by(ActivityRecord.created_at.desc())
-            .limit(500)
-            .all()
+            db.query(ActivityRecord).order_by(ActivityRecord.created_at.desc()).limit(500).all()
         )
         raw_records = [
             {
@@ -132,11 +129,13 @@ def benchmark(payload: ActivityInput) -> JSONResponse:
 
     comparison = compare_to_benchmarks(co2)
     pathway = reduction_pathway(co2)
-    return JSONResponse({
-        "predicted_co2_kg": co2,
-        "benchmark_comparison": comparison,
-        "reduction_pathway_10y": pathway,
-    })
+    return JSONResponse(
+        {
+            "predicted_co2_kg": co2,
+            "benchmark_comparison": comparison,
+            "reduction_pathway_10y": pathway,
+        }
+    )
 
 
 @router.post("/similar", summary="Find similar activity profiles via FAISS")

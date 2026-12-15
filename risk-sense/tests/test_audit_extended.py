@@ -32,6 +32,7 @@ def test_build_audit_record_risk_score_rounded_to_6dp():
 def test_build_audit_record_decided_at_is_iso_format():
     record = build_audit_record("x", 0.4, "low", "1.0.0", 0.5, "approved")
     from datetime import datetime
+
     datetime.fromisoformat(record["decided_at"])
 
 
@@ -81,13 +82,16 @@ def test_log_decision_adverse_reasons_in_record():
     assert record["adverse_reasons"] == reasons
 
 
-@pytest.mark.parametrize("score,threshold,expected", [
-    (0.3, 0.5, "approved"),
-    (0.5, 0.5, "denied"),
-    (0.7, 0.5, "denied"),
-    (0.0, 0.1, "approved"),
-    (1.0, 0.9, "denied"),
-])
+@pytest.mark.parametrize(
+    "score,threshold,expected",
+    [
+        (0.3, 0.5, "approved"),
+        (0.5, 0.5, "denied"),
+        (0.7, 0.5, "denied"),
+        (0.0, 0.1, "approved"),
+        (1.0, 0.9, "denied"),
+    ],
+)
 def test_log_decision_decision_logic(score: float, threshold: float, expected: str):
     record = log_decision("user-x", risk_score=score, risk_category="test", threshold_used=threshold)
     assert record["decision"] == expected

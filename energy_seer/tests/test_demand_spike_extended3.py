@@ -55,6 +55,7 @@ def test_detect_spike_indices_are_list():
 
 def test_detect_spike_mean_matches_input():
     import numpy as np
+
     values = [100.0, 110.0, 120.0, 90.0, 95.0]
     result = detect_spike(values)
     assert abs(result["mean"] - float(np.mean(values))) < 0.01

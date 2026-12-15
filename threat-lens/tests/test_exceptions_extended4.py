@@ -56,7 +56,11 @@ def test_feature_mismatch_is_threat_lens_error():
 
 def test_retriever_not_ready_default_message():
     exc = RetrieverNotReadyError()
-    assert "not built" in str(exc).lower() or "not ready" in str(exc).lower() or "index" in str(exc).lower()
+    assert (
+        "not built" in str(exc).lower()
+        or "not ready" in str(exc).lower()
+        or "index" in str(exc).lower()
+    )
 
 
 def test_retriever_not_ready_custom_message():

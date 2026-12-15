@@ -47,7 +47,11 @@ def test_score_post_tier_viral() -> None:
 
 
 def test_score_post_tier_low() -> None:
-    result = score_post(**_post_kwargs(viral_prob=0.05, followers=10, has_media=False, hashtag_count=0, mention_count=0))
+    result = score_post(
+        **_post_kwargs(
+            viral_prob=0.05, followers=10, has_media=False, hashtag_count=0, mention_count=0
+        )
+    )
     assert result.tier == "Low"
 
 
@@ -71,7 +75,11 @@ def test_top_n_posts_returns_n() -> None:
 def test_filter_by_tier_viral() -> None:
     scores = [
         score_post(**_post_kwargs("a", viral_prob=0.99, followers=1_000_000)),
-        score_post(**_post_kwargs("b", viral_prob=0.1, followers=10, has_media=False, hashtag_count=0, mention_count=0)),
+        score_post(
+            **_post_kwargs(
+                "b", viral_prob=0.1, followers=10, has_media=False, hashtag_count=0, mention_count=0
+            )
+        ),
     ]
     viral = filter_by_tier(scores, tier="Viral")
     assert len(viral) >= 1

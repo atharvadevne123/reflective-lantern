@@ -31,19 +31,31 @@ def test_no_override_for_low_priority(base_prediction, base_payload):
 
 
 def test_p1_keyword_outage_triggers_override(base_prediction):
-    payload = {"description": "Production outage affecting all users", "customer_tier": "Bronze", "incident_type": "software"}
+    payload = {
+        "description": "Production outage affecting all users",
+        "customer_tier": "Bronze",
+        "incident_type": "software",
+    }
     result = apply_priority_rules(base_prediction, payload)
     assert result["priority"] == "P1"
 
 
 def test_p1_keyword_case_insensitive(base_prediction):
-    payload = {"description": "PRODUCTION DOWN since morning", "customer_tier": "Bronze", "incident_type": "software"}
+    payload = {
+        "description": "PRODUCTION DOWN since morning",
+        "customer_tier": "Bronze",
+        "incident_type": "software",
+    }
     result = apply_priority_rules(base_prediction, payload)
     assert result["priority"] == "P1"
 
 
 def test_gold_tier_outage_triggers_p1(base_prediction):
-    payload = {"description": "Some routine issue", "customer_tier": "Gold", "incident_type": "outage"}
+    payload = {
+        "description": "Some routine issue",
+        "customer_tier": "Gold",
+        "incident_type": "outage",
+    }
     result = apply_priority_rules(base_prediction, payload)
     assert result["priority"] == "P1"
 
@@ -93,6 +105,10 @@ def test_apply_rules_preserves_confidence(base_prediction, base_payload):
     ["production down", "outage", "data loss", "security breach", "ransomware"],
 )
 def test_p1_keywords_trigger_override(base_prediction, keyword):
-    payload = {"description": f"Critical: {keyword} affecting users", "customer_tier": "Bronze", "incident_type": "software"}
+    payload = {
+        "description": f"Critical: {keyword} affecting users",
+        "customer_tier": "Bronze",
+        "incident_type": "software",
+    }
     result = apply_priority_rules(base_prediction, payload)
     assert result["priority"] == "P1"

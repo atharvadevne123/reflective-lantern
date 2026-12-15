@@ -96,11 +96,14 @@ def test_validate_match_features_valid_payload_no_warnings():
     assert warnings == []
 
 
-@pytest.mark.parametrize("wins,draws,losses", [
-    (5, 0, 0),
-    (0, 5, 0),
-    (0, 0, 5),
-    (1, 2, 2),
-])
+@pytest.mark.parametrize(
+    "wins,draws,losses",
+    [
+        (5, 0, 0),
+        (0, 5, 0),
+        (0, 0, 5),
+        (1, 2, 2),
+    ],
+)
 def test_validate_win_loss_draws_valid_combinations(wins: int, draws: int, losses: int):
     validate_win_loss_draws(wins, draws, losses)

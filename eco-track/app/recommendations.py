@@ -99,13 +99,15 @@ def get_recommendations(
     for action_id, action in REDUCTION_ACTIONS.items():
         try:
             if action["applies_if"](activity):
-                applicable.append(Recommendation(
-                    action_id=action_id,
-                    category=action["category"],
-                    description=action["description"],
-                    co2_saving_kg=action["co2_saving_kg"],
-                    effort=action["effort"],
-                ))
+                applicable.append(
+                    Recommendation(
+                        action_id=action_id,
+                        category=action["category"],
+                        description=action["description"],
+                        co2_saving_kg=action["co2_saving_kg"],
+                        effort=action["effort"],
+                    )
+                )
         except Exception:  # noqa: BLE001
             logger.exception("Error evaluating action %s", action_id)
 
@@ -117,14 +119,16 @@ def get_recommendations(
 
     result = []
     for rec in top:
-        result.append({
-            "action_id": rec.action_id,
-            "category": rec.category,
-            "description": rec.description,
-            "co2_saving_kg": rec.co2_saving_kg,
-            "effort": rec.effort,
-            "priority": rec.priority,
-        })
+        result.append(
+            {
+                "action_id": rec.action_id,
+                "category": rec.category,
+                "description": rec.description,
+                "co2_saving_kg": rec.co2_saving_kg,
+                "effort": rec.effort,
+                "priority": rec.priority,
+            }
+        )
 
     logger.info(
         "Generated %d recommendations for activity profile",

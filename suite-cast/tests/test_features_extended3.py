@@ -14,31 +14,39 @@ from app.features import (
 
 @pytest.fixture
 def sample_bookings():
-    return pd.DataFrame({
-        "lead_time": [1, 10, 30, 90],
-        "length_of_stay": [2, 3, 7, 1],
-        "guests_count": [2, 1, 4, 2],
-        "checkin_month": [7, 12, 4, 9],  # summer, winter, spring, fall
-        "checkin_dayofweek": [5, 1, 3, 6],  # 5=sat, 6=sun
-        "is_weekend": [1, 0, 0, 1],
-        "current_occ_rate": [0.85, 0.65, 0.70, 0.80],
-        "prev_year_occ_rate": [0.80, 0.70, 0.68, 0.75],
-        "room_rate": [200.0, 150.0, 120.0, 180.0],
-        "competitor_avg_rate": [180.0, 160.0, 125.0, 170.0],
-        "special_event": [1, 0, 0, 0],
-        "room_type": ["deluxe", "standard", "suite", "standard"],
-        "booking_channel": ["direct", "ota", "online", "direct"],
-    })
+    return pd.DataFrame(
+        {
+            "lead_time": [1, 10, 30, 90],
+            "length_of_stay": [2, 3, 7, 1],
+            "guests_count": [2, 1, 4, 2],
+            "checkin_month": [7, 12, 4, 9],  # summer, winter, spring, fall
+            "checkin_dayofweek": [5, 1, 3, 6],  # 5=sat, 6=sun
+            "is_weekend": [1, 0, 0, 1],
+            "current_occ_rate": [0.85, 0.65, 0.70, 0.80],
+            "prev_year_occ_rate": [0.80, 0.70, 0.68, 0.75],
+            "room_rate": [200.0, 150.0, 120.0, 180.0],
+            "competitor_avg_rate": [180.0, 160.0, 125.0, 170.0],
+            "special_event": [1, 0, 0, 0],
+            "room_type": ["deluxe", "standard", "suite", "standard"],
+            "booking_channel": ["direct", "ota", "online", "direct"],
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
 # HotelFeatureEngineer
 # ---------------------------------------------------------------------------
 
+
 def test_hotel_feature_engineer_output_columns(sample_bookings):
     result = HotelFeatureEngineer().fit_transform(sample_bookings)
-    for col in ("lead_time_bucket", "seasonality_score", "competitor_rate_ratio",
-                "weekend_summer_flag", "yoy_occ_delta"):
+    for col in (
+        "lead_time_bucket",
+        "seasonality_score",
+        "competitor_rate_ratio",
+        "weekend_summer_flag",
+        "yoy_occ_delta",
+    ):
         assert col in result.columns
 
 
@@ -96,16 +104,20 @@ def test_hotel_feature_engineer_no_nulls(sample_bookings):
 # lead_time_bucket_label
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("days,expected", [
-    (0, "last_minute"),
-    (3, "last_minute"),
-    (4, "short"),
-    (14, "short"),
-    (15, "medium"),
-    (60, "medium"),
-    (61, "advance"),
-    (365, "advance"),
-])
+
+@pytest.mark.parametrize(
+    "days,expected",
+    [
+        (0, "last_minute"),
+        (3, "last_minute"),
+        (4, "short"),
+        (14, "short"),
+        (15, "medium"),
+        (60, "medium"),
+        (61, "advance"),
+        (365, "advance"),
+    ],
+)
 def test_lead_time_bucket_label(days, expected):
     assert lead_time_bucket_label(days) == expected
 
@@ -114,11 +126,15 @@ def test_lead_time_bucket_label(days, expected):
 # seasonality_score_for_month
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("month,expected", [
-    (7, 1.4),   # summer
-    (12, 0.7),  # winter
-    (4, 1.0),   # spring
-    (10, 0.9),  # fall
-])
+
+@pytest.mark.parametrize(
+    "month,expected",
+    [
+        (7, 1.4),  # summer
+        (12, 0.7),  # winter
+        (4, 1.0),  # spring
+        (10, 0.9),  # fall
+    ],
+)
 def test_seasonality_score_for_month(month, expected):
     assert seasonality_score_for_month(month) == pytest.approx(expected)

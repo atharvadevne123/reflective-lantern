@@ -15,6 +15,7 @@ from app.observability import (
 # TraceRecorder
 # ---------------------------------------------------------------------------
 
+
 def test_trace_recorder_creates_trace():
     recorder = TraceRecorder("what is RAG?")
     trace = recorder.finish()
@@ -63,6 +64,7 @@ def test_trace_to_dict():
 # TraceStore
 # ---------------------------------------------------------------------------
 
+
 def test_trace_store_add_and_get():
     store = TraceStore(max_size=10)
     recorder = TraceRecorder("store test")
@@ -109,6 +111,7 @@ def test_trace_store_recent():
 # average_latency_ms
 # ---------------------------------------------------------------------------
 
+
 def test_average_latency_empty_store():
     store = TraceStore()
     assert average_latency_ms(store) == 0.0
@@ -142,6 +145,7 @@ def test_average_latency_stage():
 # ---------------------------------------------------------------------------
 # trace_error_rate
 # ---------------------------------------------------------------------------
+
 
 def test_trace_error_rate_empty():
     assert trace_error_rate(TraceStore()) == 0.0

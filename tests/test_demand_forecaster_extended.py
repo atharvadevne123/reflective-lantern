@@ -43,6 +43,4 @@ class TestForecastAccuracyMape:
         predicted: list[float],
         expected_pct: float,
     ) -> None:
-        assert forecast_accuracy_mape(actual, predicted) == pytest.approx(
-            expected_pct, rel=1e-5
-        )
+        assert forecast_accuracy_mape(actual, predicted) == pytest.approx(expected_pct, rel=1e-5)
