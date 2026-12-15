@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-15
+
+### Fixed (2026-12-15 — Reflective Lantern improvement run)
+- Replaced all `datetime.utcnow()` calls with timezone-aware `datetime.now(UTC)` across 76 files in app/, eco-track/, energy_seer/, fleet-mind/, forge-guard/, ops-vision/, projects/, quake-net/, risk-sense/, signal-forge/, social-pulse/, sport-cast/, sports-oracle/, suite-cast/, temporal-pulse/, threat-lens/, ticket-oracle/, and trade-sage/
+- Fixed ruff lint errors (UP037, B017) that were breaking CI: removed quoted type annotations, fixed blind exception assertions
+- Applied ruff format to 136 files for consistent code style throughout the codebase
+- Named all bare `except Exception:` clauses as `except Exception as exc:` to enable error inspection
+
+### Added (2026-12-15 — Reflective Lantern improvement run)
+- Extended API endpoint tests covering `/api/v1/version`, `/api/v1/drift`, `/api/v1/predict/batch` with parametrised hour-of-day and batch size assertions
+- Extended feature utility tests for encode_cyclical, zscore_feature, minmax_normalize, clip, lag, ratio, bin, rolling_max, difference, cumulative_sum, rank, and percentile functions
+- Extended monitoring tests for drift_severity, drift_trend, zscore_alert, degradation_severity, error_budget_remaining, and p_value_to_confidence
+
 ## [Unreleased] - 2026-10-09
 
 ### Added (2026-09-07 — Reflective Lantern improvement run)
