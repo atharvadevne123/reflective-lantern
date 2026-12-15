@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ def task_check_drift(**context) -> dict:
         "reason": f"AUC {breach_auc:.3f} below threshold {RETRAIN_THRESHOLD_AUC}"
         if should_retrain
         else "metrics healthy",
-        "checked_at": datetime.utcnow().isoformat(),
+        "checked_at": datetime.now(UTC).isoformat(),
     }
     logger.info("Drift/quality check: %s", result)
     return result

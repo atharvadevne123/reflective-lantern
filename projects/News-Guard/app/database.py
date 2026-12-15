@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -29,7 +29,7 @@ class PredictionLog(Base):
     credibility_score = Column(Float)
     feature_hash = Column(String(64))
     model_version = Column(String(32))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -40,7 +40,7 @@ class DriftLog(Base):
     ks_statistic = Column(Float)
     p_value = Column(Float)
     drift_detected = Column(Integer)
-    checked_at = Column(DateTime, default=datetime.utcnow)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def init_db() -> None:

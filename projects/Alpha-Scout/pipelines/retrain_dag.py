@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -21,13 +21,13 @@ except ImportError:
 def _retrain(**context) -> None:
     from app.model import prepare_training_data, save_model, train_model
 
-    logger.info("Retraining started at %s", datetime.utcnow().isoformat())
+    logger.info("Retraining started at %s", datetime.now(UTC).isoformat())
     X, y = prepare_training_data(n_tickers=5)
     pipe, metrics = train_model(X, y)
     save_model(pipe, metrics)
     logger.info("Retraining complete: %s", metrics)
     Path("retrain_history.json").write_text(
-        json.dumps({"timestamp": datetime.utcnow().isoformat(), **metrics})
+        json.dumps({"timestamp": datetime.now(UTC).isoformat(), **metrics})
     )
 
 

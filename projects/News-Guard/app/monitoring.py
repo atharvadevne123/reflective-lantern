@@ -1,7 +1,7 @@
 """Prediction logging and KS-drift detection for News-Guard."""
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from scipy.stats import ks_2samp
 from sqlalchemy.orm import Session
@@ -33,7 +33,7 @@ def compute_drift(reference: list[float], current: list[float]) -> dict:
 
 def get_recent_predictions(db: Session, hours: int = 24) -> list[float]:
     """Fetch fake_probability scores from recent predictions."""
-    since = datetime.utcnow() - timedelta(hours=hours)
+    since = datetime.now(UTC) - timedelta(hours=hours)
     rows = (
         db.query(PredictionLog.confidence)
         .filter(PredictionLog.created_at >= since)
@@ -55,7 +55,7 @@ def log_drift_check(
         ks_statistic=ks_statistic,
         p_value=p_value,
         drift_detected=int(drift_detected),
-        checked_at=datetime.utcnow(),
+        checked_at=datetime.now(UTC),
     )
     db.add(record)
     db.commit()

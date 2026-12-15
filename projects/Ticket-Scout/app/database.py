@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -35,7 +35,7 @@ class PredictionLog(Base):
     sla_breach_prob = Column(Float, nullable=False)
     resolution_hours_pred = Column(Float, nullable=False)
     confidence = Column(Float, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
     model_version = Column(String(32), nullable=True)
 
 
@@ -45,7 +45,7 @@ class DriftLog(Base):
     __tablename__ = "drift_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    checked_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
     feature = Column(String(64), nullable=False)
     ks_statistic = Column(Float, nullable=False)
     p_value = Column(Float, nullable=False)

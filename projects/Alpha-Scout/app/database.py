@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -33,7 +33,7 @@ class PredictionLog(Base):
     return_prediction = Column(Float, nullable=False)
     confidence = Column(Float, nullable=False)
     model_version = Column(String, default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -47,7 +47,7 @@ class DriftLog(Base):
     p_value = Column(Float, nullable=False)
     drift_detected = Column(Integer, nullable=False)  # 0 or 1
     sample_size = Column(Integer, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def init_db() -> None:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +72,7 @@ def _validate_model(**ctx) -> None:
 
 
 def _notify_completion(**ctx) -> None:
-    logger.info("Retraining pipeline completed at %s", datetime.utcnow().isoformat())
+    logger.info("Retraining pipeline completed at %s", datetime.now(UTC).isoformat())
 
 
 if _AIRFLOW_AVAILABLE:

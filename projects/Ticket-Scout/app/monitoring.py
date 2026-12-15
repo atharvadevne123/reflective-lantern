@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from scipy.stats import ks_2samp
@@ -146,7 +146,7 @@ def get_recent_predictions(db: Session, hours: int = 24) -> list[PredictionLog]:
     Returns:
         List of PredictionLog ORM objects.
     """
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     return db.query(PredictionLog).filter(PredictionLog.created_at >= cutoff).all()
 
 
