@@ -61,7 +61,7 @@ def predict_footprint(
         )
         idx = get_activity_index()
         idx.add([raw])
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to persist prediction or update FAISS index")
 
     cid = request.headers.get("X-Correlation-ID")

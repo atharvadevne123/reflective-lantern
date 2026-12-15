@@ -45,7 +45,7 @@ class ModelRegistry:
                 data = json.load(f)
             self._entries = {k: ModelEntry(**v) for k, v in data.items()}
             logger.info("Loaded %d entries from registry", len(self._entries))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to load model registry")
 
     def _save(self) -> None:
@@ -54,7 +54,7 @@ class ModelRegistry:
             self.registry_path.parent.mkdir(parents=True, exist_ok=True)
             with open(self.registry_path, "w") as f:
                 json.dump({k: asdict(v) for k, v in self._entries.items()}, f, indent=2)
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to save model registry")
 
     def register(

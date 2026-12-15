@@ -106,7 +106,7 @@ def get_recommendations(
                     co2_saving_kg=action["co2_saving_kg"],
                     effort=action["effort"],
                 ))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Error evaluating action %s", action_id)
 
     applicable.sort(key=lambda r: r.co2_saving_kg, reverse=True)

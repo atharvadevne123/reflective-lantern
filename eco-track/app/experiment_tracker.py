@@ -73,7 +73,7 @@ class ExperimentTracker:
         try:
             with open(self.log_path, "a") as f:
                 f.write(json.dumps(asdict(run)) + "\n")
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to write experiment run %s", run.run_id)
 
     def load_runs(self) -> list[dict[str, Any]]:
@@ -87,7 +87,7 @@ class ExperimentTracker:
                     line = line.strip()
                     if line:
                         runs.append(json.loads(line))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to load experiment runs")
         return runs
 

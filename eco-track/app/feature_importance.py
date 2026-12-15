@@ -36,7 +36,7 @@ def extract_feature_importances(
         try:
             if hasattr(sub_est, "feature_importances_"):
                 importances_list.append(sub_est.feature_importances_)
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Could not extract importances from %s", name)
 
     if not importances_list:

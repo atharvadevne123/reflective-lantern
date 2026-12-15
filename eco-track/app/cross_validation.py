@@ -50,7 +50,7 @@ def run_kfold_cv(
             r2_scores.append(r2_score(y_val, y_pred))
             mae_scores.append(mean_absolute_error(y_val, y_pred))
             rmse_scores.append(float(np.sqrt(mean_squared_error(y_val, y_pred))))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Fold %d failed", fold)
             continue
 

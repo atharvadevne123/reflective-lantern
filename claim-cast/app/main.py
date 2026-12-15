@@ -71,7 +71,7 @@ def health(db: Session = Depends(get_db)) -> HealthResponse:
     db_ok = True
     try:
         db.execute(__import__("sqlalchemy").text("SELECT 1"))
-    except Exception:
+    except Exception:  # noqa: BLE001
         db_ok = False
     return HealthResponse(
         status="ok", model_loaded=_model_loaded, db_connected=db_ok, version=MODEL_VERSION

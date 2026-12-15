@@ -83,7 +83,7 @@ def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
         yield db
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Database session error")
         db.rollback()
         raise

@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     create_tables()
     try:
         train_model()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Model training failed on startup")
     yield
     logger.info("Eco-Track shutting down")
@@ -201,7 +201,7 @@ def predict_footprint(
             )
         )
         db.commit()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to persist prediction for user %s", payload.user_id)
 
     cid = request.headers.get("X-Correlation-ID")

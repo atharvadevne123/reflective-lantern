@@ -288,7 +288,7 @@ def get_model_version() -> str:
             mtime = METRICS_PATH.stat().st_mtime
             dt = datetime.datetime.fromtimestamp(mtime)
             return dt.strftime("%Y%m%d_%H%M%S")
-        except Exception:
+        except Exception:  # noqa: BLE001
             pass
     return "unknown"
 

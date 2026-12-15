@@ -79,7 +79,7 @@ class ActivityIndex:
             with open(target, "wb") as f:
                 pickle.dump({"index": faiss.serialize_index(self.index), "records": self.records}, f)
             logger.info("FAISS index saved to %s", target)
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to save FAISS index")
 
     def load(self, path: Path | None = None) -> None:
@@ -93,7 +93,7 @@ class ActivityIndex:
             self.index = faiss.deserialize_index(data["index"])
             self.records = data["records"]
             logger.info("FAISS index loaded: %d records", len(self.records))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to load FAISS index; starting fresh")
             self._build_empty()
 

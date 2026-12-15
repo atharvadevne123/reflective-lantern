@@ -43,7 +43,7 @@ def seed(n: int = 100, seed_val: int = 42) -> None:
                     model_version=result["model_version"],
                 )
                 db.add(record)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 logger.exception("Failed to seed record for user %s", row["user_id"])
 
         db.commit()
