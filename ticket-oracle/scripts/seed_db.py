@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import random
 import sys
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -29,7 +29,7 @@ def seed(n: int = 500) -> None:
     Session = _get_session_factory()
 
     rng = random.Random(42)
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
 
     with Session() as session:
         for i in range(n):

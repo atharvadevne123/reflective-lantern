@@ -60,11 +60,11 @@ def test_latency_timer() -> None:
 
 
 def test_log_prediction(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.monitoring import log_prediction
 
-    log_prediction(db_session, "bldg-test", datetime.utcnow(), 15.5, 12.3)
+    log_prediction(db_session, "bldg-test", datetime.now(UTC), 15.5, 12.3)
     from app.database import PredictionLog
 
     count = db_session.query(PredictionLog).filter(PredictionLog.building_id == "bldg-test").count()
@@ -72,11 +72,11 @@ def test_log_prediction(db_session) -> None:
 
 
 def test_log_anomaly(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.monitoring import log_anomaly
 
-    log_anomaly(db_session, "bldg-test", datetime.utcnow(), 99.9, -0.6, 1, "critical")
+    log_anomaly(db_session, "bldg-test", datetime.now(UTC), 99.9, -0.6, 1, "critical")
     from app.database import AnomalyLog
 
     count = db_session.query(AnomalyLog).filter(AnomalyLog.building_id == "bldg-test").count()
@@ -124,7 +124,7 @@ def test_get_anomaly_stats_empty_db(db_session) -> None:
 
 
 def test_get_anomaly_stats_with_data(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog
     from app.monitoring import get_anomaly_stats
@@ -133,7 +133,7 @@ def test_get_anomaly_stats_with_data(db_session) -> None:
         severity = "critical" if is_anomaly else "none"
         entry = AnomalyLog(
             building_id=f"bldg-{i}",
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             consumption_kwh=10.0 + i,
             anomaly_score=-0.3 - i * 0.1,
             is_anomaly=is_anomaly,

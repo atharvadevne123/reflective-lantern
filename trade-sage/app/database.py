@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -51,7 +51,7 @@ class PredictionLog(Base):
     confidence = Column(Float, nullable=False)
     horizon_days = Column(Integer, nullable=False)
     features_json = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -62,7 +62,7 @@ class DriftLog(Base):
     ks_statistic = Column(Float, nullable=False)
     p_value = Column(Float, nullable=False)
     drift_detected = Column(Boolean, nullable=False)
-    checked_at = Column(DateTime, default=datetime.utcnow)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ModelMetrics(Base):
@@ -75,7 +75,7 @@ class ModelMetrics(Base):
     accuracy = Column(Float, nullable=True)
     n_features = Column(Integer, nullable=False)
     n_samples = Column(Integer, nullable=False)
-    recorded_at = Column(DateTime, default=datetime.utcnow)
+    recorded_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> Session:

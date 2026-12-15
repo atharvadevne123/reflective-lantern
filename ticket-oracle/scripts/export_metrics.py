@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -50,7 +50,7 @@ def export(out_path: str) -> None:
 
 
 def main() -> None:
-    ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     parser = argparse.ArgumentParser(description="Export Ticket-Oracle prediction log to CSV")
     parser.add_argument("--out", default=f"predictions_{ts}.csv", help="Output CSV path")
     args = parser.parse_args()

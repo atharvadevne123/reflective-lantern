@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -55,7 +55,7 @@ def generate_training_data(**context) -> None:
     from app.features import make_synthetic_dataset
 
     X, y_p, y_s = make_synthetic_dataset(
-        n_samples=2000, random_state=int(datetime.utcnow().timestamp())
+        n_samples=2000, random_state=int(datetime.now(UTC).timestamp())
     )
     context["ti"].xcom_push(key="n_samples", value=len(X))
     logger.info("training_data_generated", extra={"n_samples": len(X)})

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import shutil
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ def _load_training_data():
 
     from app.features import FEATURE_NAMES
 
-    rng = np.random.default_rng(int(datetime.utcnow().timestamp()) % 10000)
+    rng = np.random.default_rng(int(datetime.now(UTC).timestamp()) % 10000)
     n = 3000
     X = rng.standard_normal((n, len(FEATURE_NAMES)))
     score = 0.4 * X[:, 0] + 0.3 * X[:, 7] + 0.3 * rng.standard_normal(n)

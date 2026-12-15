@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 
 import httpx
 
@@ -43,7 +43,7 @@ def predict(
     """
     payload = {
         "building_id": building_id,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "hour": hour,
         "day_of_week": day_of_week,
         "month": month,

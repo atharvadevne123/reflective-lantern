@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 
@@ -12,7 +12,7 @@ from app.database import AnomalyLog, DriftLog, EnergyReading, PredictionLog
 def test_energy_reading_insert(db_session) -> None:
     r = EnergyReading(
         building_id="bldg-db-test",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         consumption_kwh=15.2,
         temperature_c=22.0,
         humidity_pct=55.0,
@@ -27,7 +27,7 @@ def test_energy_reading_insert(db_session) -> None:
 def test_prediction_log_insert(db_session) -> None:
     p = PredictionLog(
         building_id="bldg-db-test",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         predicted_kwh=18.5,
         latency_ms=12.3,
     )
@@ -40,7 +40,7 @@ def test_prediction_log_insert(db_session) -> None:
 def test_anomaly_log_insert(db_session) -> None:
     a = AnomalyLog(
         building_id="bldg-db-test",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         consumption_kwh=99.0,
         anomaly_score=-0.7,
         is_anomaly=1,
@@ -68,7 +68,7 @@ def test_query_by_building_id(db_session) -> None:
         db_session.add(
             EnergyReading(
                 building_id="query-test-bldg",
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 consumption_kwh=10.0 + i,
             )
         )
@@ -82,7 +82,7 @@ def test_query_by_building_id(db_session) -> None:
 def test_prediction_log_actual_kwh_nullable(db_session) -> None:
     p = PredictionLog(
         building_id="nullable-test",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         predicted_kwh=10.0,
         latency_ms=5.0,
         actual_kwh=None,
@@ -109,7 +109,7 @@ def test_drift_log_drift_detected_zero(db_session) -> None:
 def test_anomaly_log_severity_none(db_session) -> None:
     a = AnomalyLog(
         building_id="normal-bldg",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         consumption_kwh=12.0,
         anomaly_score=0.1,
         is_anomaly=0,
@@ -129,7 +129,7 @@ def test_get_predictions_by_building_empty(db_session) -> None:
 
 def test_get_predictions_by_building_filters(db_session) -> None:
     import uuid
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import PredictionLog, get_predictions_by_building
 
@@ -139,7 +139,7 @@ def test_get_predictions_by_building_filters(db_session) -> None:
     for bid in [bid_a, bid_a, bid_b]:
         entry = PredictionLog(
             building_id=bid,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             predicted_kwh=10.0,
             latency_ms=5.0,
         )
@@ -153,14 +153,14 @@ def test_get_predictions_by_building_filters(db_session) -> None:
 
 
 def test_get_predictions_by_building_limit(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import PredictionLog, get_predictions_by_building
 
     for i in range(5):
         entry = PredictionLog(
             building_id="bldg-limit",
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             predicted_kwh=float(i),
             latency_ms=1.0,
         )
@@ -178,13 +178,13 @@ def test_prediction_log_missing_building_returns_empty(db_session) -> None:
 
 
 def test_anomaly_log_stored_and_retrieved(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog
 
     entry = AnomalyLog(
         building_id="bldg-anomaly",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         consumption_kwh=95.0,
         anomaly_score=0.85,
         is_anomaly=True,
@@ -200,7 +200,7 @@ def test_anomaly_log_stored_and_retrieved(db_session) -> None:
 
 
 def test_drift_log_stored_and_retrieved(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import DriftLog
 
@@ -209,7 +209,7 @@ def test_drift_log_stored_and_retrieved(db_session) -> None:
         ks_statistic=0.42,
         p_value=0.02,
         drift_detected=True,
-        checked_at=datetime.utcnow(),
+        checked_at=datetime.now(UTC),
     )
     db_session.add(entry)
     db_session.commit()
@@ -223,7 +223,7 @@ def test_drift_log_stored_and_retrieved(db_session) -> None:
 @pytest.mark.parametrize("n", [1, 3, 5, 10])
 def test_prediction_log_multiple_buildings(db_session, n) -> None:
     import uuid
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import PredictionLog, get_predictions_by_building
 
@@ -232,7 +232,7 @@ def test_prediction_log_multiple_buildings(db_session, n) -> None:
         db_session.add(
             PredictionLog(
                 building_id=f"multi-{run_id}-building-{i}",
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 predicted_kwh=float(i * 2),
                 latency_ms=float(i),
             )
@@ -252,7 +252,7 @@ def test_get_recent_anomalies_empty(db_session) -> None:
 
 
 def test_get_recent_anomalies_returns_records(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog, get_recent_anomalies
 
@@ -260,7 +260,7 @@ def test_get_recent_anomalies_returns_records(db_session) -> None:
         db_session.add(
             AnomalyLog(
                 building_id="anomaly-query-bldg",
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 consumption_kwh=90.0 + i,
                 anomaly_score=0.9,
                 is_anomaly=1,
@@ -273,14 +273,14 @@ def test_get_recent_anomalies_returns_records(db_session) -> None:
 
 
 def test_get_recent_anomalies_severity_filter(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog, get_recent_anomalies
 
     db_session.add(
         AnomalyLog(
             building_id="severity-bldg",
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             consumption_kwh=80.0,
             anomaly_score=0.8,
             is_anomaly=1,
@@ -290,7 +290,7 @@ def test_get_recent_anomalies_severity_filter(db_session) -> None:
     db_session.add(
         AnomalyLog(
             building_id="severity-bldg",
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             consumption_kwh=95.0,
             anomaly_score=0.95,
             is_anomaly=1,
@@ -310,7 +310,7 @@ def test_count_anomalies_by_building_zero(db_session) -> None:
 
 
 def test_count_anomalies_by_building_positive(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog, count_anomalies_by_building
 
@@ -318,7 +318,7 @@ def test_count_anomalies_by_building_positive(db_session) -> None:
         db_session.add(
             AnomalyLog(
                 building_id="count-bldg",
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 consumption_kwh=88.0,
                 anomaly_score=0.88,
                 is_anomaly=1,
@@ -331,7 +331,7 @@ def test_count_anomalies_by_building_positive(db_session) -> None:
 
 @pytest.mark.parametrize("limit", [1, 2, 5])
 def test_get_recent_anomalies_limit(db_session, limit) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog, get_recent_anomalies
 
@@ -339,7 +339,7 @@ def test_get_recent_anomalies_limit(db_session, limit) -> None:
         db_session.add(
             AnomalyLog(
                 building_id="limit-anomaly-bldg",
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(UTC),
                 consumption_kwh=float(90 + i),
                 anomaly_score=0.9,
                 is_anomaly=1,
@@ -380,13 +380,13 @@ def test_model_metrics_can_be_created(db_session) -> None:
 
 
 def test_energy_reading_fields(db_session) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import EnergyReading
 
     r = EnergyReading(
         building_id="field-test",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         consumption_kwh=20.0,
         temperature_c=21.0,
         humidity_pct=50.0,
@@ -399,13 +399,13 @@ def test_energy_reading_fields(db_session) -> None:
 
 @pytest.mark.parametrize("severity", ["low", "medium", "high", "critical"])
 def test_anomaly_log_severity_field(db_session, severity) -> None:
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     from app.database import AnomalyLog
 
     log = AnomalyLog(
         building_id="sev-test",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         consumption_kwh=55.0,
         anomaly_score=0.7,
         is_anomaly=1,

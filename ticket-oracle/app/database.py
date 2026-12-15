@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -66,7 +66,7 @@ class PredictionLog(Base):
     estimated_resolution_hours = Column(Float, nullable=False)
     confidence = Column(Float, nullable=False)
     model_version = Column(String(32), nullable=False, default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
 
 class DriftLog(Base):
@@ -81,7 +81,7 @@ class DriftLog(Base):
     psi_value = Column(Float, nullable=True)
     drift_detected = Column(Boolean, nullable=False)
     sample_size = Column(Integer, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
 
 class ModelMetrics(Base):
@@ -98,7 +98,7 @@ class ModelMetrics(Base):
     n_samples = Column(Integer, nullable=False)
     promoted = Column(Boolean, nullable=False, default=False)
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
 
 def init_db() -> None:
