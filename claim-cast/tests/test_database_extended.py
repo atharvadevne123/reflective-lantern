@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
@@ -39,7 +39,7 @@ class TestClaimPredictionModel:
             severity_label="high",
             triage_priority=1,
             model_version="1.0.0",
-            created_at=datetime.utcnow(),
+            created_at=datetime.now(UTC),
         )
         db.add(record)
         db.commit()

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -24,7 +24,7 @@ def fetch_training_data() -> str:
     import pandas as pd
 
     logger.info("fetch_training_data: generating synthetic training batch")
-    rng = np.random.default_rng(int(datetime.utcnow().timestamp()))
+    rng = np.random.default_rng(int(datetime.now(UTC).timestamp()))
     n = 1000
     df = pd.DataFrame(
         {

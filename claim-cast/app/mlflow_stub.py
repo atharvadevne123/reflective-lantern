@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "file:./mlruns")
@@ -24,7 +24,7 @@ def start_run(run_name: str = "train") -> dict:
     run = {
         "run_id": f"stub_{len(_runs):04d}",
         "run_name": run_name,
-        "start_time": datetime.utcnow().isoformat(),
+        "start_time": datetime.now(UTC).isoformat(),
         "params": {},
         "metrics": {},
         "status": "RUNNING",
@@ -46,7 +46,7 @@ def log_metric(run: dict, key: str, value: float) -> None:
 def end_run(run: dict) -> None:
     """Mark the run as finished and persist to local JSONL log."""
     run["status"] = "FINISHED"
-    run["end_time"] = datetime.utcnow().isoformat()
+    run["end_time"] = datetime.now(UTC).isoformat()
     log_path = Path("mlflow_runs.jsonl")
     with log_path.open("a") as f:
         f.write(json.dumps(run) + "\n")

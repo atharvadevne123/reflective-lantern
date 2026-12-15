@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from scipy.stats import ks_2samp
@@ -41,7 +41,7 @@ def log_prediction(
         severity_label=severity_label,
         triage_priority=triage_priority,
         model_version=model_version,
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(UTC),
     )
     db.add(record)
     db.commit()
@@ -104,7 +104,7 @@ def log_drift(
         p_value=p_value,
         drift_detected=int(drift_detected),
         sample_size=sample_size,
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(UTC),
     )
     db.add(record)
     db.commit()

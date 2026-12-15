@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -33,7 +33,7 @@ class ClaimPrediction(Base):
     severity_label = Column(String, nullable=False)
     triage_priority = Column(Integer, nullable=False)
     model_version = Column(String, default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -47,7 +47,7 @@ class DriftLog(Base):
     p_value = Column(Float, nullable=False)
     drift_detected = Column(Integer, default=0)
     sample_size = Column(Integer, default=0)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db():
