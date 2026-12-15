@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -82,7 +82,7 @@ def run_ks_drift_check(
         p_value=float(p_val),
         drift_detected=int(drift),
         sample_size=len(sample_values),
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(UTC),
     )
     db.add(report)
     db.commit()

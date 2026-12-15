@@ -1,7 +1,7 @@
 """SQLAlchemy database models and session management."""
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
@@ -33,7 +33,7 @@ class EnergyReading(Base):
     __tablename__ = "energy_readings"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     meter_id = Column(String(64), index=True)
     consumption_kwh = Column(Float, nullable=False)
     temperature_c = Column(Float)
@@ -42,14 +42,14 @@ class EnergyReading(Base):
     day_of_week = Column(Integer)
     is_holiday = Column(Boolean, default=False)
     building_type = Column(String(32))
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class PredictionLog(Base):
     __tablename__ = "prediction_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     meter_id = Column(String(64))
     predicted_kwh = Column(Float)
     actual_kwh = Column(Float, nullable=True)
@@ -57,14 +57,14 @@ class PredictionLog(Base):
     features_used = Column(JSON)
     confidence_score = Column(Float)
     prediction_horizon_h = Column(Integer, default=1)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class AnomalyLog(Base):
     __tablename__ = "anomaly_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     meter_id = Column(String(64))
     consumption_kwh = Column(Float)
     anomaly_score = Column(Float)
@@ -72,21 +72,21 @@ class AnomalyLog(Base):
     anomaly_type = Column(String(32))
     severity = Column(String(16))
     details = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
     __tablename__ = "drift_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     feature_name = Column(String(64))
     ks_statistic = Column(Float)
     p_value = Column(Float)
     drift_detected = Column(Boolean)
     reference_mean = Column(Float)
     current_mean = Column(Float)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> None:

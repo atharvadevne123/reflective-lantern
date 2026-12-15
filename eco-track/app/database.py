@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -44,7 +44,7 @@ class ActivityRecord(Base):
     recycling_rate = Column(Float, default=0.0)
     predicted_co2_kg = Column(Float, nullable=True)
     sustainability_score = Column(Float, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     model_version = Column(String(16), default="1.0.0")
 
 
@@ -60,7 +60,7 @@ class PredictionLog(Base):
     sustainability_score = Column(Float)
     model_version = Column(String(16))
     latency_ms = Column(Float)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     extra = Column(Text, default="{}")
 
 
@@ -75,7 +75,7 @@ class DriftReport(Base):
     p_value = Column(Float)
     drift_detected = Column(Integer, default=0)
     sample_size = Column(Integer)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
 
 
 def get_db() -> Generator[Session, None, None]:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -78,7 +78,7 @@ class ModelRegistry:
         entry = ModelEntry(
             version=version,
             artifact_path=artifact_path,
-            registered_at=datetime.utcnow().isoformat(),
+            registered_at=datetime.now(UTC).isoformat(),
             metrics=metrics or {},
             tags=tags or [],
             is_active=False,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -128,7 +128,7 @@ def log_prediction(
         features_used=features_used,
         confidence_score=confidence_score,
         prediction_horizon_h=prediction_horizon_h,
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
     )
     db.add(record)
     db.commit()
@@ -150,7 +150,7 @@ def log_anomaly(
         anomaly_type=anomaly_result["anomaly_type"],
         severity=anomaly_result["severity"],
         details=str(anomaly_result),
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
     )
     db.add(record)
     db.commit()
@@ -170,7 +170,7 @@ def log_drift(db: Session, feature_results: dict[str, dict]) -> None:
             drift_detected=result["drift_detected"],
             reference_mean=float(np.mean(ref_vals)) if ref_vals else 0.0,
             current_mean=0.0,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
         )
         db.add(record)
     db.commit()
