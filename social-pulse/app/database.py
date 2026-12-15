@@ -120,7 +120,7 @@ def prediction_count(db: Session) -> int:
     return db.query(Prediction).count()
 
 
-def latest_training_run(db: Session) -> "TrainingRun | None":
+def latest_training_run(db: Session) -> TrainingRun | None:
     """Return the most recently started TrainingRun, or None if none exist.
 
     Args:

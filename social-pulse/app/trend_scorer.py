@@ -266,7 +266,7 @@ def weighted_avg_score(scores: list[TrendScore], weights: list[float] | None = N
     total_w = sum(weights)
     if total_w == 0:
         return avg_score(scores)
-    return sum(s.trend_score * w for s, w in zip(scores, weights)) / total_w
+    return sum(s.trend_score * w for s, w in zip(scores, weights, strict=False)) / total_w
 
 
 def get_trending_hashtags(

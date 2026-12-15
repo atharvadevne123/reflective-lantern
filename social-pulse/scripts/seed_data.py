@@ -26,7 +26,7 @@ def seed(n: int = 200) -> None:
     samples, labels = generate_synthetic_data(n=n)
     logger.info("Seeding %d predictions...", n)
     try:
-        for sample, label in zip(samples, labels):
+        for sample, label in zip(samples, labels, strict=False):
             log_prediction(
                 db=db,
                 request_id=str(uuid.uuid4()),

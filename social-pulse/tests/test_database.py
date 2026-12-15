@@ -72,7 +72,7 @@ class TestPredictionModel:
         db_session.add(p1)
         db_session.commit()
         db_session.add(p2)
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017
             db_session.commit()
 
     def test_created_at_default(self, db_session: Session) -> None:

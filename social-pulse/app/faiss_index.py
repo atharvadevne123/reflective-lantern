@@ -83,7 +83,7 @@ class PostIndex:
             distances, indices = self._index.search(q, k_actual)
             return [
                 SimilarPost(index=int(idx), distance=float(dist), metadata=self._metadata[idx])
-                for dist, idx in zip(distances[0], indices[0])
+                for dist, idx in zip(distances[0], indices[0], strict=False)
                 if idx >= 0
             ]
 
@@ -141,7 +141,7 @@ class PostIndex:
         """
         metas = metadatas or [{} for _ in vectors]
         added = 0
-        for vec, meta in zip(vectors, metas):
+        for vec, meta in zip(vectors, metas, strict=False):
             self.add(vec, metadata=meta)
             added += 1
         logger.info("bulk_add: inserted %d vectors", added)

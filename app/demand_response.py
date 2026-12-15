@@ -200,7 +200,7 @@ def schedule_dr_event(
     )
 
 
-def dr_event_duration_hours(event: "DREvent") -> float:
+def dr_event_duration_hours(event: DREvent) -> float:
     """Return the duration of a demand-response event in hours.
 
     A thin accessor that provides a uniform interface regardless of how the

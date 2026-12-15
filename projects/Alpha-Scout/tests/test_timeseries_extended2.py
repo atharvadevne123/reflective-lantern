@@ -41,7 +41,7 @@ class TestComputeExponentialSmoothing:
     def test_alpha_one_equals_original(self) -> None:
         s = self._make_series()
         result = compute_exponential_smoothing(s, alpha=1.0)
-        for i, (r, v) in enumerate(zip(result, s)):
+        for i, (r, v) in enumerate(zip(result, s, strict=False)):
             assert r == pytest.approx(v), f"index {i}"
 
     @pytest.mark.parametrize("alpha", [0.1, 0.5, 0.9])

@@ -310,8 +310,8 @@ def portfolio_availability(portfolio: DERPortfolio) -> float:
 
 
 def portfolio_capacity_kw(
-    portfolio: "DERPortfolio",
-    der_type: "DERType | None" = None,
+    portfolio: DERPortfolio,
+    der_type: DERType | None = None,
 ) -> float:
     """Return total rated capacity in kW across all (or filtered) DER units.
 

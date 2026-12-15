@@ -296,7 +296,7 @@ def generate_synthetic_data(n: int = 500) -> tuple[list[dict[str, Any]], list[in
     samples: list[dict[str, Any]] = []
     labels: list[int] = []
 
-    for i in range(n):
+    for _i in range(n):
         viral = int(rng.binomial(1, 0.25))
         hashtags = int(rng.poisson(3 if viral else 1))
         mentions = int(rng.poisson(1 if viral else 0.3))
@@ -328,7 +328,7 @@ def generate_synthetic_data(n: int = 500) -> tuple[list[dict[str, Any]], list[in
     return samples, labels
 
 
-def format_train_summary(result: "TrainResult") -> str:  # noqa: F821
+def format_train_summary(result: TrainResult) -> str:  # noqa: F821
     """Return a human-readable one-line summary of a training result.
 
     Args:

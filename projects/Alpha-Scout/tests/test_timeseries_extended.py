@@ -33,7 +33,7 @@ def test_exponential_smoothing_alpha_zero_keeps_first(price_series):
 
 def test_exponential_smoothing_alpha_one_equals_original(price_series):
     result = compute_exponential_smoothing(price_series, alpha=1.0)
-    for orig, smooth in zip(price_series, result):
+    for orig, smooth in zip(price_series, result, strict=False):
         assert orig == pytest.approx(smooth)
 
 

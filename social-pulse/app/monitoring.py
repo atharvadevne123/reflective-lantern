@@ -299,7 +299,7 @@ def get_prediction_percentiles(
     return result
 
 
-def recent_drift_count(db: "Session", limit: int = 100) -> int:  # noqa: F821
+def recent_drift_count(db: Session, limit: int = 100) -> int:  # noqa: F821
     """Return the number of drift records flagging actual drift in the most recent *limit* checks.
 
     Args:
