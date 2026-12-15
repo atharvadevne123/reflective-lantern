@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -146,8 +146,8 @@ def task_record_run(run_result: dict[str, float | bool], trigger: str = "schedul
         from app.database import RetrainingRun
 
         run = RetrainingRun(
-            started_at=datetime.utcnow(),
-            finished_at=datetime.utcnow(),
+            started_at=datetime.now(UTC),
+            finished_at=datetime.now(UTC),
             trigger=trigger,
             auc_before=run_result.get("auc_before"),
             auc_after=run_result.get("auc_after"),

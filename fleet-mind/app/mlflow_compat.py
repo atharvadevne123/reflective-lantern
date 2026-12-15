@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +52,7 @@ def log_training_run(
     else:
         entry = {
             "run_name": run_name,
-            "logged_at": datetime.utcnow().isoformat(),
+            "logged_at": datetime.now(UTC).isoformat(),
             "params": params,
             "metrics": metrics,
             "tags": tags or {},

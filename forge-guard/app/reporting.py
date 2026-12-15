@@ -9,7 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -34,7 +34,7 @@ def export_predictions_csv(
     Returns:
         A UTF-8 CSV string with header row included.
     """
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     logs = (
         db.query(PredictionLog)
         .filter(PredictionLog.timestamp >= cutoff)
@@ -97,7 +97,7 @@ def export_drift_reports_json(
     Returns:
         List of drift report dicts sorted newest-first.
     """
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     reports = (
         db.query(DriftReport)
         .filter(DriftReport.timestamp >= cutoff)
@@ -133,7 +133,7 @@ def prediction_summary_json(
     Returns:
         Dict with total, defect_count, defect_rate, and window_hours.
     """
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     logs = db.query(PredictionLog).filter(PredictionLog.timestamp >= cutoff).all()
     total = len(logs)
     defects = sum(1 for r in logs if r.prediction == 1)
@@ -142,7 +142,7 @@ def prediction_summary_json(
         "total": total,
         "defect_count": defects,
         "defect_rate": round(defects / total, 4) if total else 0.0,
-        "exported_at": datetime.utcnow().isoformat(),
+        "exported_at": datetime.now(UTC).isoformat(),
     }
 
 
@@ -162,7 +162,7 @@ def prediction_trend(
         List of dicts with 'window_start', 'window_end', 'total',
         'defect_count', and 'defect_rate' for each window.
     """
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
     results: list[dict[str, Any]] = []
     for i in range(windows):
         end = now - timedelta(hours=i * window_hours)

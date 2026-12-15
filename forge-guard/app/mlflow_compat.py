@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +36,7 @@ def log_run(metrics: dict[str, Any], params: dict[str, Any] | None = None) -> st
         pass
 
     # Fallback: write JSON manifest to mlruns/
-    run_id = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+    run_id = datetime.now(UTC).strftime("%Y%m%d_%H%M%S_%f")
     run_dir = MLFLOW_DIR / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     manifest = {"run_id": run_id, "metrics": metrics, "params": params or {}}

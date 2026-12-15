@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -54,7 +54,7 @@ def check_drift() -> list[dict]:
 def save_metrics_artifact(metrics: dict, output_dir: str = "/tmp/fleet_mind_artifacts") -> str:
     """Persist metrics as a JSON artifact."""
     Path(output_dir).mkdir(parents=True, exist_ok=True)
-    ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     path = f"{output_dir}/metrics_{ts}.json"
     with open(path, "w") as fh:
         json.dump(metrics, fh, indent=2)

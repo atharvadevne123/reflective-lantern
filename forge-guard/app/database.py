@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -32,7 +32,7 @@ class PredictionLog(Base):
     __tablename__ = "prediction_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False, index=True)
     temperature = Column(Float, nullable=False)
     pressure = Column(Float, nullable=False)
     vibration = Column(Float, nullable=False)
@@ -52,7 +52,7 @@ class DriftReport(Base):
     __tablename__ = "drift_reports"
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
     feature = Column(String(64), nullable=False)
     ks_statistic = Column(Float, nullable=False)
     p_value = Column(Float, nullable=False)
@@ -67,7 +67,7 @@ class RetrainingRun(Base):
     __tablename__ = "retraining_runs"
 
     id = Column(Integer, primary_key=True, index=True)
-    started_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    started_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
     finished_at = Column(DateTime, nullable=True)
     trigger = Column(String(32), nullable=False, default="scheduled")
     auc_before = Column(Float, nullable=True)

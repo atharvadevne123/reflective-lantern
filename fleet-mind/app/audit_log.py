@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ def log_prediction_request(
     _write_entry(
         {
             "event": "prediction_request",
-            "ts": datetime.utcnow().isoformat(),
+            "ts": datetime.now(UTC).isoformat(),
             "vehicle_id": vehicle_id,
             "client_ip": client_ip,
             "correlation_id": correlation_id,
@@ -69,7 +69,7 @@ def log_retrain_event(
     _write_entry(
         {
             "event": "model_retrain",
-            "ts": datetime.utcnow().isoformat(),
+            "ts": datetime.now(UTC).isoformat(),
             "triggered_by": triggered_by,
             "metrics": metrics,
             "correlation_id": correlation_id,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -55,7 +55,7 @@ def register_model(version: str, metrics: dict[str, float], model_path: str) -> 
     entries.append(
         {
             "version": version,
-            "trained_at": datetime.utcnow().isoformat(),
+            "trained_at": datetime.now(UTC).isoformat(),
             "metrics": metrics,
             "model_path": model_path,
         }

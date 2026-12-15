@@ -13,7 +13,7 @@ Implements the model-monitoring layer:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from scipy.stats import ks_2samp
@@ -91,7 +91,7 @@ def run_drift_check(
 
     Persists a DriftReport row for each feature and returns the results.
     """
-    cutoff = datetime.utcnow() - timedelta(hours=window_hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=window_hours)
     recent = (
         db.query(PredictionLog)
         .filter(PredictionLog.timestamp >= cutoff)
@@ -143,7 +143,7 @@ def run_drift_check(
 
 def defect_rate(db: Session, hours: int = 24) -> dict[str, Any]:
     """Return defect rate stats for the recent window."""
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     logs = db.query(PredictionLog).filter(PredictionLog.timestamp >= cutoff).all()
     if not logs:
         return {"total": 0, "defects": 0, "defect_rate": 0.0}
