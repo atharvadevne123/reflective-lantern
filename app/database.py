@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -27,7 +27,7 @@ class Prediction(Base):
     __tablename__ = "predictions"
 
     id = Column(Integer, primary_key=True, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     carrier = Column(String(64))
     distance_km = Column(Float)
     weight_kg = Column(Float)
@@ -45,7 +45,7 @@ class DriftLog(Base):
     __tablename__ = "drift_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
     checked_at = Column(DateTime, nullable=True)
     feature = Column(String(64))
     feature_name = Column(String(64))
@@ -61,7 +61,7 @@ class EnergyReading(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     building_id = Column(String(128), index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     consumption_kwh = Column(Float)
     temperature_c = Column(Float, nullable=True)
     humidity_pct = Column(Float, nullable=True)
@@ -76,7 +76,7 @@ class PredictionLog(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     building_id = Column(String(128), index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     predicted_kwh = Column(Float)
     actual_kwh = Column(Float, nullable=True)
     latency_ms = Column(Float, nullable=True)
@@ -90,7 +90,7 @@ class AnomalyLog(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     building_id = Column(String(128), index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
     consumption_kwh = Column(Float)
     anomaly_score = Column(Float)
     is_anomaly = Column(Integer)  # 0/1
@@ -103,7 +103,7 @@ class ModelMetrics(Base):
     __tablename__ = "model_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    recorded_at = Column(DateTime, default=datetime.utcnow)
+    recorded_at = Column(DateTime, default=lambda: datetime.now(UTC))
     model_version = Column(String(32))
     r2_mean = Column(Float, nullable=True)
     mae_kwh = Column(Float, nullable=True)
