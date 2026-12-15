@@ -225,7 +225,7 @@ def batch_add_properties(
         try:
             add_property(vec, meta)
             added += 1
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.warning("Failed to add vector %d to FAISS index", added)
     return added
 

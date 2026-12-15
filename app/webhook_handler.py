@@ -127,13 +127,13 @@ class WebhookHandler:
         for handler in self._handlers.get(event_type, []):
             try:
                 handler(event)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 logger.exception("Handler error for event '%s'", event_type)
 
         for handler in self._catch_all:
             try:
                 handler(event)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 logger.exception("Catch-all handler error for event '%s'", event_type)
 
         return event

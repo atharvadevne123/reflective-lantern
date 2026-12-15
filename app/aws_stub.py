@@ -273,7 +273,7 @@ def artefact_size_bytes(key: str, bucket: str = "") -> int:
     try:
         response = client.head_object(Bucket=_bucket, Key=key)
         return response.get("ContentLength", -1)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return -1
 
 

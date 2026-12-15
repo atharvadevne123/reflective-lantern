@@ -163,7 +163,7 @@ def run_check(name: str, fn: CheckFn) -> CheckResult:
 
     try:
         return fn()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return CheckResult(
             name=name,
             healthy=False,

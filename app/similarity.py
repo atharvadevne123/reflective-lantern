@@ -197,7 +197,7 @@ def batch_add(index: BuildingSimilarityIndex, profiles: list[tuple[str, list[flo
         try:
             index.add(building_id, profile)
             added += 1
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to add profile for building %s", building_id)
     return added
 

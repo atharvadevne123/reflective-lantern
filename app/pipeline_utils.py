@@ -402,7 +402,7 @@ def pipeline_feature_count(pipeline: Any) -> int:
         pass  # fall through to alternative lookup
     try:
         return len(pipeline[:-1].get_feature_names_out())
-    except Exception:
+    except Exception:  # noqa: BLE001
         return 0
 
 
