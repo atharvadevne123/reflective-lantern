@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -71,7 +71,7 @@ def run_retrain_pipeline(db_session: Any) -> dict[str, Any]:
     from app.model import save_model, train
 
     result: dict[str, Any] = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "retrained": False,
         "metrics": None,
         "reason": None,
@@ -115,7 +115,7 @@ def run_weekly_retrain(db_session: Any) -> dict[str, Any]:
     save_model(model, pipeline)
 
     return {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "retrained": True,
         "metrics": metrics,
         "reason": "scheduled_weekly",

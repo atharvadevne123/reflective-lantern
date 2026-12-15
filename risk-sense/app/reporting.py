@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -65,7 +65,7 @@ def generate_model_report(metrics: dict[str, Any]) -> str:
     """
     lines = [
         "=== Risk-Sense Model Report ===",
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}",
+        f"Generated: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         f"Training samples:  {metrics.get('n_samples', 'N/A')}",
         f"Positive rate:     {metrics.get('positive_rate', 0):.1%}",

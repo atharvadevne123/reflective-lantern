@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ def _load_fresh_data(**context) -> dict:
     """Simulate data loading from production DB — returns synthetic dataset stats."""
     from app.features import make_synthetic_dataset
 
-    df = make_synthetic_dataset(n_samples=2000, seed=int(datetime.utcnow().timestamp()) % 10000)
+    df = make_synthetic_dataset(n_samples=2000, seed=int(datetime.now(UTC).timestamp()) % 10000)
     stats = {
         "n_samples": len(df),
         "magnitude_mean": round(float(df["magnitude"].mean()), 3),

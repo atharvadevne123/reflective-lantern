@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -47,7 +47,7 @@ class SeismicEvent(Base):
     predicted_magnitude = Column(Float, nullable=False)
     aftershock_probability = Column(Float, nullable=True)
     model_version = Column(String(32), default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DriftLog(Base):
@@ -61,7 +61,7 @@ class DriftLog(Base):
     p_value = Column(Float, nullable=False)
     drift_detected = Column(Boolean, nullable=False)
     sample_size = Column(Integer, nullable=False)
-    checked_at = Column(DateTime, default=datetime.utcnow)
+    checked_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ModelMetrics(Base):
@@ -79,7 +79,7 @@ class ModelMetrics(Base):
     n_features = Column(Integer, nullable=False)
     n_samples = Column(Integer, nullable=False)
     notes = Column(Text, nullable=True)
-    trained_at = Column(DateTime, default=datetime.utcnow)
+    trained_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> Session:

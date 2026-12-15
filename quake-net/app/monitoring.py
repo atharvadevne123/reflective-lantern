@@ -6,7 +6,7 @@ import json
 import logging
 import os
 from collections import deque
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
 from typing import Any
@@ -120,7 +120,7 @@ def check_all_drift(db_session=None) -> list[dict[str, Any]]:
         drift = compute_drift(ref_data, current)
         drift["feature_name"] = feature
         drift["sample_size"] = len(current)
-        drift["checked_at"] = datetime.utcnow().isoformat()
+        drift["checked_at"] = datetime.now(UTC).isoformat()
         results.append(drift)
 
         if db_session is not None and drift.get("ks_statistic") is not None:

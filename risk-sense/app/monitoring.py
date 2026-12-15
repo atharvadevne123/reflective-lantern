@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -119,7 +119,7 @@ def log_prediction(
         num_open_accounts=features.get("num_open_accounts"),
         num_derogatory_marks=features.get("num_derogatory_marks"),
         annual_income=features.get("annual_income"),
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(UTC),
     )
     db_session.add(record)
     db_session.commit()
