@@ -172,7 +172,7 @@ def record_training_run(metrics: dict[str, Any], notes: str | None = None) -> bo
         )
         session.commit()
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         session.rollback()
         logger.exception("Failed to persist training metrics — model itself is unaffected")
         return False

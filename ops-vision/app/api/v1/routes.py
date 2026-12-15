@@ -136,7 +136,7 @@ def predict_endpoint(payload: MetricsPayload, db: Session = Depends(get_db)) -> 
     df = dataframe_from_dict(payload.model_dump())
     try:
         X = pipeline.transform(df)
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Feature transform failed")
         raise HTTPException(status_code=422, detail="Feature engineering failed") from None
 
@@ -167,7 +167,7 @@ def predict_endpoint(payload: MetricsPayload, db: Session = Depends(get_db)) -> 
                 "model_version": MODEL_VERSION,
             },
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to persist prediction — continuing")
 
     return PredictionResponse(
@@ -195,7 +195,7 @@ def health(db: Session = Depends(get_db)) -> HealthResponse:
     model_loaded = True
     try:
         _get_model()
-    except Exception:
+    except Exception:  # noqa: BLE001
         model_loaded = False
 
     return HealthResponse(
@@ -313,7 +313,7 @@ def predict_batch(
 
     try:
         X = pipeline.transform(combined)
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Batch feature transform failed")
         raise HTTPException(status_code=422, detail="Feature engineering failed") from None
 

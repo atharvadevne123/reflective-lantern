@@ -159,7 +159,7 @@ def deliver(subject: str, body: str, attachment: Path | None = None) -> str:
     try:
         if send_email(subject, body, attachment):
             return "emailed"
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Unexpected error while emailing — falling back to file")
 
     path = file_to_repo(subject, body, attachment)

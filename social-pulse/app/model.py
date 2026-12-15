@@ -179,7 +179,7 @@ def train(
     try:
         stat_transformer = TextStatTransformer()
         result.feature_names = stat_transformer.FEATURE_NAMES
-    except Exception:
+    except Exception:  # noqa: BLE001
         result.feature_names = []
 
     # Persist

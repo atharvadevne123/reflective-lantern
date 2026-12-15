@@ -141,7 +141,7 @@ def get_all_matches(limit: int = 100) -> list[dict]:
             }
             for r in rows
         ]
-    except Exception:
+    except Exception:  # noqa: BLE001
         return []
     finally:
         session.close()

@@ -73,7 +73,7 @@ def extract_pdf(data: bytes) -> tuple[list[str], dict[str, Any]]:
     for i, page in enumerate(reader.pages):
         try:
             pages.append(page.extract_text() or "")
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.warning("Failed to extract text from PDF page %d; using empty string", i + 1)
             pages.append("")
 

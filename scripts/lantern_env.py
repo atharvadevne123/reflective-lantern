@@ -281,7 +281,7 @@ def detect(use_cache: bool = True, cache_path: str | None = None) -> Capabilitie
     if use_cache and path.exists():
         try:
             return Capabilities(**json.loads(path.read_text()))
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.debug("Capability cache unreadable — re-probing")
 
     caps = Capabilities()

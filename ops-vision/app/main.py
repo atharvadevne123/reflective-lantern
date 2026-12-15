@@ -62,7 +62,7 @@ async def startup_event() -> None:
         from app.database import create_tables
 
         create_tables()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Database init failed — continuing without DB")
 
     try:
@@ -70,7 +70,7 @@ async def startup_event() -> None:
 
         _get_model()
         logger.info("Model warm-up complete")
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Model warm-up failed — will retry on first request")
 
 

@@ -131,7 +131,7 @@ async def health_check(db: Session = Depends(get_db)) -> HealthResponse:
     db_connected = True
     try:
         db.execute(__import__("sqlalchemy").text("SELECT 1"))
-    except Exception:
+    except Exception:  # noqa: BLE001
         db_connected = False
 
     return HealthResponse(

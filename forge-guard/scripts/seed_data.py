@@ -45,7 +45,7 @@ def seed(n_rows: int = 500, seed_val: int = 999, batch_size: int = 100) -> int:
                 logger.debug("Committed batch at row %d.", i + 1)
 
         logger.info("Seeded %d rows into prediction_logs.", inserted)
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Seed failed at row %d.", inserted)
         raise
     finally:

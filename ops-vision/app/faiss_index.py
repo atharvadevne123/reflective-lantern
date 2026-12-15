@@ -236,7 +236,7 @@ def get_runbook_index(runbooks_path: str = "data/runbooks/sample_runbooks.json")
             data = json.loads(Path(runbooks_path).read_text())
             runbooks = [Runbook(r["title"], r["content"], r["category"]) for r in data]
             _index_singleton.build(runbooks)
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Failed to load runbooks from %s — index empty", runbooks_path)
     return _index_singleton
 

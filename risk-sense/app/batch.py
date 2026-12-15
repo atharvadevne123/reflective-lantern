@@ -42,7 +42,7 @@ def batch_score(
             X = np.vstack(features_list)
             scores = predict_fn(model, X, pipeline)
             all_scores.extend(scores.tolist())
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.exception("Error scoring chunk %d; padding with NaN", i + 1)
             all_scores.extend([float("nan")] * len(chunk))
 

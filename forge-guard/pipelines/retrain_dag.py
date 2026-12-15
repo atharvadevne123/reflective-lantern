@@ -60,7 +60,7 @@ def task_extract_training_data() -> pd.DataFrame:
         )
         logger.info("Extracted %d records for retraining.", len(df))
         return df
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Data extraction failed — falling back to synthetic data.")
         from app.features import generate_synthetic_data
 
@@ -88,7 +88,7 @@ def task_check_drift() -> bool:
             logger.info("Drift detected on features: %s", [r.feature for r in drifted])
             return True
         return False
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.warning("Could not check drift — proceeding with scheduled retrain.")
         return True
 
@@ -156,7 +156,7 @@ def task_record_run(run_result: dict[str, float | bool], trigger: str = "schedul
         db.add(run)
         db.commit()
         db.close()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Could not record retraining run.")
 
 
@@ -182,7 +182,7 @@ def run_pipeline(trigger: str = "scheduled") -> None:
         from app.aws_stub import upload_model
 
         upload_model()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.debug("S3 upload unavailable — model kept local only.")
 
     logger.info(

@@ -83,7 +83,7 @@ def send_report(
         msg = build_message(subject, body, user, recipient, pdf_path=pdf_path)
         send_via_smtp(msg, user, password, recipient)
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 

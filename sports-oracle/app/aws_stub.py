@@ -29,7 +29,7 @@ def upload_model(local_path: Path, bucket: str, key: str) -> bool:
     except ImportError:
         logger.warning("boto3_not_installed_skipping_s3_upload")
         return False
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("s3_upload_failed", extra={"bucket": bucket, "key": key})
         return False
 
@@ -55,6 +55,6 @@ def download_model(bucket: str, key: str, local_path: Path) -> bool:
     except ImportError:
         logger.warning("boto3_not_installed_skipping_s3_download")
         return False
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("s3_download_failed")
         return False

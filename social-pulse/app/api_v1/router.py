@@ -71,7 +71,7 @@ def v1_predict(
             model_version=result.model_version,
             latency_ms=result.latency_ms,
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.warning("DB log failed for %s", request_id)
 
     return {

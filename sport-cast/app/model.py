@@ -84,7 +84,7 @@ def read_champion_auc() -> float:
     if CHAMPION_METRICS_PATH.exists():
         try:
             return float(json.loads(CHAMPION_METRICS_PATH.read_text()).get("auc_mean", 0.0))
-        except Exception:
+        except Exception:  # noqa: BLE001
             return 0.0
     return 0.0
 

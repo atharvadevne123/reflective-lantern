@@ -27,7 +27,7 @@ def extract_feature_names(pipeline) -> list[str]:
     try:
         ct = pipeline.named_steps["features"]
         return list(ct.get_feature_names_out())
-    except Exception:
+    except Exception:  # noqa: BLE001
         return []
 
 

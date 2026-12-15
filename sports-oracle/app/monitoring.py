@@ -75,7 +75,7 @@ def check_feature_drift(
 
         session.commit()
         logger.info("drift_check_complete", extra={"n_features": len(results)})
-    except Exception:
+    except Exception:  # noqa: BLE001
         session.rollback()
         logger.exception("drift_check_db_error")
     finally:
@@ -114,7 +114,7 @@ def log_prediction(
         )
         session.add(rec)
         session.commit()
-    except Exception:
+    except Exception:  # noqa: BLE001
         session.rollback()
         logger.exception("log_prediction_error")
     finally:
@@ -140,7 +140,7 @@ def get_recent_predictions(n: int = 100) -> list[dict]:
             }
             for r in rows
         ]
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("get_recent_predictions_error")
         return []
     finally:

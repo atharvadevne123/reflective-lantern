@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
         try:
             _model = load_model()
             logger.info("model_loaded_at_startup")
-        except Exception:
+        except Exception:  # noqa: BLE001
             logger.warning("model_load_failed_at_startup")
     else:
         logger.info("no_model_found_training_on_synthetic_data")
@@ -237,7 +237,7 @@ async def metrics(request: Request) -> MetricsResponse:
     m = read_metrics(METRICS_PATH)
     try:
         recent = get_recent_predictions(n=100)
-    except Exception:
+    except Exception:  # noqa: BLE001
         recent = []
     return MetricsResponse(
         model_version="1.0.0",

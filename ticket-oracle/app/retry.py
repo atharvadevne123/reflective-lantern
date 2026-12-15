@@ -105,6 +105,6 @@ class CircuitBreaker:
             result = fn(*args, **kwargs)
             self.record_success()
             return result
-        except Exception:
+        except Exception:  # noqa: BLE001
             self.record_failure()
             raise

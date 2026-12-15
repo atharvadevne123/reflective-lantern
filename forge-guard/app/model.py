@@ -110,7 +110,7 @@ def train_model(
         from app.mlflow_compat import log_run
 
         log_run(metrics, params={"cv_folds": cv_folds, "model_version": MODEL_VERSION})
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.debug("Experiment tracking unavailable — continuing.")
 
     try:
@@ -119,7 +119,7 @@ def train_model(
         healthy = X[y == 0]
         if len(healthy) >= 50:
             build_index(healthy.astype(np.float32))
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.debug("FAISS index build skipped.")
 
     return full_pipeline, metrics

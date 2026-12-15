@@ -54,7 +54,7 @@ def load_index() -> bool:
             return True
     except ImportError:
         logger.warning("faiss-cpu not installed — anomaly detection disabled.")
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to load FAISS index.")
     return False
 

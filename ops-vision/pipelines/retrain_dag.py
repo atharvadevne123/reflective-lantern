@@ -67,7 +67,7 @@ def fetch_training_data() -> tuple:
         df = pd.DataFrame(rows, columns=[*feature_cols, "is_incident"])
         return df[feature_cols], df["is_incident"]
 
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("DB fetch failed — using synthetic data")
         from app.model import generate_synthetic_data
 

@@ -178,7 +178,7 @@ async def health() -> HealthResponse:
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-    except Exception:
+    except Exception:  # noqa: BLE001
         database_reachable = False
         logger.warning('"Health check: database unreachable"')
 

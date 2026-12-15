@@ -134,7 +134,7 @@ def check_all_drift(db_session=None) -> list[dict[str, Any]]:
                 )
                 db_session.add(record)
                 db_session.commit()
-            except Exception:
+            except Exception:  # noqa: BLE001
                 db_session.rollback()
                 logger.exception("Failed to write drift log to DB")
 

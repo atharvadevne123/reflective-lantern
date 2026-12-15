@@ -42,7 +42,7 @@ def log_run(
     try:
         with MLFLOW_RUNS_PATH.open("a") as f:
             f.write(json.dumps(record) + "\n")
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.warning("mlflow_stub_write_failed", extra={"run_id": run_id})
     logger.info("mlflow_run_logged", extra={"run_id": run_id, "metrics": metrics})
     return run_id
@@ -69,6 +69,6 @@ def get_best_run(metric: str = "auc_mean") -> dict | None:
             if val > best_val:
                 best_val = val
                 best = record
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("mlflow_stub_read_failed")
     return best

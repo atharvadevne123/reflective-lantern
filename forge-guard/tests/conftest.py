@@ -58,7 +58,7 @@ def db_session() -> Generator[Session, None, None]:
             cleanup.query(DriftReport).delete()
             cleanup.query(RetrainingRun).delete()
             cleanup.commit()
-        except Exception:
+        except Exception:  # noqa: BLE001
             cleanup.rollback()
         finally:
             cleanup.close()

@@ -240,7 +240,7 @@ def predict_endpoint(
             model_version=result.model_version,
             latency_ms=result.latency_ms,
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.warning("Prediction logged but DB write failed for %s", request_id)
 
     return PredictResponse(

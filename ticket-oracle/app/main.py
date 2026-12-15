@@ -185,7 +185,7 @@ async def health(request: Request, db: Session = Depends(get_db)) -> dict[str, A
     try:
         db.execute(__import__("sqlalchemy").text("SELECT 1"))
         db_ok = True
-    except Exception:
+    except Exception:  # noqa: BLE001
         db_ok = False
     status = "healthy" if model_loaded and db_ok else "degraded"
     return {

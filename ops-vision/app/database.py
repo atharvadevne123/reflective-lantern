@@ -158,7 +158,7 @@ def get_db() -> Session:
     db = get_session_factory()()
     try:
         yield db
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Database session error — rolling back")
         db.rollback()
         raise
@@ -183,7 +183,7 @@ def ping_db() -> bool:
         with get_engine().connect() as conn:
             conn.execute(text("SELECT 1"))
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Database ping failed")
         return False
 

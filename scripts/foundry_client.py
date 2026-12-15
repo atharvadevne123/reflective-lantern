@@ -235,7 +235,7 @@ class FoundryClient:
             if not isinstance(data, list):
                 return []
             return [item["path"] for item in data if isinstance(item, dict) and "path" in item]
-        except Exception:
+        except Exception:  # noqa: BLE001
             return []
 
     def read_table(self, dataset_rid: str, branch: str = "master", format: str = "CSV") -> bytes:

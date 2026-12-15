@@ -23,7 +23,7 @@ def run_check(name: str, cmd: list) -> tuple[bool, float]:
     try:
         result = subprocess.run(cmd, capture_output=True)
         ok = result.returncode == 0
-    except Exception:
+    except Exception:  # noqa: BLE001
         ok = False
     elapsed = time.monotonic() - t0
     return ok, elapsed

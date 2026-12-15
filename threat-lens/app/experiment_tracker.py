@@ -72,7 +72,7 @@ class ExperimentTracker:
                         mlflow.set_tags(tags)
                 logger.info("Run logged to MLflow at %s", self.tracking_uri)
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # Tracking must never take down a training job.
                 logger.exception("MLflow logging failed; falling back to local file")
 

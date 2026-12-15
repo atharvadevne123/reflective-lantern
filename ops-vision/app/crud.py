@@ -28,7 +28,7 @@ def create_incident(db: Session, data: dict) -> Incident:
         db.refresh(incident)
         logger.info("Created incident id=%d service=%s", incident.id, incident.service_name)
         return incident
-    except Exception:
+    except Exception:  # noqa: BLE001
         db.rollback()
         logger.exception("Failed to create incident")
         raise
@@ -46,7 +46,7 @@ def get_incident(db: Session, incident_id: int) -> Incident | None:
     """
     try:
         return db.query(Incident).filter(Incident.id == incident_id).first()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to fetch incident id=%d", incident_id)
         raise
 
@@ -73,7 +73,7 @@ def list_incidents(
         if service_name:
             q = q.filter(Incident.service_name == service_name)
         return q.order_by(Incident.created_at.desc()).limit(limit).offset(offset).all()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to list incidents")
         raise
 
@@ -95,7 +95,7 @@ def create_prediction(db: Session, data: dict) -> Prediction:
         db.refresh(prediction)
         logger.info("Created prediction id=%d", prediction.id)
         return prediction
-    except Exception:
+    except Exception:  # noqa: BLE001
         db.rollback()
         logger.exception("Failed to create prediction")
         raise
@@ -112,7 +112,7 @@ def count_predictions(db: Session) -> int:
     """
     try:
         return db.query(func.count(Prediction.id)).scalar() or 0
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to count predictions")
         raise
 
@@ -133,7 +133,7 @@ def count_incidents_predicted(db: Session) -> int:
             .scalar()
             or 0
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to count predicted incidents")
         raise
 
@@ -150,7 +150,7 @@ def avg_confidence(db: Session) -> float:
     try:
         result = db.query(func.avg(Prediction.confidence)).scalar()
         return float(result) if result is not None else 0.0
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to compute avg confidence")
         raise
 
@@ -177,7 +177,7 @@ def create_drift_alert(db: Session, data: dict) -> DriftAlert:
             alert.drifted,
         )
         return alert
-    except Exception:
+    except Exception:  # noqa: BLE001
         db.rollback()
         logger.exception("Failed to create drift alert")
         raise
@@ -200,7 +200,7 @@ def count_drift_alerts_last_24h(db: Session) -> int:
             .scalar()
             or 0
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to count drift alerts")
         raise
 
@@ -228,7 +228,7 @@ def get_incidents_by_service(
             .limit(limit)
             .all()
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to get incidents for service=%s", service_name)
         raise
 
@@ -253,7 +253,7 @@ def delete_old_predictions(db: Session, older_than_days: int = 30) -> int:
         db.commit()
         logger.info("Deleted %d old predictions (cutoff=%s)", deleted, cutoff.date())
         return deleted
-    except Exception:
+    except Exception:  # noqa: BLE001
         db.rollback()
         logger.exception("Failed to delete old predictions")
         raise
@@ -274,7 +274,7 @@ def bulk_create_predictions(db: Session, items: list[dict]) -> int:
         db.commit()
         logger.info("Bulk inserted %d predictions", len(items))
         return len(items)
-    except Exception:
+    except Exception:  # noqa: BLE001
         db.rollback()
         logger.exception("Failed to bulk insert predictions")
         raise
@@ -292,7 +292,7 @@ def get_prediction_by_id(db: Session, prediction_id: int) -> Prediction | None:
     """
     try:
         return db.query(Prediction).filter(Prediction.id == prediction_id).first()
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to fetch prediction id=%d", prediction_id)
         raise
 
@@ -314,7 +314,7 @@ def count_predictions_by_service(db: Session, service_name: str) -> int:
             .scalar()
             or 0
         )
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.exception("Failed to count predictions for service=%s", service_name)
         raise
 

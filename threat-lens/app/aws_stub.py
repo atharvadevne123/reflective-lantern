@@ -66,7 +66,7 @@ class ModelArtifactStore:
                 boto3.client("s3").upload_file(str(local_path), self.bucket, key)
                 logger.info("Uploaded %s to s3://%s/%s", local_path, self.bucket, key)
                 return f"s3://{self.bucket}/{key}"
-            except Exception:
+            except Exception:  # noqa: BLE001
                 logger.exception("S3 upload failed; holding artefact in memory")
 
         self._memory[key] = local_path.read_bytes()
@@ -83,7 +83,7 @@ class ModelArtifactStore:
                 boto3.client("s3").download_file(self.bucket, key, str(dest))
                 logger.info("Downloaded s3://%s/%s to %s", self.bucket, key, dest)
                 return dest
-            except Exception:
+            except Exception:  # noqa: BLE001
                 logger.exception("S3 download failed; trying in-memory store")
 
         if key not in self._memory:
@@ -100,7 +100,7 @@ class ModelArtifactStore:
 
                 boto3.client("s3").head_object(Bucket=self.bucket, Key=key)
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return False
         return key in self._memory
 
@@ -114,6 +114,6 @@ class ModelArtifactStore:
                     Bucket=self.bucket, Prefix=self.prefix
                 )
                 return [o["Key"] for o in resp.get("Contents", [])]
-            except Exception:
+            except Exception:  # noqa: BLE001
                 logger.exception("S3 listing failed; returning in-memory keys")
         return sorted(self._memory)
