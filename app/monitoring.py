@@ -6,7 +6,7 @@ import logging
 import statistics
 import time
 from collections import deque
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from scipy.stats import ks_2samp
@@ -358,7 +358,7 @@ def log_prediction(
     if args and isinstance(args[0], str):
         # Energy domain: (db, building_id, timestamp, predicted_kwh, latency_ms)
         building_id = args[0]
-        ts = args[1] if len(args) > 1 else datetime.utcnow()
+        ts = args[1] if len(args) > 1 else datetime.now(UTC)
         predicted_kwh = float(args[2]) if len(args) > 2 else 0.0
         latency_ms = float(args[3]) if len(args) > 3 else None
         pred = PredictionLog(
@@ -374,7 +374,7 @@ def log_prediction(
 
     # Logistics domain
     pred = Prediction(
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(UTC),
         carrier=carrier,
         distance_km=distance_km,
         weight_kg=weight_kg,
