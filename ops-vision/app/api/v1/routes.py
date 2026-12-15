@@ -1,7 +1,7 @@
 """Versioned API v1 router for Ops-Vision."""
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -177,7 +177,7 @@ def predict_endpoint(payload: MetricsPayload, db: Session = Depends(get_db)) -> 
         confidence=confidence,
         model_version=MODEL_VERSION,
         runbook_hint=runbook_hint,
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
     )
 
 
@@ -268,7 +268,7 @@ def forecast_incident_rate() -> list[ForecastPoint]:
     if len(series) < 2:
         from datetime import timedelta
 
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         return [
             ForecastPoint(
                 timestamp=now + timedelta(hours=h),
@@ -281,7 +281,7 @@ def forecast_incident_rate() -> list[ForecastPoint]:
 
     forecaster = ExponentialSmoothingForecaster(horizon=24)
     forecaster.fit(series)
-    return forecaster.forecast(base_time=datetime.utcnow())
+    return forecaster.forecast(base_time=datetime.now(UTC))
 
 
 @router.post(
@@ -318,7 +318,7 @@ def predict_batch(
         raise HTTPException(status_code=422, detail="Feature engineering failed") from None
 
     preds, proba = predict(model, X)
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
 
     responses: list[PredictionResponse] = []
     for item, pred, conf in zip(request.items, preds, proba, strict=False):

@@ -2,7 +2,7 @@
 
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
@@ -98,7 +98,7 @@ class Incident(Base):
     disk_io_util_pct = Column(Float, nullable=False)
     is_incident = Column(Boolean, nullable=False)
     severity = Column(String(16), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
 
     # list_incidents() filters on service_name and orders by created_at, so the
     # composite index lets a single scan satisfy both halves of that query.
@@ -118,7 +118,7 @@ class Prediction(Base):
     predicted_severity = Column(String(16), nullable=True)
     confidence = Column(Float, nullable=False)
     model_version = Column(String(32), nullable=False, default="1.0.0")
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
 
     # count_incidents_predicted() aggregates on the incident flag;
     # delete_old_predictions() and per-service queries use service_name + created_at.
@@ -141,7 +141,7 @@ class DriftAlert(Base):
     reference_window = Column(String(32), nullable=False)
     current_window = Column(String(32), nullable=False)
     details = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), index=True)
 
     # count_drift_alerts_last_24h() filters on drifted AND a created_at range.
     __table_args__ = (Index("ix_drift_alerts_drifted_created", "drifted", "created_at"),)

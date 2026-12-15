@@ -1,6 +1,6 @@
 """Tests for Ops-Vision time-series forecasting module."""
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
@@ -23,7 +23,7 @@ class TestForecastToDicts:
 
     def _make_point(self, value: float = 1.0) -> ForecastPoint:
         return ForecastPoint(
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             value=value,
             lower_bound=0.0,
             upper_bound=value + 1.0,
@@ -58,7 +58,7 @@ class TestForecastPointToDict:
     def test_to_dict_returns_dict(self) -> None:
         """to_dict() returns a dict."""
         fp = ForecastPoint(
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             value=3.0,
             lower_bound=1.0,
             upper_bound=5.0,
@@ -68,7 +68,7 @@ class TestForecastPointToDict:
     def test_to_dict_has_timestamp_key(self) -> None:
         """to_dict() includes 'timestamp' key."""
         fp = ForecastPoint(
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             value=1.0,
             lower_bound=0.0,
             upper_bound=2.0,
@@ -91,7 +91,7 @@ class TestForecastPointToDict:
     def test_to_dict_value_matches(self, value: float) -> None:
         """to_dict() value key matches the ForecastPoint value."""
         fp = ForecastPoint(
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             value=value,
             lower_bound=0.0,
             upper_bound=value + 1.0,
@@ -101,7 +101,7 @@ class TestForecastPointToDict:
     def test_to_dict_has_all_keys(self) -> None:
         """to_dict() output has timestamp, value, lower_bound, upper_bound."""
         fp = ForecastPoint(
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(UTC),
             value=1.0,
             lower_bound=0.0,
             upper_bound=2.0,
@@ -150,22 +150,22 @@ class TestIncidentRateBuffer:
     def test_record_adds_entry(self) -> None:
         """record() appends one entry to the buffer."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 5)
+        buf.record(datetime.now(UTC), 5)
         assert len(buf.counts) == 1
 
     def test_old_entries_are_pruned(self) -> None:
         """Entries older than window_hours are removed."""
         buf = IncidentRateBuffer(window_hours=1)
-        old_ts = datetime.utcnow() - timedelta(hours=2)
+        old_ts = datetime.now(UTC) - timedelta(hours=2)
         buf.record(old_ts, 3)
-        buf.record(datetime.utcnow(), 1)
+        buf.record(datetime.now(UTC), 1)
         assert len(buf.counts) == 1
 
     def test_as_array_returns_ndarray(self) -> None:
         """as_array() returns a numpy ndarray."""
         buf = IncidentRateBuffer()
         for i in range(5):
-            buf.record(datetime.utcnow() + timedelta(hours=i), i)
+            buf.record(datetime.now(UTC) + timedelta(hours=i), i)
         arr = buf.as_array()
         assert isinstance(arr, np.ndarray)
 
@@ -195,14 +195,14 @@ class TestExponentialSmoothingForecaster:
         """forecast() returns exactly horizon points."""
         f = ExponentialSmoothingForecaster(horizon=12)
         f.fit(self._make_series())
-        points = f.forecast(datetime.utcnow())
+        points = f.forecast(datetime.now(UTC))
         assert len(points) == 12
 
     def test_forecast_returns_forecast_points(self) -> None:
         """Each forecast element is a ForecastPoint."""
         f = ExponentialSmoothingForecaster(horizon=5)
         f.fit(self._make_series())
-        points = f.forecast(datetime.utcnow())
+        points = f.forecast(datetime.now(UTC))
         for p in points:
             assert isinstance(p, ForecastPoint)
 
@@ -210,7 +210,7 @@ class TestExponentialSmoothingForecaster:
         """Forecast timestamps must be strictly increasing."""
         f = ExponentialSmoothingForecaster(horizon=10)
         f.fit(self._make_series())
-        base = datetime.utcnow()
+        base = datetime.now(UTC)
         points = f.forecast(base)
         for i in range(1, len(points)):
             assert points[i].timestamp > points[i - 1].timestamp
@@ -219,27 +219,27 @@ class TestExponentialSmoothingForecaster:
         """Each ForecastPoint must satisfy lower <= value <= upper."""
         f = ExponentialSmoothingForecaster(horizon=24)
         f.fit(self._make_series(trend=0.1))
-        for p in f.forecast(datetime.utcnow()):
+        for p in f.forecast(datetime.now(UTC)):
             assert p.lower_bound <= p.value <= p.upper_bound
 
     def test_values_are_non_negative(self) -> None:
         """Forecast values (incident rates) must be >= 0."""
         f = ExponentialSmoothingForecaster(horizon=24)
         f.fit(self._make_series())
-        for p in f.forecast(datetime.utcnow()):
+        for p in f.forecast(datetime.now(UTC)):
             assert p.value >= 0.0
 
     def test_forecast_raises_if_not_fitted(self) -> None:
         """forecast() raises RuntimeError if fit() was not called."""
         f = ExponentialSmoothingForecaster()
         with pytest.raises(RuntimeError, match="Forecaster must be fitted"):
-            f.forecast(datetime.utcnow())
+            f.forecast(datetime.now(UTC))
 
     def test_short_series_handled(self) -> None:
         """fit() handles a 1-element series without error."""
         f = ExponentialSmoothingForecaster(horizon=3)
         f.fit(np.array([5.0]))
-        points = f.forecast(datetime.utcnow())
+        points = f.forecast(datetime.now(UTC))
         assert len(points) == 3
 
     @pytest.mark.parametrize("horizon", [6, 12, 24])
@@ -247,7 +247,7 @@ class TestExponentialSmoothingForecaster:
         """Forecaster works for different horizon values."""
         f = ExponentialSmoothingForecaster(horizon=horizon)
         f.fit(self._make_series(n=50))
-        points = f.forecast(datetime.utcnow())
+        points = f.forecast(datetime.now(UTC))
         assert len(points) == horizon
 
 
@@ -257,8 +257,8 @@ class TestIncidentRateBufferProperties:
     def test_total_incidents_sums_counts(self) -> None:
         """total_incidents sums all counts in the buffer."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 3)
-        buf.record(datetime.utcnow() + timedelta(hours=1), 7)
+        buf.record(datetime.now(UTC), 3)
+        buf.record(datetime.now(UTC) + timedelta(hours=1), 7)
         assert buf.total_incidents == 10
 
     def test_total_incidents_zero_on_empty(self) -> None:
@@ -269,7 +269,7 @@ class TestIncidentRateBufferProperties:
     def test_window_span_zero_for_one_entry(self) -> None:
         """window_span_hours is 0.0 when fewer than 2 entries exist."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 1)
+        buf.record(datetime.now(UTC), 1)
         assert buf.window_span_hours == 0.0
 
     def test_window_span_correct_for_multiple_entries(self) -> None:
@@ -318,23 +318,23 @@ class TestIncidentRateBufferResetAndLen:
         """reset() removes all entries from the buffer."""
         buf = IncidentRateBuffer()
         for i in range(5):
-            buf.record(datetime.utcnow() + timedelta(hours=i), i + 1)
+            buf.record(datetime.now(UTC) + timedelta(hours=i), i + 1)
         buf.reset()
         assert len(buf.counts) == 0
 
     def test_reset_allows_new_records(self) -> None:
         """Buffer is usable after reset."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 3)
+        buf.record(datetime.now(UTC), 3)
         buf.reset()
-        buf.record(datetime.utcnow(), 7)
+        buf.record(datetime.now(UTC), 7)
         assert len(buf) == 1
 
     def test_len_reflects_count(self) -> None:
         """__len__ returns number of entries in the buffer."""
         buf = IncidentRateBuffer()
         for i in range(4):
-            buf.record(datetime.utcnow() + timedelta(hours=i), 1)
+            buf.record(datetime.now(UTC) + timedelta(hours=i), 1)
         assert len(buf) == 4
 
     def test_len_zero_on_empty_buffer(self) -> None:
@@ -345,7 +345,7 @@ class TestIncidentRateBufferResetAndLen:
     def test_len_decreases_after_reset(self) -> None:
         """__len__ returns 0 after reset."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 2)
+        buf.record(datetime.now(UTC), 2)
         buf.reset()
         assert len(buf) == 0
 
@@ -391,14 +391,14 @@ class TestIncidentRateBufferGetCountsSince:
     def test_returns_list(self) -> None:
         """get_counts_since() returns a list."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 3)
-        result = buf.get_counts_since(datetime.utcnow() - timedelta(hours=1))
+        buf.record(datetime.now(UTC), 3)
+        result = buf.get_counts_since(datetime.now(UTC) - timedelta(hours=1))
         assert isinstance(result, list)
 
     def test_filters_old_entries(self) -> None:
         """get_counts_since() excludes entries before the cutoff."""
         buf = IncidentRateBuffer()
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         buf.record(now - timedelta(hours=5), 10)
         buf.record(now, 3)
         result = buf.get_counts_since(now - timedelta(hours=1))
@@ -408,7 +408,7 @@ class TestIncidentRateBufferGetCountsSince:
     def test_returns_sorted_by_timestamp(self) -> None:
         """get_counts_since() returns entries sorted by timestamp."""
         buf = IncidentRateBuffer()
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         buf.record(now + timedelta(hours=2), 5)
         buf.record(now, 1)
         buf.record(now + timedelta(hours=1), 3)
@@ -419,13 +419,13 @@ class TestIncidentRateBufferGetCountsSince:
     def test_empty_buffer_returns_empty(self) -> None:
         """get_counts_since() on empty buffer returns []."""
         buf = IncidentRateBuffer()
-        assert buf.get_counts_since(datetime.utcnow()) == []
+        assert buf.get_counts_since(datetime.now(UTC)) == []
 
     @pytest.mark.parametrize("hours_back", [1, 6, 12, 24])
     def test_cutoff_hours_parametrized(self, hours_back: int) -> None:
         """get_counts_since() with varying cutoffs returns only recent entries."""
         buf = IncidentRateBuffer()
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         buf.record(now - timedelta(hours=hours_back + 1), 100)
         buf.record(now - timedelta(hours=1), 5)
         cutoff = now - timedelta(hours=hours_back)
@@ -444,7 +444,7 @@ class TestIncidentRateBufferRepr:
     def test_repr_contains_len(self) -> None:
         """repr includes the current buffer length."""
         buf = IncidentRateBuffer()
-        buf.record(datetime.utcnow(), 3)
+        buf.record(datetime.now(UTC), 3)
         assert "1" in repr(buf)
 
     def test_repr_contains_window_hours(self) -> None:
@@ -483,7 +483,7 @@ class TestExponentialSmoothingParametrized:
         forecaster = ExponentialSmoothingForecaster(horizon=horizon)
         series = np.array([1.0, 2.0, 1.5, 3.0, 2.0, 1.0, 2.5], dtype=float)
         forecaster.fit(series)
-        points = forecaster.forecast(base_time=datetime.utcnow())
+        points = forecaster.forecast(base_time=datetime.now(UTC))
         assert len(points) == horizon
 
     @pytest.mark.parametrize("alpha", [0.1, 0.3, 0.5, 0.9])
@@ -492,7 +492,7 @@ class TestExponentialSmoothingParametrized:
         forecaster = ExponentialSmoothingForecaster(horizon=6, alpha=alpha)
         series = np.array([2.0, 3.0, 2.5, 4.0, 3.0, 2.0], dtype=float)
         forecaster.fit(series)
-        points = forecaster.forecast(base_time=datetime.utcnow())
+        points = forecaster.forecast(base_time=datetime.now(UTC))
         assert all(isinstance(p, ForecastPoint) for p in points)
 
     @pytest.mark.parametrize("n_points", [2, 5, 10, 20])
@@ -501,7 +501,7 @@ class TestExponentialSmoothingParametrized:
         forecaster = ExponentialSmoothingForecaster(horizon=n_points)
         series = np.ones(10, dtype=float)
         forecaster.fit(series)
-        points = forecaster.forecast(base_time=datetime.utcnow())
+        points = forecaster.forecast(base_time=datetime.now(UTC))
         timestamps = [p.timestamp for p in points]
         assert all(t1 < t2 for t1, t2 in zip(timestamps[:-1], timestamps[1:], strict=False))
 
@@ -509,7 +509,7 @@ class TestExponentialSmoothingParametrized:
     def test_buffer_records_correct_count(self, incident_count: int) -> None:
         """IncidentRateBuffer records the right sum across intervals."""
         buf = IncidentRateBuffer()
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         buf.record(now, incident_count)
         arr = buf.as_array()
         assert arr.sum() == incident_count

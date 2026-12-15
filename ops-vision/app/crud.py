@@ -1,7 +1,7 @@
 """CRUD operations for Incidents, Predictions, and DriftAlerts."""
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -193,7 +193,7 @@ def count_drift_alerts_last_24h(db: Session) -> int:
         Integer count.
     """
     try:
-        since = datetime.utcnow() - timedelta(hours=24)
+        since = datetime.now(UTC) - timedelta(hours=24)
         return (
             db.query(func.count(DriftAlert.id))
             .filter(DriftAlert.created_at >= since, DriftAlert.drifted.is_(True))
@@ -244,7 +244,7 @@ def delete_old_predictions(db: Session, older_than_days: int = 30) -> int:
         Number of rows deleted.
     """
     try:
-        cutoff = datetime.utcnow() - timedelta(days=older_than_days)
+        cutoff = datetime.now(UTC) - timedelta(days=older_than_days)
         deleted = (
             db.query(Prediction)
             .filter(Prediction.created_at < cutoff)

@@ -518,7 +518,7 @@ class TestDriftMonitorDriftSummary:
     """Tests for DriftMonitor.drift_summary()."""
 
     def _make_results(self, drifted_flags: list[bool]) -> list[DriftResult]:
-        from datetime import datetime
+        from datetime import UTC, datetime
 
         from app.monitoring import FEATURE_COLS
 
@@ -531,7 +531,7 @@ class TestDriftMonitorDriftSummary:
                     ks_statistic=0.3 if flag else 0.05,
                     p_value=0.01 if flag else 0.5,
                     drifted=flag,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(UTC),
                 )
             )
         return results
@@ -574,7 +574,7 @@ class TestDriftMonitorRates:
     """Parametrized tests for DriftMonitor.drift_rate() and boundary conditions."""
 
     def _make_results(self, drifted_flags: list[bool]) -> list[DriftResult]:
-        from datetime import datetime
+        from datetime import UTC, datetime
 
         results = []
         for i, flag in enumerate(drifted_flags):
@@ -585,7 +585,7 @@ class TestDriftMonitorRates:
                     ks_statistic=0.3 if flag else 0.05,
                     p_value=0.01 if flag else 0.5,
                     drifted=flag,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(UTC),
                 )
             )
         return results
