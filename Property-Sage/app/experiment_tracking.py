@@ -11,7 +11,7 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +43,7 @@ def log_run(
     record: dict[str, Any] = {
         "run_id": run_id,
         "experiment_name": experiment_name,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "params": params,
         "metrics": metrics,
         "tags": tags or {},

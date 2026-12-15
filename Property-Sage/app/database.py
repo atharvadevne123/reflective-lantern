@@ -3,7 +3,7 @@
 import logging
 import os
 from collections.abc import Generator
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -41,7 +41,7 @@ class Prediction(Base):
     predicted_price: float = Column(Float, nullable=False)
     predicted_rental_yield: float = Column(Float, nullable=False)
     confidence_score: float = Column(Float, nullable=True)
-    created_at: datetime = Column(DateTime, default=datetime.utcnow)
+    created_at: datetime = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ModelMetrics(Base):
@@ -56,7 +56,7 @@ class ModelMetrics(Base):
     rmse: float = Column(Float, nullable=True)
     mae: float = Column(Float, nullable=True)
     n_features: int = Column(Integer, nullable=True)
-    trained_at: datetime = Column(DateTime, default=datetime.utcnow)
+    trained_at: datetime = Column(DateTime, default=lambda: datetime.now(UTC))
     notes: str = Column(Text, nullable=True)
 
 
@@ -70,7 +70,7 @@ class DriftLog(Base):
     ks_statistic: float = Column(Float, nullable=False)
     p_value: float = Column(Float, nullable=False)
     drift_detected: int = Column(Integer, nullable=False)
-    checked_at: datetime = Column(DateTime, default=datetime.utcnow)
+    checked_at: datetime = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 def get_db() -> Generator[Session, None, None]:

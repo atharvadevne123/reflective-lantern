@@ -5,7 +5,7 @@ recent predictions against a reference window collected at training time.
 """
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -112,7 +112,7 @@ def check_prediction_drift(db: Session) -> dict[str, Any]:
     Returns:
         Dict with status, drift_detected flag, and per-feature check results.
     """
-    since = datetime.utcnow() - timedelta(hours=24)
+    since = datetime.now(UTC) - timedelta(hours=24)
     recent = db.query(Prediction).filter(Prediction.created_at >= since).all()
 
     if not recent:
@@ -155,7 +155,7 @@ def get_prediction_stats(db: Session) -> dict[str, Any]:
         Dict with total count, last-24h count, and averages of price and yield.
     """
     total = db.query(Prediction).count()
-    since = datetime.utcnow() - timedelta(hours=24)
+    since = datetime.now(UTC) - timedelta(hours=24)
     last_24h = db.query(Prediction).filter(Prediction.created_at >= since).count()
 
     recent = db.query(Prediction).filter(Prediction.created_at >= since).all()

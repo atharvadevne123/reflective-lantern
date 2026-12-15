@@ -3,7 +3,7 @@
 import json
 import logging
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.features import generate_synthetic_data
@@ -29,7 +29,7 @@ def run_retrain_pipeline(
     drift_results: list[dict] | None = None,
 ) -> dict:
     """Full retraining pipeline: generate data, train, evaluate, log."""
-    started_at = datetime.utcnow().isoformat()
+    started_at = datetime.now(UTC).isoformat()
     logger.info("Retraining pipeline started at %s", started_at)
 
     if drift_results and not should_retrain(drift_results):
@@ -39,7 +39,7 @@ def run_retrain_pipeline(
     X, y_price, y_rental = generate_synthetic_data(n=n_samples)
     metrics = train_model(X, y_price, y_rental)
 
-    finished_at = datetime.utcnow().isoformat()
+    finished_at = datetime.now(UTC).isoformat()
     record = {
         "status": "completed",
         "started_at": started_at,
