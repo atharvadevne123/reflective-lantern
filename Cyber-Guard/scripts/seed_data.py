@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 # Running this file directly puts scripts/ on sys.path, not the project root,
@@ -47,7 +47,7 @@ def seed(
         Counts of the rows written, keyed by window.
     """
     settings = get_settings()
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
     ref_ts = now - timedelta(days=settings.reference_window_days + 3)
     recent_ts = now - timedelta(hours=2)
 

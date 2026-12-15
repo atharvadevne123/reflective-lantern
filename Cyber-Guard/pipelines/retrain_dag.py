@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ def _fetch_recent_predictions(**context) -> dict:
     with Session() as db:
         from app.database import PredictionLog
 
-        since = datetime.utcnow() - timedelta(days=7)
+        since = datetime.now(UTC) - timedelta(days=7)
         rows = db.query(PredictionLog).filter(PredictionLog.timestamp >= since).all()
         logger.info("fetched %d rows for retraining", len(rows))
         return {"row_count": len(rows)}

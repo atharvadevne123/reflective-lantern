@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from scipy.stats import ks_2samp
@@ -99,8 +99,8 @@ def run_drift_check(db: Session) -> dict[str, Any]:
     Returns:
         The drift result from :func:`compute_drift`.
     """
-    cutoff = datetime.utcnow() - timedelta(days=REFERENCE_WINDOW_DAYS)
-    recent = datetime.utcnow() - timedelta(hours=24)
+    cutoff = datetime.now(UTC) - timedelta(days=REFERENCE_WINDOW_DAYS)
+    recent = datetime.now(UTC) - timedelta(hours=24)
 
     ref_rows = (
         db.query(PredictionLog.src_bytes).filter(PredictionLog.timestamp < cutoff).limit(500).all()
@@ -136,7 +136,7 @@ def get_prediction_stats(db: Session, hours: int = 24) -> dict[str, Any]:
         A dict with ``total``, ``hours``, ``class_counts`` and, when at least
         one row matched, ``avg_confidence``.
     """
-    since = datetime.utcnow() - timedelta(hours=hours)
+    since = datetime.now(UTC) - timedelta(hours=hours)
     rows = db.query(PredictionLog).filter(PredictionLog.timestamp >= since).all()
 
     if not rows:
