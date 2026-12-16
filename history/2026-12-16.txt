@@ -1,0 +1,65 @@
+155a985 style: fix ruff import sorting and unused import warnings
+3b11538 test(60/60): add extended2 tests for data_augmentation module
+dfff219 test(59/60): add extended2 tests for baseline_calculator module
+6bb1d8c test(58/60): add extended2 tests for recommendation module
+2bbc0d5 test(57/60): add extended2 tests for data_quality module
+4f519a3 test(56/60): add extended2 tests for similarity module
+430548e test(55/60): add extended2 tests for validation_utils module
+1f65cb7 test(54/60): add extended2 tests for collection_utils module
+c690e49 test(53/60): add extended2 tests for date_utils module
+ee4301f test(52/60): add extended2 tests for string_utils module
+e05ce0c test(51/60): add extended2 tests for stats_utils module
+0f82ff0 test(50/60): add extended2 tests for anomaly detection module
+6318d00 test(49/60): add extended2 tests for rate_calculator module
+700908c test(48/60): add extended2 tests for hvac_estimator module
+5df1417 test(47/60): add extended2 tests for investment module
+cd3a690 test(46/60): add extended2 tests for lighting_efficiency module
+5524a1e test(45/60): add extended2 tests for time_series module
+b250368 test(44/60): add extended2 tests for trend_analysis module
+165b5fe test(43/60): add extended2 tests for battery_storage module
+904bd1e test(42/60): add extended2 tests for energy_budget module
+03b6f26 test(41/60): add extended2 tests for distributed_energy module
+e9a668d test(40/60): add extended2 tests for demand_forecaster module
+8b7053a test(39/60): add extended2 tests for energy_label module
+471ebaa test(38/60): add extended2 tests for carbon_budget module
+ba167df test(37/60): add extended2 tests for occupancy_model module
+2ed03f5 test(36/60): add extended2 tests for power_quality module
+e99f48f test(35/60): add extended2 tests for energy_storage_degradation module
+c4fd72b test(34/60): add extended2 tests for roi_calculator module
+0e6ddea test(33/60): add extended2 tests for weather_normalization module
+a20523f test(32/60): add extended2 tests for thermal_comfort module
+1756fee test(31/60): add extended2 tests for tariff module
+3ed35ee test(30/60): add extended2 tests for voltage_drop module
+30e4982 test(29/60): add extended2 tests for solar_pv module
+250764b test(28/60): add extended2 tests for wind_power module
+bcd1908 test(27/60): add extended2 tests for energy_poverty module
+f90cb8c test(26/60): add extended2 tests for energy_benchmark module
+bd01cdc test(25/60): add extended2 tests for energy_audit module
+faf7c8c test(24/60): add extended2 tests for grid_balancing module
+e2887ea test(23/60): add extended2 tests for load_profile module
+902d0a6 test(22/60): add extended2 tests for insulation_calculator module
+2c1ff92 test(21/60): add extended2 tests for flexibility_score module
+9809454 test(20/60): add extended2 tests for ev_charging module
+2270757 test(19/60): add extended2 tests for cogeneration module
+c58d16a test(18/60): add extended2 tests for solar module
+18a860d test(17/60): add extended2 tests for peak_shaving module
+eeb341f test(16/60): add extended2 tests for renewable_curtailment module
+9bccd2d test(15/60): add extended2 tests for peak_demand module
+efdd2dd test(14/60): add extended2 tests for energy_intensity module
+c7116bd test(13/60): add extended2 tests for emissions_factor module
+7a22718 test(12/60): add extended2 tests for grid_stability module
+e9b00e0 test(11/60): add extended2 tests for water_heating module
+85332e4 test(10/60): add extended2 tests for tidal_power module
+9280a66 test(9/60): add extended2 tests for geothermal module
+a236c70 test(8/60): add extended2 tests for heat_pump module
+adf8f0e test(7/60): add extended2 tests for fuel_cell module
+48981de test(5/60): add extended2 tests for carbon module helpers
+96e704f test(4/60): add extended2 tests for BatterySpec and dispatch helpers
+f289403 fix(3/60): fix Cyber-Guard test fixtures missing protocol_type/service/flag columns
+33e99c3 fix(2/60): fix apply_elasticity to return base_demand on invalid prices
+ec148ae fix(1/60): fix ruff lint errors across app and eco-track modules
+79192cb log: innovation 2026-12-16 - Alpha-Forge
+bb6d0c3 chore: mark email status as network_blocked in run history
+Mode: IMPROVEMENT
+Commits: 60
+Date: 2026-12-16
