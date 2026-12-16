@@ -90,11 +90,11 @@ def apply_elasticity(
     Returns
     -------
     float
-        Projected demand at *new_price*.  Returns 0.0 if either price
+        Projected demand at *new_price*.  Returns ``base_demand`` if either price
         is non-positive (undefined elasticity model for zero or negative prices).
     """
     if base_price <= 0.0 or new_price <= 0.0:
-        return 0.0
+        return base_demand
     ratio = new_price / base_price
     return base_demand * (ratio**elasticity)
 
