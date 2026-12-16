@@ -7,8 +7,8 @@ import pytest
 from app.carbon import (
     annual_emission_estimate,
     carbon_budget_remaining,
-    carbon_score,
     carbon_savings,
+    carbon_score,
     co2_kg_to_tonnes,
     compare_regions,
     kwh_to_co2_kg,

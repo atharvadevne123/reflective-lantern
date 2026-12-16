@@ -1,14 +1,13 @@
 """Extended tests for collection_utils module."""
-import pytest
 from app.collection_utils import (
     chunk,
+    first_or_default,
     flatten,
     frequency_map,
     group_by,
-    unique_ordered,
-    sliding_window,
     partition,
-    first_or_default,
+    sliding_window,
+    unique_ordered,
 )
 
 

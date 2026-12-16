@@ -1,10 +1,11 @@
 """Extended tests for baseline_calculator module."""
 import pytest
+
 from app.baseline_calculator import (
-    mean_baseline,
-    energy_savings,
-    normalised_savings_percent,
     adjusted_baseline,
+    energy_savings,
+    mean_baseline,
+    normalised_savings_percent,
 )
 
 

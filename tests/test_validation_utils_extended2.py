@@ -1,14 +1,15 @@
 """Extended tests for validation_utils module."""
 import pytest
+
 from app.validation_utils import (
+    is_non_empty_string,
     is_valid_email,
     is_valid_ipv4,
     is_valid_percentage,
-    validate_positive,
-    validate_non_negative,
-    validate_range,
-    is_non_empty_string,
     is_valid_port,
+    validate_non_negative,
+    validate_positive,
+    validate_range,
 )
 
 

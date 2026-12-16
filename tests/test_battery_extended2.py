@@ -7,7 +7,6 @@ import pytest
 from app.battery import (
     BatterySpec,
     break_even_cycles,
-    demand_charge_saving,
     required_capacity_kwh,
     round_trip_losses_kwh,
     usable_capacity_kwh,

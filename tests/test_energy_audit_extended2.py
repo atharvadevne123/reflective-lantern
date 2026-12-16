@@ -1,7 +1,11 @@
 """Extended tests (batch 2) for app.energy_audit."""
 import pytest
 
-from app.energy_audit import audit_savings_estimate, end_use_percentage, energy_use_intensity, opportunity_payback
+from app.energy_audit import (
+    end_use_percentage,
+    energy_use_intensity,
+    opportunity_payback,
+)
 
 
 class TestEnergyUseIntensity:

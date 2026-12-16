@@ -1,10 +1,11 @@
 """Extended tests for anomaly detection module."""
 import pytest
+
 from app.anomaly import (
-    compute_z_score,
-    compute_severity,
     anomaly_rate,
     anomaly_summary,
+    compute_severity,
+    compute_z_score,
     flag_z_score_outliers,
 )
 

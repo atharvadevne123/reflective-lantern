@@ -1,13 +1,14 @@
 """Extended tests for similarity module."""
 import pytest
+
 from app.similarity import (
     cosine_distance,
+    dice_similarity,
     euclidean_distance,
+    hamming_distance,
     jaccard_similarity,
     manhattan_distance,
     pearson_correlation,
-    dice_similarity,
-    hamming_distance,
 )
 
 

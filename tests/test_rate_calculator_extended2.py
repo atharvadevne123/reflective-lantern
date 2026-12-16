@@ -1,6 +1,13 @@
 """Extended tests for rate_calculator module."""
 import pytest
-from app.rate_calculator import TierRate, TouRate, compute_demand_charge, compute_tiered_cost, compute_tou_cost
+
+from app.rate_calculator import (
+    TierRate,
+    TouRate,
+    compute_demand_charge,
+    compute_tiered_cost,
+    compute_tou_cost,
+)
 
 
 class TestComputeDemandCharge:

@@ -1,11 +1,12 @@
 """Extended tests for data_quality module."""
 import pytest
+
 from app.data_quality import (
     completeness_score,
-    null_rate,
     duplicate_rate,
-    outlier_count_iqr,
     field_completeness,
+    null_rate,
+    outlier_count_iqr,
 )
 
 

@@ -1,15 +1,14 @@
 """Extended tests for string_utils module."""
-import pytest
 from app.string_utils import (
     camel_to_snake,
-    snake_to_camel,
-    slugify,
-    format_bytes,
-    pluralize,
-    mask_sensitive,
-    truncate,
-    is_palindrome,
     count_words,
+    format_bytes,
+    is_palindrome,
+    mask_sensitive,
+    pluralize,
+    slugify,
+    snake_to_camel,
+    truncate,
 )
 
 

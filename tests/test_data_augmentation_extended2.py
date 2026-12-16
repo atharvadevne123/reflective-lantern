@@ -1,12 +1,12 @@
 """Extended tests for data_augmentation module."""
 import random
-import pytest
+
 from app.data_augmentation import (
+    AugmentationConfig,
+    augment_batch,
     jitter_numerics,
     random_deletion,
     random_swap,
-    augment_batch,
-    AugmentationConfig,
 )
 
 

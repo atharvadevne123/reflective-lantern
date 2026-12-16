@@ -1,7 +1,12 @@
 """Extended tests (batch 2) for app.lighting_efficiency."""
 import pytest
 
-from app.lighting_efficiency import annual_kwh, luminous_efficacy, power_for_target_lux, upgrade_savings
+from app.lighting_efficiency import (
+    annual_kwh,
+    luminous_efficacy,
+    power_for_target_lux,
+    upgrade_savings,
+)
 
 
 class TestLuminousEfficacy:

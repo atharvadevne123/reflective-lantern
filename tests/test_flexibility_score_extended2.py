@@ -5,7 +5,6 @@ from app.flexibility_score import (
     flexibility_potential,
     load_variability_score,
     overall_flexibility_score,
-    peak_contribution_score,
     response_readiness_score,
 )
 

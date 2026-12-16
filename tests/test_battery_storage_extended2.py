@@ -1,7 +1,12 @@
 """Extended tests (batch 2) for app.battery_storage."""
 import pytest
 
-from app.battery_storage import BatterySystem, peak_shaving_threshold, storage_adequacy_ratio, usable_energy_kwh
+from app.battery_storage import (
+    BatterySystem,
+    peak_shaving_threshold,
+    storage_adequacy_ratio,
+    usable_energy_kwh,
+)
 
 
 class TestUsableEnergyKwh:

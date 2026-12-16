@@ -1,15 +1,15 @@
 """Extended tests for date_utils module."""
-import pytest
 from datetime import date, datetime
+
 from app.date_utils import (
+    business_days_between,
     days_between,
+    days_in_month,
+    format_duration,
     is_leap_year,
     is_weekend,
-    days_in_month,
     quarter_of_year,
-    business_days_between,
     week_number,
-    format_duration,
 )
 
 

@@ -1,5 +1,6 @@
 """Extended tests for stats_utils module."""
 import pytest
+
 from app.stats_utils import (
     coefficient_of_variation,
     geometric_mean,

@@ -1,6 +1,5 @@
 """Extended tests for recommendation module."""
-import pytest
-from app.recommendation import generate_recommendations, RecommendationEngine
+from app.recommendation import RecommendationEngine, generate_recommendations
 
 
 class TestGenerateRecommendations:
