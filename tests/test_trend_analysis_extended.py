@@ -2,19 +2,20 @@
 from __future__ import annotations
 
 import pytest
+
 from app.trend_analysis import (
-    linear_trend,
-    percentage_change,
-    rolling_mean,
-    detect_change_points,
-    year_over_year_growth,
-    rate_of_change,
-    cumulative_sum,
-    exponential_weighted_mean,
-    trend_strength,
-    peak_valley_count,
-    normalised_range,
     autocorrelation,
+    cumulative_sum,
+    detect_change_points,
+    exponential_weighted_mean,
+    linear_trend,
+    normalised_range,
+    peak_valley_count,
+    percentage_change,
+    rate_of_change,
+    rolling_mean,
+    trend_strength,
+    year_over_year_growth,
 )
 
 

@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import pytest
+
 from app.roi_calculator import (
-    simple_payback,
-    net_present_value,
-    lifetime_savings,
-    roi_percent,
     analyse_investment,
     energy_cost_savings,
+    lifetime_savings,
+    net_present_value,
+    roi_percent,
+    simple_payback,
 )
 
 

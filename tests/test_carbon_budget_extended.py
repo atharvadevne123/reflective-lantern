@@ -2,16 +2,17 @@
 from __future__ import annotations
 
 import pytest
+
 from app.carbon_budget import (
-    ScopeCategory,
     EmissionEntry,
-    total_emissions,
-    emissions_by_scope,
-    reduction_target_kg,
-    carbon_intensity,
+    ScopeCategory,
     analyse_budget,
-    scope_breakdown_percentage,
+    carbon_intensity,
+    emissions_by_scope,
     emissions_per_unit,
+    reduction_target_kg,
+    scope_breakdown_percentage,
+    total_emissions,
 )
 
 

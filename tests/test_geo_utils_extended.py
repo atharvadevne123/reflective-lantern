@@ -2,19 +2,19 @@
 from __future__ import annotations
 
 import pytest
+
 from app.geo_utils import (
     Coordinate,
-    haversine,
-    haversine_distance,
-    bounding_box_of,
-    nearest_neighbor,
-    midpoint,
     bearing,
-    within_radius,
-    distance_km,
+    bounding_box_of,
     coordinate_to_dms,
     dms_to_decimal,
     format_coordinate,
+    haversine,
+    haversine_distance,
+    midpoint,
+    nearest_neighbor,
+    within_radius,
 )
 
 

@@ -2,16 +2,18 @@
 from __future__ import annotations
 
 import math
+
 import pytest
+
 from app.investment import (
-    mortgage_payment,
-    roi_percentage,
-    price_to_income_ratio,
-    investment_score_label,
     discounted_cash_flow,
-    payback_period,
-    margin_of_safety,
+    investment_score_label,
     irr_estimate,
+    margin_of_safety,
+    mortgage_payment,
+    payback_period,
+    price_to_income_ratio,
+    roi_percentage,
 )
 
 

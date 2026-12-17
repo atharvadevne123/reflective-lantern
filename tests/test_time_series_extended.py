@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.time_series import autocorrelation, load_factor, peak_to_valley_ratio, simple_moving_average
+from app.time_series import (
+    autocorrelation,
+    load_factor,
+    peak_to_valley_ratio,
+    simple_moving_average,
+)
 
 
 class TestLoadFactor:

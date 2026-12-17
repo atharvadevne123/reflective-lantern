@@ -14,9 +14,7 @@ from app.date_utils import (
     is_leap_year,
     is_weekend,
     quarter_of_year,
-    round_to_hour,
     start_of_day,
-    week_of_year,
 )
 
 

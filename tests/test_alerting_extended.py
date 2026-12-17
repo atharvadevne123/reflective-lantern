@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from app.alerting import Alert, AlertManager, AlertRule, Severity, count_by_severity
 
 

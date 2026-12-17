@@ -7,10 +7,8 @@ import pytest
 from app.rate_limiter import (
     TokenBucketRateLimiter,
     active_client_count,
-    allow_burst,
     bulk_allow,
     client_exists,
-    is_rate_limited,
     reset_client,
 )
 

@@ -1,23 +1,23 @@
 """Extended tests for app.math_utils."""
 from __future__ import annotations
 
-import math
 import pytest
+
 from app.math_utils import (
     clamp,
-    safe_divide,
-    percent_change,
-    round_to_decimals,
-    linear_interpolate,
-    moving_average,
-    is_close,
     geometric_mean,
     harmonic_mean,
-    normalize,
-    safe_sqrt,
+    is_close,
+    linear_interpolate,
     log_base,
-    variance,
+    moving_average,
+    normalize,
+    percent_change,
+    round_to_decimals,
+    safe_divide,
+    safe_sqrt,
     stddev,
+    variance,
     weighted_average,
 )
 

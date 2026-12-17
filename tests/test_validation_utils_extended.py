@@ -7,14 +7,11 @@ import pytest
 from app.validation_utils import (
     clamp_to_range,
     is_valid_email,
-    is_valid_hostname,
     is_valid_ipv4,
     is_valid_percentage,
     is_valid_port,
     is_valid_temperature_c,
     is_valid_url,
-    validate_non_negative,
-    validate_positive,
     validate_range,
 )
 

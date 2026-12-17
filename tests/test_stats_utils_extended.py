@@ -2,19 +2,20 @@
 from __future__ import annotations
 
 import pytest
+
 from app.stats_utils import (
+    correlation_coefficient,
     mean,
-    variance,
-    std_dev,
     median,
+    outlier_fraction,
     percentile,
-    z_scores,
     population_variance,
     sample_std,
-    correlation_coefficient,
-    signal_to_noise_ratio,
-    outlier_fraction,
     sign_changes,
+    signal_to_noise_ratio,
+    std_dev,
+    variance,
+    z_scores,
 )
 
 

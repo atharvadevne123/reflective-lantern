@@ -5,9 +5,8 @@ from __future__ import annotations
 import pytest
 
 from app.renewable_curtailment import (
-    curtailment_index,
-    curtailment_rate,
     curtailed_energy,
+    curtailment_index,
     revenue_lost,
 )
 

@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import pytest
+
 from app.lighting_efficiency import (
+    LED_EFFICACY_LM_PER_W,
+    annual_kwh,
+    audit_space,
     luminous_efficacy,
     power_for_target_lux,
-    annual_kwh,
     upgrade_savings,
-    audit_space,
-    LED_EFFICACY_LM_PER_W,
 )
 
 

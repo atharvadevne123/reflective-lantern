@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from app.recommendation import (
     Recommendation,
     RecommendationEngine,
@@ -13,7 +11,6 @@ from app.recommendation import (
 
 
 def _engine() -> RecommendationEngine:
-    from dataclasses import dataclass
 
     return RecommendationEngine()
 

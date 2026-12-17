@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import pytest
+
 from app.energy_label import (
-    compute_eui,
-    classify_eui,
-    label_comparison,
-    get_energy_label,
     EnergyClass,
     EnergyLabel,
+    classify_eui,
+    compute_eui,
+    get_energy_label,
+    label_comparison,
 )
 
 
